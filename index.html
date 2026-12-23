@@ -1001,7 +1001,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = 'prøve-4';
+const APP_VERSION = 'prøve-5';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1193,7 +1193,7 @@ let swipeFrom = 0;
 (function swipeMonths() {
   const app = document.getElementById('app'); let g = null;
   const arrows = () => { const a = app.querySelectorAll('.hero .arrow,.period .arrow'); return a.length === 2 ? a : null; };
-  const target = dx => { const back = S.settings.swipeFlip ? dx > 0 : dx < 0, b = g.a[back ? 0 : 1]; return b.disabled ? null : b; };
+  const target = dx => { const back = S.settings.swipeBack === 'left' ? dx < 0 : dx > 0, b = g.a[back ? 0 : 1]; return b.disabled ? null : b; };
   const drop = () => { app.classList.remove('swiping'); app.style.removeProperty('--dx'); app.style.removeProperty('--op'); };
   const settle = () => { if (!g) return; const x = g.x, on = g.on; g = null; drop(); if (on && x && !calm.matches) for (const e of movers().slice(0, 12)) e.animate([{ transform: `translate3d(${x}px,0,0)` }, { transform: 'none' }], { duration: 260, easing: EASE }); };
   app.addEventListener('touchstart', e => {
@@ -1273,7 +1273,7 @@ function viewSettings() {
   const go = (tab, l, v = '') => `<li><button class="go" data-tab="${tab}">${l}<span class="v">${v}</span></button></li>`;
   return `<div class="card">
       <div class="setrow">Tema<div class="seg2 th" role="group" aria-label="Tema">${[['auto', 'Auto'], ['light', 'Lyst'], ['dark', 'Mørkt']].map(([k, l]) => `<button data-theme-set="${k}" aria-selected="${(S.settings.theme || 'auto') === k}">${l}</button>`).join('')}</div></div>
-      <div class="setrow">Sveip mot venstre<div class="seg2 th" style="grid-template-columns:1fr 1fr" role="group" aria-label="Sveip mot venstre">${[['', 'Forrige'], ['1', 'Neste']].map(([k, l]) => `<button data-swipe="${k}" aria-selected="${!!S.settings.swipeFlip === !!k}">${l}</button>`).join('')}</div></div>
+      <div class="setrow">Dra til forrige måned<div class="seg2 th" style="grid-template-columns:1fr 1fr" role="group" aria-label="Dra til forrige måned">${[['left', '←', 'Mot venstre'], ['right', '→', 'Mot høyre']].map(([k, l, n]) => `<button data-swipe="${k}" aria-label="${n}" aria-selected="${(S.settings.swipeBack || 'right') === k}">${l}</button>`).join('')}</div></div>
       <label class="setrow">Ta med engangsposter i snittet<input type="checkbox" class="sw" data-setting="oneoffInAvg" ${S.settings.oneoffInAvg ? 'checked' : ''}></label>
     </div>
     <ul class="acts">${go('kopi', 'Sikkerhetskopi', S.lastBackup ? `<span class="${old ? 'w' : ''}">${ago(bAge)}</span>` : old ? '<span class="w">Aldri tatt</span>' : '')}</ul>
@@ -3383,7 +3383,7 @@ document.addEventListener('click', e => {
   if ('mkf' in d) { ui.mkF = d.mkf; document.querySelectorAll('[data-mkf]').forEach(b => b.setAttribute('aria-selected', b.dataset.mkf === ui.mkF)); return filterMarks(); }
   if ('logoexp' in d) return exportLogos();
   if (d.themeSet) return setTheme(d.themeSet);
-  if ('swipe' in d) { S.settings.swipeFlip = !!d.swipe; save(); return render(); }
+  if ('swipe' in d) { delete S.settings.swipeFlip; S.settings.swipeBack = d.swipe; save(); return render(); }
   if (d.tab === 'oversikt' && el.closest('.hero')) { ui.mode = 'month'; ui.drill = null; }
   if (d.tab === 'inntekt') { ui.incYear = null; ui.incPeriod = ui.period.length === 7 ? ui.period : monthsInData().at(-1); }
   if (d.tab) return MAIN_TABS.includes(d.tab) ? switchTab(d.tab) : go(d.tab);
