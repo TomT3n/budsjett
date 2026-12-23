@@ -103,6 +103,8 @@ h2{font-size:1.15rem}
 .kv li>b{font-weight:500; text-align:right; overflow-wrap:anywhere; white-space:pre-line}
 .kv li.long{display:block} .kv li.long>b{display:block; text-align:left; margin-top:3px}
 .row.cat .ci.tall{grid-row:1 / 4}
+.kv li>span{flex:0 1 auto}
+.kv li>.num{white-space:nowrap; flex:none}
 .kv li.sum>*{color:var(--ink); font-weight:700}
 .kv small{font-size:.8rem; opacity:.85}
 .rcard .kv{padding:0}
@@ -808,7 +810,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = '2026-12-23c';
+const APP_VERSION = '2026-12-23d';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1742,7 +1744,7 @@ async function pdfLines(buf) {
     else if (end > 0) re.lastIndex = end;
     objs.set(+m[1], o);
   }
-  const data = async o => /FlateDecode/.test(o.dict) ? inflate(u8.subarray(o.a, o.b)) : bin.slice(o.a, o.b);
+  const data = async o => o.b <= o.a ? '' : /FlateDecode/.test(o.dict) ? inflate(u8.subarray(o.a, o.b)) : bin.slice(o.a, o.b);
   const cmaps = new Map(), hex = h => (h.replace(/\s/g, '').match(/.{1,4}/g) || []).map(x => String.fromCharCode(parseInt(x, 16))).join('');
   const cmap = async n => {
     if (cmaps.has(n)) return cmaps.get(n);
@@ -1789,79 +1791,132 @@ function parsePayslip(lines) {
   const r = { date: `${d[3]}-${d[2]}-${d[1]}`, rows: [], tax: 0, ytd: {} };
   const hi = lines.findIndex(l => /Beskrivelse/.test(l.w.map(w => w.s).join(' ')) && /Antall/.test(l.w.map(w => w.s).join(' ')) && l.w.some(w => /Hittil/.test(w.s))); if (hi < 0) throw new Error('Fant ikke lønnslinjene i PDF-en.');
   const colY = lines[hi].w.find(w => /Hittil/.test(w.s)).x, colA = lines[hi].w.find(w => /Beløp/.test(w.s)).x, colN = lines[hi].w.find(w => /Antall/.test(w.s)).x, colS = lines[hi].w.find(w => /Sats/.test(w.s)).x;
-  const month = r.date.slice(0, 7); let grp = '';
+  let grp = '';
   for (const l of lines.slice(hi + 1)) {
-    const c = cells(l), full = c.map(x => x.s).join(' '); if (/^Andre trekk|^Netto til/.test(full)) break;
+    const c = cells(l), full = c.map(x => x.s).join(' '); if (/^(Andre trekk|Netto til|Til utbetaling)/.test(full)) break;
     const nums = c.filter(x => NUM.test(x.s) && x.x > colN - 30); let name = c.filter(x => !nums.includes(x)).map(x => x.s).join(' ').replace(/^\d (?=\D)/, '').trim();
     const ytd = nums.find(x => x.x > (colA + colY) / 2), amt = nums.filter(x => x !== ytd && x.x > (colS + colA) / 2 - 5).at(-1), qty = nums.find(x => x.x < (colN + colS) / 2 + 5 && x !== amt);
     const a = amt ? num(amt.s) : null, y = ytd ? num(ytd.s) : null, per = name.match(/^(\d{2})\.(\d{2})\.(\d{4}) . (\d{2})\.(\d{2})\.(\d{4})$/);
-    if (/^Bruttolønn/.test(name)) { r.gross = a; continue; } if (/^Nettolønn/.test(name)) { r.net = a; continue; }
+    if (/^Bruttolønn/.test(name)) { r.gross = a; grp = ''; continue; } if (/^Nettolønn/.test(name)) { r.net = a; continue; }
+    const under = grp && a != null && (!name || (r.gross == null && !/^\d$/.test(c[0].s))); // uten lønnsartnummer eller navn: hører til linjen over
     if (per && grp) { if (a != null) r.rows.push({ n: grp, a, m: `${per[3]}-${per[2]}` }); continue; }
+    if (under) { r.rows.push({ n: grp, a, ...(r.gross != null ? { after: true } : {}) }); continue; }
     if (!name) continue;
     if (a == null) { grp = name; if (y != null) r.ytd[name] = y; continue; }
     grp = ''; if (y != null) r.ytd[name] = y;
-    if (/trekk$/i.test(name) && r.gross != null && /prosenttrekk|tabelltrekk|forskuddstrekk|skattetrekk/i.test(name)) { r.tax += -a; continue; }
+    if (/prosenttrekk|tabelltrekk|forskuddstrekk|skattetrekk|korrigering skatt/i.test(name)) { r.tax += -a; continue; }
     r.rows.push({ n: name, a, ...(qty ? { q: num(qty.s) } : {}), ...(r.gross != null ? { after: true } : {}) });
   }
   const tot = k => { for (const l of lines) { const c = cells(l), i = c.findIndex(x => x.s.split(' ')[0] === k.split(' ')[0] && c.slice(c.indexOf(x)).map(z => z.s).join(' ').startsWith(k)); if (i < 0) continue; const v = c.slice(i).filter(x => NUM.test(x.s)); if (v.length >= 2) return [num(v[0].s), num(v[1].s)]; } return null; };
   const g = tot('Bruttolønn'), t = tot('Forskuddstrekk'), f = tot('Feriepenger årets');
   if (g) r.ytd.gross = g[1]; if (t) r.ytd.tax = Math.abs(t[1]); if (f) { r.hol = f[0]; r.ytd.hol = f[1]; }
+  if (r.gross == null && r.net === 0) return null; // ren skattekorreksjon, ingenting utbetalt
   if (r.net == null || r.gross == null) throw new Error('Fant ikke brutto- og nettolønn i PDF-en.');
   // Kontroll: brutto − det som ikke utbetales (naturalytelser) + trekk − skatt = netto
   const kind = r.rows.filter(x => /naturalytelse/i.test(x.n)).reduce((s, x) => s + x.a, 0), after = r.rows.filter(x => x.after).reduce((s, x) => s + x.a, 0), before = r.rows.filter(x => !x.after).reduce((s, x) => s + x.a, 0);
   if (Math.abs(before - r.gross) > .05 || Math.abs(r.gross - kind + after - r.tax - r.net) > .05) throw new Error('Tallene på lønnsslippen går ikke opp, så den er ikke lagt inn.');
   return r;
 }
-async function importPayslips(files) {
-  let last = null, n = 0; const err = [], before = JSON.stringify(S);
-  for (const f of files) { try { const p = parsePayslip(await pdfLines(await f.arrayBuffer())); S.payslips[p.date] = p; last = p; n++; } catch (e) { err.push(`${f.name}: ${e.message}`); } }
-  if (n) { undoBuf = before; save(); ui.period = monthsInData().includes(last.date.slice(0, 7)) ? last.date.slice(0, 7) : ui.period; ui.tab = 'inntekt'; }
-  render(); window.scrollTo(0, 0);
-  toast(err.length ? err.join(' ') : n > 1 ? `${n} lønnsslipper lagt til` : `Lønnsslipp ${longDate(last.date)} lagt til`, n > 0);
+// Én PDF kan ha én slipp eller mange (en per side). Side 2 av en slipp hører til slippen før.
+function splitSlips(lines) {
+  const pages = new Map(); for (const l of lines) { if (!pages.has(l.page)) pages.set(l.page, []); pages.get(l.page).push(l); }
+  const out = [];
+  for (const p of pages.values()) { const t = p.map(l => l.w.map(w => w.s).join(' ')).join('\n'), side = t.match(/Side:?\s*(\d+)\s*\//); if (out.length && side && side[1] !== '1') out.at(-1).push(...p); else out.push(p); }
+  return out;
 }
-function slipsIn(p) { return Object.values(S.payslips).filter(x => inPeriod(x, p)).sort((a, b) => a.date.localeCompare(b.date)); }
+async function importPayslips(files) {
+  const got = [], err = [], before = JSON.stringify(S); toast('Leser …');
+  for (const f of files) {
+    try {
+      for (const part of splitSlips(await pdfLines(await f.arrayBuffer()))) {
+        try { const p = parsePayslip(part); if (p) got.push(p); }
+        catch (e) { const d = part.map(l => l.w.map(w => w.s).join(' ')).join(' ').match(/Utbetalingsdato\s+([\d.]+)/); err.push(`${d ? d[1] : f.name}: ${e.message}`); }
+      }
+    } catch (e) { err.push(`${f.name}: ${e.message}`); }
+  }
+  for (const p of got) {
+    let id = p.date; const same = Object.entries(S.payslips).find(([, x]) => x.date === p.date && Math.abs(x.net - p.net) < .01);
+    if (same) id = same[0]; else while (S.payslips[id]) id += '+'; // lønn og utlegg samme dag
+    S.payslips[id] = { ...p, id };
+  }
+  if (got.length) {
+    undoBuf = before; save(); const last = got.map(p => p.date).sort().at(-1);
+    ui.incYear = got.length > 1 ? last.slice(0, 4) : null; ui.incPeriod = last.slice(0, 7); ui.tab = 'inntekt';
+  }
+  render(); window.scrollTo(0, 0);
+  toast((got.length > 1 ? `${got.length} lønnsslipper lagt til` : got.length ? `Lønnsslipp ${longDate(got[0].date)} lagt til` : '') + (err.length ? ` ${err.slice(0, 2).join(' ')}${err.length > 2 ? ` og ${err.length - 2} til` : ''}` : ''), got.length > 0);
+}
+function allSlips() { return Object.entries(S.payslips).map(([id, x]) => ({ ...x, id })).sort((a, b) => a.date.localeCompare(b.date)); }
+const isOT = n => /overtid(?!smat)/i.test(n), isKind = n => /naturalytelse/i.test(n);
+function slipSum(p) { const s = f => p.rows.filter(f).reduce((a, x) => a + x.a, 0); return { gross: p.gross - s(x => isKind(x.n)), tax: p.tax, ot: s(x => isOT(x.n)), hol: s(x => /^feriepenger/i.test(x.n)), out: s(x => x.after && x.a > 0), net: p.net }; }
+// Dekker bankdataene denne datoen?
+function inBank(d) { return (S.coverage || []).some(([a, b]) => d >= a && d <= b); }
 function slipTx(p) { return S.tx.find(t => Math.abs(t.amount - p.net) < .01 && Math.abs(dayDiff(t.date, p.date)) <= 5); }
 // Linjene som til sammen blir det du får utbetalt
 function slipParts(p) {
-  const out = [], add = (n, a, note) => { const o = out.find(x => x.n === n); if (o) o.a += a; else out.push({ n, a, note }); }, month = p.date.slice(0, 7);
+  const out = [], add = (n, a, note) => { n = n.charAt(0).toUpperCase() + n.slice(1); const o = out.find(x => x.n === n); if (o) o.a += a; else out.push({ n: n.charAt(0).toUpperCase() + n.slice(1), a, note }); }, month = p.date.slice(0, 7);
   const back = p.rows.filter(x => x.m && x.m !== month).map(x => x.m).sort();
   for (const x of p.rows) {
     if (/naturalytelse/i.test(x.n)) continue;
     if (x.m && x.m !== month) add('Etterbetaling', x.a, back[0] === back.at(-1) ? MONTHS[+back[0].slice(5) - 1] : `${MONTHS[+back[0].slice(5) - 1].slice(0, 3)}–${MONTHS[+back.at(-1).slice(5) - 1].slice(0, 3)}`);
     else add(/^fastlønn|^månedslønn/i.test(x.n) ? 'Fast lønn' : x.n, x.a);
   }
-  add('Skatt', -p.tax); return out;
+  if (p.tax) add('Skatt', -p.tax); return out;
 }
 function slipCard(p) {
-  const t = slipTx(p), paid = p.gross - p.rows.filter(x => /naturalytelse/i.test(x.n)).reduce((s, x) => s + x.a, 0), Y = p.ytd, ot = Object.entries(Y).filter(([k]) => /overtid/i.test(k)).reduce((s, [, v]) => s + v, 0);
-  const li = (a, b, c = '') => `<li><span>${a}</span><b class="num ${c}">${b}</b></li>`;
-  return `<div class="section"><div class="section-head"><h2>Lønnsslipp ${shortDate(p.date)}</h2><button class="link" data-delslip="${p.date}">Fjern</button></div>
+  const t = slipTx(p), z = slipSum(p), li = (a, b) => `<li><span>${a}</span><b class="num">${b}</b></li>`, exp = !z.gross;
+  return `<div class="section"><div class="section-head"><h2>${exp ? 'Utlegg' : 'Lønnsslipp'} ${shortDate(p.date)}</h2><button class="link" data-delslip="${esc(p.id)}">Fjern</button></div>
     <div class="card" style="padding:4px 14px 12px"><ul class="kv">${slipParts(p).map(x => li(esc(x.n) + (x.note ? ` <small>${x.note}</small>` : ''), kr(x.a))).join('')}
-      <li class="sum"><span>Utbetalt</span><b class="num">${kr(p.net)}</b></li></ul>${t ? `<p class="okline">${ICO.ok}Stemmer med innbetalingen</p>` : S.tx.length && dataSpan().to >= p.date ? `<p class="okline bad">${ICO.warn}Fant ikke innbetalingen</p>` : ''}</div>
-    <div class="figures" style="margin-top:12px;margin-bottom:0"><div><span>Brutto</span><strong>${kr(paid)}</strong></div><div><span>Skatt</span><strong>${(p.tax / paid * 100).toLocaleString('nb-NO', { maximumFractionDigits: 1 })} %</strong></div><div><span>Overtid</span><strong>${kr(p.rows.filter(x => /overtid/i.test(x.n)).reduce((s, x) => s + x.a, 0))}</strong></div></div></div>
-  ${Y.gross ? `<div class="section"><div class="section-head"><h2>Hittil i ${p.date.slice(0, 4)}</h2></div><div class="card" style="padding:4px 14px"><ul class="kv">
-      ${li('Brutto', kr(Y.gross))}${Y.tax ? li('Skatt betalt', kr(Y.tax)) : ''}${ot ? li('Overtid', kr(ot)) : ''}${Y.hol ? li('Feriepenger opptjent', kr(Y.hol)) : ''}</ul></div></div>` : ''}`;
+      <li class="sum"><span>Utbetalt</span><b class="num">${kr(p.net)}</b></li></ul>${t ? `<p class="okline">${ICO.ok}Stemmer med innbetalingen</p>` : inBank(p.date) ? `<p class="okline bad">${ICO.warn}Fant ikke innbetalingen</p>` : ''}</div>
+    ${exp ? '' : `<div class="figures" style="margin-top:12px;margin-bottom:0"><div><span>Brutto</span><strong>${kr(z.gross)}</strong></div><div><span>Skatt</span><strong>${pct1(z.tax / z.gross)}</strong></div><div><span>Overtid</span><strong>${kr(z.ot)}</strong></div></div>`}</div>`;
 }
+function pct1(x) { return (x * 100).toLocaleString('nb-NO', { maximumFractionDigits: 1 }) + ' %'; }
 
 // ===== Inntekt: hva består måneden av =====
 function viewIncome() {
-  if (!S.tx.length) return emptyState();
-  if (ui.period.startsWith('r:')) ui.period = monthsInData().at(-1);
-  const p = ui.period, list = S.tx.filter(t => inPeriod(t, p) && kindOf(t) === 'inc').sort((a, b) => b.amount - a.amount), sum = list.reduce((a, t) => a + t.amount, 0);
+  const slips = allSlips(); if (!S.tx.length && !slips.length) return emptyState();
+  const years = [...new Set(slips.map(x => x.date.slice(0, 4)))].sort(), yr = ui.incYear && years.includes(ui.incYear) ? ui.incYear : null;
+  const sw = years.length ? `<div class="seg2" role="tablist" aria-label="Visning"><button role="tab" data-incmode="m" aria-selected="${!yr}">Måned</button><button role="tab" data-incmode="y" aria-selected="${!!yr}">År</button></div>` : '';
+  return sw + (yr ? incomeYear(yr, years, slips) : incomeMonth(slips));
+}
+function incBar(list, cur, label) {
+  const i = list.indexOf(cur), prev = list[i - 1], next = list[i + 1];
+  return `<div class="period"><button class="arrow" data-incgo="${prev || ''}" ${prev ? '' : 'disabled'} aria-label="Forrige">‹</button><span class="label">${label}</span><button class="arrow" data-incgo="${next || ''}" ${next ? '' : 'disabled'} aria-label="Neste">›</button></div>`;
+}
+function incomeMonth(slips) {
+  const months = [...new Set(monthsInData().concat(slips.map(x => x.date.slice(0, 7))))].sort();
+  if (!months.includes(ui.incPeriod)) ui.incPeriod = months.includes(ui.period) ? ui.period : months.at(-1);
+  const p = ui.incPeriod, mine = slips.filter(x => x.date.startsWith(p)).reverse(), old = mine.filter(x => !inBank(x.date));
+  const list = S.tx.filter(t => t.date.startsWith(p) && kindOf(t) === 'inc').sort((a, b) => b.amount - a.amount), sum = list.reduce((a, t) => a + t.amount, 0) + old.reduce((a, x) => a + (slipSum(x).gross ? x.net : 0), 0);
   const by = new Map(); for (const t of list) { const k = catOf(t) + '|' + niceName(t), o = by.get(k) || { n: niceName(t), cat: catOf(t), sum: 0, tx: [] }; o.sum += t.amount; o.tx.push(t); by.set(k, o); }
-  const slips = slipsIn(p), wage = list.some(t => catOf(t) === 'inntekt/lonn');
-  let html = periodBar() + `<div class="networth"><span>Inn</span><strong>${kr(sum)}</strong></div>`;
-  html += by.size ? `<ul class="list">${[...by.values()].map(o => `<li><button class="row cat" ${o.tx.length === 1 ? `data-tx="${esc(o.tx[0].id)}"` : `data-fixedq="${esc(o.n)}"`}>${icon(o.cat)}<span class="name">${esc(o.n)}</span><span class="num">${kr(o.sum)}</span><span class="spread">${esc(CATS[mainOf(o.cat)].subs[o.cat.split('/')[1]])}${o.tx.length > 1 ? ` · ${o.tx.length} ganger` : ` · ${shortDate(o.tx[0].date)}`}</span></button></li>`).join('')}</ul>` : '<p class="muted" style="text-align:center">Ingen inntekter</p>';
-  const nx = p.length === 7;
-  html += nx ? slips.map(slipCard).join('') : slipYear(slips);
-  if (nx && wage && !slips.length) html += '<label class="btn block" style="margin-top:14px" for="filePdf">Legg til lønnsslipp (PDF)</label>';
-  html += `<div class="section"><div class="section-head"><h2>Siste 12 måneder</h2></div>${incomeSVG(nx ? p : null)}</div>`;
+  let html = incBar(months, p, cap(periodLabel(p))) + `<div class="networth"><span>Inn</span><strong>${kr(sum)}</strong></div>`;
+  html += by.size ? `<ul class="list">${[...by.values()].map(o => `<li><button class="row cat" ${o.tx.length === 1 ? `data-tx="${esc(o.tx[0].id)}"` : `data-fixedq="${esc(o.n)}"`}>${icon(o.cat)}<span class="name">${esc(o.n)}</span><span class="num">${kr(o.sum)}</span><span class="spread">${esc(CATS[mainOf(o.cat)].subs[o.cat.split('/')[1]])}${o.tx.length > 1 ? ` · ${o.tx.length} ganger` : ` · ${shortDate(o.tx[0].date)}`}</span></button></li>`).join('')}</ul>` : mine.length ? '' : '<p class="muted" style="text-align:center">Ingen inntekter</p>';
+  html += mine.map(slipCard).join('');
+  if (!mine.length && list.some(t => catOf(t) === 'inntekt/lonn')) html += '<label class="btn block" style="margin-top:14px" for="filePdf">Legg til lønnsslipp (PDF)</label>';
+  if (S.tx.length) html += `<div class="section"><div class="section-head"><h2>Siste 12 måneder</h2></div>${incomeSVG(p)}</div>`;
   return html;
 }
-function slipYear(slips) {
-  if (!slips.length) return '';
-  const m = new Map(); for (const s of slips) for (const x of slipParts(s)) m.set(x.n, (m.get(x.n) || 0) + x.a);
-  return `<div class="section"><div class="section-head"><h2>Fra ${slips.length} lønnsslipp${slips.length > 1 ? 'er' : ''}</h2></div><div class="card" style="padding:4px 14px"><ul class="kv">${[...m].map(([n, a]) => `<li><span>${esc(n)}</span><b class="num">${kr(a)}</b></li>`).join('')}<li class="sum"><span>Utbetalt</span><b class="num">${kr(slips.reduce((a, s) => a + s.net, 0))}</b></li></ul></div></div>`;
+// Ett kalenderår, summert fra lønnsslippene
+function incomeYear(y, years, slips) {
+  const L = slips.filter(x => x.date.startsWith(y)), T = { gross: 0, tax: 0, ot: 0, hol: 0, out: 0, net: 0 }; for (const p of L) { const z = slipSum(p); for (const k in T) T[k] += z[k]; }
+  const reg = L.filter(x => slipSum(x).gross), last = reg.at(-1), all = last && last.ytd.gross != null ? Math.abs(reg.reduce((a, x) => a + x.gross, 0) - last.ytd.gross) < 1 : null;
+  const parts = new Map(); for (const p of L) for (const x of slipParts(p)) { const n = /etterbetaling|korrigert/i.test(x.n) ? 'Etterbetaling' : /trekk timer|fravær/i.test(x.n) ? 'Trekk for fravær' : /timelønn|^fastlønn|^månedslønn/i.test(x.n) ? 'Fast lønn' : isOT(x.n) ? 'Overtid' : /^feriepenger/i.test(x.n) ? 'Feriepenger' : /trekk i lønn for ferie/i.test(x.n) ? 'Trekk i lønn for ferie' : /kantine/i.test(x.n) ? 'Kantine' : x.a > 0 && p.rows.some(r => r.after && r.n === x.n) ? 'Refunderte utlegg' : x.n; parts.set(n, (parts.get(n) || 0) + x.a); }
+  const li = (a, b) => `<li><span>${a}</span><b class="num">${b}</b></li>`;
+  return incBar(years, y, y) + `<div class="networth"><span>Brutto lønn</span><strong>${kr(T.gross)}</strong></div>
+    <div class="figures"><div><span>Skatt</span><strong>${kr(T.tax)}</strong><em>${pct1(T.gross ? T.tax / T.gross : 0)}</em></div><div><span>Overtid</span><strong>${kr(T.ot)}</strong><em>${pct1(T.gross ? T.ot / T.gross : 0)}</em></div><div><span>Utbetalt</span><strong>${kr(T.net)}</strong></div></div>
+    ${slipYearSVG(y, L)}
+    <div class="section"><div class="section-head"><h2>Sammensetning</h2></div><div class="card" style="padding:4px 14px 12px"><ul class="kv">${[...parts].filter(x => Math.abs(x[1]) >= .5).sort((a, b) => b[1] - a[1]).map(([n, a]) => li(esc(n), kr(a))).join('')}
+      <li class="sum"><span>Utbetalt</span><b class="num">${kr(T.net)}</b></li></ul>${all === null ? '' : all ? `<p class="okline">${ICO.ok}Alle lønnsslippene er med</p>` : `<p class="okline bad">${ICO.warn}Noen lønnsslipper mangler</p>`}</div></div>
+    ${last && last.ytd.hol ? `<div class="section"><div class="card" style="padding:4px 14px"><ul class="kv">${li(`Feriepenger opptjent for ${+y + 1}`, kr(last.ytd.hol))}</ul></div></div>` : ''}
+    <div class="section"><label class="btn block" for="filePdf">Legg til lønnsslipp (PDF)</label></div>`;
+}
+function slipYearSVG(y, L) {
+  const data = Array.from({ length: 12 }, (_, i) => { const m = `${y}-${String(i + 1).padStart(2, '0')}`, d = { m, net: 0, tax: 0 }; for (const p of L) if (p.date.startsWith(m)) { d.net += p.net; d.tax += p.tax; } return d; });
+  const max = Math.max(1, ...data.map(d => d.net + d.tax)), ticks = niceTicks(0, max), top0 = Math.max(max, ticks.at(-1)), W = 340, H = 160, top = 16, bottom = 22, cw = (W - AX) / 12, bw = cw * .56, h = H - top - bottom, Y = v => top + h - v / top0 * h;
+  return `<svg class="bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Lønn per måned i ${y}">${ticks.map(v => `<line x1="${AX}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="${v === 0 ? 1 : .6}"/><text x="${AX - 4}" y="${Y(v) + 3}" text-anchor="end">${kShort(v)}</text>`).join('')}
+    ${data.map((d, i) => { const x = AX + i * cw + cw / 2; return `<rect x="${x - bw / 2}" y="${Y(d.net)}" width="${bw}" height="${Math.max(0, top + h - Y(d.net))}" rx="2" fill="var(--good)"/><rect x="${x - bw / 2}" y="${Y(d.net + d.tax)}" width="${bw}" height="${Math.max(0, Y(d.net) - Y(d.net + d.tax) - 1)}" rx="2" fill="var(--bad)"/>
+      <text class="val" x="${x}" y="${Y(d.net + d.tax) - 4}" text-anchor="middle">${d.net ? kShort(d.net) : ''}</text><text x="${x}" y="${H - 7}" text-anchor="middle">${MONTHS[i].slice(0, 3)}</text>${d.net ? `<rect class="hit" data-month="${d.m}" x="${AX + i * cw}" y="0" width="${cw}" height="${H}"></rect>` : ''}`; }).join('')}</svg>
+    <div class="legend"><span><i style="background:var(--good)"></i>Utbetalt</span><span><i style="background:var(--bad)"></i>Skatt</span></div>`;
 }
 function incomeSVG(active) {
   const data = last12().map(m => { let w = 0, o = 0; for (const t of S.tx) if (t.date.startsWith(m) && kindOf(t) === 'inc') { if (catOf(t) === 'inntekt/lonn') w += t.amount; else o += t.amount; } return { m, w, o }; });
@@ -2115,7 +2170,7 @@ function viewHelp() {
     ${h('Kommende store trekk', 'Regnet ut fra forrige trekk. Setter du av beløpet hver måned, har du pengene når regningen kommer.')}
     ${h('Lån', 'Saldoen du la inn, minus avdrag på betalinger etterpå. Oppgir ikke banken avdraget, regnes det som betaling minus renter.')}
     ${h('Buffer', 'Hvor mange måneder pengene på brukskontoen varer med vanlig forbruk.')}
-    ${h('Lønnsslipp', 'PDF-en leses på telefonen. Bare tallene lagres, og de må gå opp før slippen legges inn.')}
+    ${h('Lønnsslipp', 'PDF-en leses på telefonen, og kan ha én slipp eller mange. Bare tallene lagres, og de må gå opp før slippen legges inn.')}
     ${h('Import', 'Bankfilen er fasit for perioden den dekker. Doble poster fjernes, og reserverte kjøp tas med først når de er bokført. Summen kontrolleres mot saldoen i banken.')}
     ${h('Personvern', 'Alt lagres bare på denne telefonen.')}</div>`;
 }
@@ -2597,6 +2652,7 @@ document.addEventListener('click', e => {
   }
   if ('undo' in d) { if (!undoBuf) return; S = JSON.parse(undoBuf); undoBuf = null; ui.review = null; resetCaches(); save(); if (ui.sheet) closeSheet(); render(); return toast('Angret'); }
   if ('histback' in d) return history.back();
+  if (d.tab === 'inntekt') { ui.incYear = null; ui.incPeriod = ui.period.length === 7 ? ui.period : monthsInData().at(-1); }
   if (d.tab) return MAIN_TABS.includes(d.tab) ? switchTab(d.tab) : go(d.tab);
   if ('period' in d && d.period) { ui.period = d.period; return render(); }
   if (d.deal) return openDealSheet(d.deal);
@@ -2632,6 +2688,9 @@ document.addEventListener('click', e => {
   if (d.showcat && d.range) { ui.cat = d.showcat; ui.period = d.range; ui.kind = 'alle'; ui.q = ''; return go('tx'); }
   if (d.txperiod) { ui.period = d.txperiod; ui.limit = 60; return render(); }
   if ('toggle12' in d) { ui.period = ui.period === '12m' ? monthsInData().at(-1) : '12m'; return render(); }
+  if (d.incgo) { if (ui.incYear) ui.incYear = d.incgo; else ui.incPeriod = d.incgo; return render(); }
+  if (d.incmode) { const ys = [...new Set(allSlips().map(x => x.date.slice(0, 4)))]; ui.incYear = d.incmode === 'y' ? (ys.includes((ui.incPeriod || '').slice(0, 4)) ? ui.incPeriod.slice(0, 4) : ys.at(-1)) : null; if (d.incmode === 'm' && !ui.incPeriod) ui.incPeriod = null; return render(); }
+  if (d.month && ui.tab === 'inntekt') { ui.incYear = null; ui.incPeriod = d.month; render(); return window.scrollTo(0, 0); }
   if (d.month) { ui.period = d.month; if (ui.mode === 'avg') { ui.mode = 'month'; ui.drill = ui.avgDrill; ui.avgDrill = null; } return render(); }
   if (el.matches('circle.seg') && ui.mode === 'avg' && ui.tab === 'oversikt') {
     const ms = avgWindow(S.settings.avgN || 6), rng = 'r:' + ms[0] + ':' + ms.at(-1);
