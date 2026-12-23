@@ -428,7 +428,9 @@ nav.tabs button[aria-current="page"]{background:var(--tint)}
 .amount,.figures strong,.networth strong,.big strong,.bars text.val{font-variant-numeric:normal}
 
 /* ===== prøve-3 ===== */
-main{overflow-x:clip}
+html{overscroll-behavior-x:none}
+main{overflow-x:clip; touch-action:pan-y pinch-zoom}
+.swiping .big,.swiping .heroio,.swiping .lift>*,.swiping:not(:has(.lift))>*:not(.appbar,.hub){transform:translate3d(var(--dx),0,0); opacity:var(--op)}
 button,label.btn,a.btn{-webkit-tap-highlight-color:transparent}
 .btn,.chip,.heroio button,.asofpill,.todo2,.tile,.markgrid button,.ins button,.mgrid button,.arrow,.menubtn,.backbtn,.txtop button,.fixcard,.step button,.strip button{transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .18s,color .18s,opacity .18s}
 .btn:active,.chip:active,.heroio button:active,.asofpill:active,.todo2:active,.tile:active,.markgrid button:active,.ins button:active,.mgrid button:active,.txtop button:active,.fixcard:active,.strip button:active{transform:scale(.965)}
@@ -475,7 +477,7 @@ main .acts{background:var(--surface)}
 .acts a.go::after{margin-left:auto}
 :root{--sel:#FFFFFF} :root[data-theme="dark"]{--sel:#566167} @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sel:#566167}}
 .hub button[aria-selected="true"],.seg2 button[aria-selected="true"]{background:var(--sel)}
-.setrow:has(.step),.setrow:has(.bdot){min-height:58px}
+.setrow:has(.step),.setrow:has(.bdot),.setrow:has(.seg2){min-height:62px} .setrow .seg2{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -999,7 +1001,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = 'prøve-3';
+const APP_VERSION = 'prøve-4';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1170,14 +1172,55 @@ function moveIn() {
   else if (a.d !== b.d) { x = back || b.d.length < a.d.length ? -1 : 1; fresh = true; }
   else if (a.p !== b.p) x = b.p > a.p ? 1 : -1;
   else if (a.k === b.k) return;
-  const app = document.getElementById('app'), lift = app.querySelector('.lift'), H = innerHeight, els = lift ? [...app.querySelectorAll('.big,.heroio'), ...lift.children] : [...app.children].filter(e => !e.matches('.appbar,.hub,.txtop,.chips'));
+  const app = document.getElementById('app'), H = innerHeight, els = movers(), px = swipeFrom ? 56 : 20; if (swipeFrom) x = swipeFrom;
   let n = 0;
   for (const e of els) {
     if (n > 7 || e.getBoundingClientRect().top - (fresh ? Math.min(scrollY, 0) : 0) > H * 1.5) break;
-    e.animate([{ opacity: 0, transform: x ? `translate3d(${x * 20}px,0,0)` : 'translate3d(0,8px,0)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: Math.min(n++, 5) * 18, easing: EASE, fill: 'backwards' });
+    e.animate([{ opacity: 0, transform: x ? `translate3d(${x * px}px,0,0)` : 'translate3d(0,8px,0)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: Math.min(n++, 5) * 18, easing: EASE, fill: 'backwards' });
   }
-  if (fresh || lift) for (const e of [...app.querySelectorAll('.buckets .bar i,.meter i,.budget-row .bar i')].slice(0, 16)) { e.style.transformOrigin = 'left'; e.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 520, delay: 90, easing: EASE, fill: 'backwards' }); }
+  if (x) {
+    for (const e of [...app.querySelectorAll('.buckets .bar i,.meter i,.budget-row .bar i')].slice(0, 16)) { e.style.transformOrigin = 'left'; e.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 520, delay: 90, easing: EASE, fill: 'backwards' }); }
+    // Donuten: alle delene vokser samtidig fra toppen og rundt, så de henger sammen hele veien
+    for (const c of app.querySelectorAll('.donut .seg')) c.animate([{ strokeDasharray: '0 ' + c.getAttribute('stroke-dasharray').split(' ')[1], strokeDashoffset: 0 }, { strokeDasharray: c.getAttribute('stroke-dasharray'), strokeDashoffset: c.getAttribute('stroke-dashoffset') }], { duration: 750, delay: 90, easing: 'cubic-bezier(.35,.1,.15,1)', fill: 'backwards' });
+  }
 }
+function movers() {
+  const app = document.getElementById('app'), lift = app.querySelector('.lift');
+  return lift ? [...app.querySelectorAll('.big,.heroio'), ...lift.children] : [...app.children].filter(e => !e.matches('.appbar,.hub,.txtop,.chips'));
+}
+// Sveip sideveis på siden = pilene øverst. Innholdet følger fingeren.
+let swipeFrom = 0;
+(function swipeMonths() {
+  const app = document.getElementById('app'); let g = null;
+  const arrows = () => { const a = app.querySelectorAll('.hero .arrow,.period .arrow'); return a.length === 2 ? a : null; };
+  const target = dx => { const back = S.settings.swipeFlip ? dx > 0 : dx < 0, b = g.a[back ? 0 : 1]; return b.disabled ? null : b; };
+  const drop = () => { app.classList.remove('swiping'); app.style.removeProperty('--dx'); app.style.removeProperty('--op'); };
+  const settle = () => { if (!g) return; const x = g.x, on = g.on; g = null; drop(); if (on && x && !calm.matches) for (const e of movers().slice(0, 12)) e.animate([{ transform: `translate3d(${x}px,0,0)` }, { transform: 'none' }], { duration: 260, easing: EASE }); };
+  app.addEventListener('touchstart', e => {
+    if (e.touches.length > 1) return settle();
+    const t = e.touches[0], a = arrows(); g = null;
+    // Ytterkantene er telefonens egen tilbake-bevegelse
+    if (!a || ui.sheet || t.clientX < 24 || t.clientX > innerWidth - 24 || e.target === document.activeElement || e.target.closest('textarea,select,.chips,.strip')) return;
+    g = { a, x0: t.clientX, y0: t.clientY, on: false, x: 0, px: t.clientX, pt: e.timeStamp, v: 0 };
+  }, { passive: true });
+  app.addEventListener('touchmove', e => {
+    if (!g) return; const t = e.touches[0], dx = t.clientX - g.x0, dy = t.clientY - g.y0;
+    if (!g.on) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { g = null; return; } if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) return; g.on = true; g.x0 += Math.sign(dx) * 12; app.classList.add('swiping'); }
+    if (e.cancelable) e.preventDefault();
+    const m = t.clientX - g.x0, dt = e.timeStamp - g.pt; if (dt > 0) { g.v = g.v * .4 + (t.clientX - g.px) / dt * .6; g.px = t.clientX; g.pt = e.timeStamp; }
+    g.m = m; g.x = target(m) ? m * .85 : m * .18;
+    app.style.setProperty('--dx', g.x.toFixed(1) + 'px'); app.style.setProperty('--op', target(m) ? Math.max(.35, 1 - Math.abs(m) / innerWidth * .9).toFixed(3) : 1);
+  }, { passive: false });
+  app.addEventListener('touchend', e => {
+    if (!g) return; if (!g.on) { g = null; return; }
+    const m = g.m, v = e.timeStamp - g.pt > 80 ? 0 : g.v, b = target(m); if (e.cancelable) e.preventDefault();
+    if (!b || !(Math.abs(m) > 70 || (Math.abs(m) > 20 && Math.abs(v) > .4)) || (v && Math.sign(v) !== Math.sign(m) && Math.abs(v) > .25)) return settle();
+    g = null; drop(); swipeFrom = -Math.sign(m); b.click(); swipeFrom = 0;
+    // Er måneden skjult av rullingen, si hvilken du kom til
+    const l = app.querySelector('.mlabel,.period .label'); if (l && l.getBoundingClientRect().bottom < 60) toast(l.textContent.trim());
+  });
+  app.addEventListener('touchcancel', settle);
+})();
 // Arket: når innholdet byttes mens det er åpent, vokser det jevnt til ny høyde
 (function sheetMotion() {
   const sh = document.getElementById('sheet'); let h = 0, title = '', run = null;
@@ -1230,6 +1273,7 @@ function viewSettings() {
   const go = (tab, l, v = '') => `<li><button class="go" data-tab="${tab}">${l}<span class="v">${v}</span></button></li>`;
   return `<div class="card">
       <div class="setrow">Tema<div class="seg2 th" role="group" aria-label="Tema">${[['auto', 'Auto'], ['light', 'Lyst'], ['dark', 'Mørkt']].map(([k, l]) => `<button data-theme-set="${k}" aria-selected="${(S.settings.theme || 'auto') === k}">${l}</button>`).join('')}</div></div>
+      <div class="setrow">Sveip mot venstre<div class="seg2 th" style="grid-template-columns:1fr 1fr" role="group" aria-label="Sveip mot venstre">${[['', 'Forrige'], ['1', 'Neste']].map(([k, l]) => `<button data-swipe="${k}" aria-selected="${!!S.settings.swipeFlip === !!k}">${l}</button>`).join('')}</div></div>
       <label class="setrow">Ta med engangsposter i snittet<input type="checkbox" class="sw" data-setting="oneoffInAvg" ${S.settings.oneoffInAvg ? 'checked' : ''}></label>
     </div>
     <ul class="acts">${go('kopi', 'Sikkerhetskopi', S.lastBackup ? `<span class="${old ? 'w' : ''}">${ago(bAge)}</span>` : old ? '<span class="w">Aldri tatt</span>' : '')}</ul>
@@ -3339,6 +3383,7 @@ document.addEventListener('click', e => {
   if ('mkf' in d) { ui.mkF = d.mkf; document.querySelectorAll('[data-mkf]').forEach(b => b.setAttribute('aria-selected', b.dataset.mkf === ui.mkF)); return filterMarks(); }
   if ('logoexp' in d) return exportLogos();
   if (d.themeSet) return setTheme(d.themeSet);
+  if ('swipe' in d) { S.settings.swipeFlip = !!d.swipe; save(); return render(); }
   if (d.tab === 'oversikt' && el.closest('.hero')) { ui.mode = 'month'; ui.drill = null; }
   if (d.tab === 'inntekt') { ui.incYear = null; ui.incPeriod = ui.period.length === 7 ? ui.period : monthsInData().at(-1); }
   if (d.tab) return MAIN_TABS.includes(d.tab) ? switchTab(d.tab) : go(d.tab);
