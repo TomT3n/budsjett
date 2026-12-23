@@ -600,7 +600,7 @@ function msgCompat(a, b) {
   const [sh, lo] = A.length <= B.length ? [A, B] : [B, A];
   return sh.every((w, i) => w === lo[i]) || sh.slice().sort().join(' ') === lo.slice().sort().join(' ');
 }
-const EDIT_FIELDS = ['cat', 'oneoff', 'link', 'alias', 'dateEdited', 'origDate'];
+const EDIT_FIELDS = ['cat', 'oneoff', 'link', 'alias', 'dateEdited', 'origDate', 'logo'];
 function findDupes(list = S.tx) {
   const groups = new Map();
   for (const t of list) { const k = dupKey(t); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
@@ -811,7 +811,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = '2026-12-23e';
+const APP_VERSION = '2026-12-23f';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -2590,14 +2590,17 @@ async function exportBackup() {
   document.body.appendChild(a); a.click(); a.remove();
   S.lastBackup = new Date().toISOString(); save(); render();
 }
+// Logoer og valg fra den nye versjonen skal overleve gjenoppretting og angring her
+function carryNew(o, s) { S.logoV = s.logos ? s.logoV : o.logoV; for (const k of ['logos', 'imgs', 'nameShop', 'buckets']) S[k] = { ...(S.logoV === o.logoV ? o[k] : {}), ...(s[k] || {}) }; S.plan = s.plan || o.plan || null; }
 async function restoreBackup(f) {
   try {
     const s = JSON.parse(await f.text());
     if (!Array.isArray(s.tx)) throw new Error('Filen er ikke en sikkerhetskopi fra denne appen.');
     mark();
     if (!confirm(`Erstatte dagens data med ${s.tx.length} transaksjoner fra sikkerhetskopien?`)) return;
+    const cur = S;
     S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {} };
-    migrate(); resetCaches(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet', true);
+    carryNew(cur, s); migrate(); resetCaches(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet', true);
   } catch (e) { toast(e.message); }
 }
 
@@ -2649,7 +2652,7 @@ document.addEventListener('click', e => {
   const d = el.dataset;
   if ('undoimport' in d) {
     const p = prevImport(); if (!p || !confirm(`Gå tilbake til slik appen var før importen ${shortDate(p.at.slice(0, 10))}? Endringer du har gjort etterpå, forsvinner.`)) return;
-    mark(); S = JSON.parse(p.json); if (!S.payslips) S.payslips = {}; try { localStorage.removeItem(LS + '.prev'); } catch (e2) {}
+    mark(); const cur = S; S = JSON.parse(p.json); carryNew(cur, JSON.parse(p.json)); if (!S.payslips) S.payslips = {}; try { localStorage.removeItem(LS + '.prev'); } catch (e2) {}
     resetCaches(); save(); render(); return toast('Importen er angret', true);
   }
   if ('undo' in d) { if (!undoBuf) return; S = JSON.parse(undoBuf); undoBuf = null; ui.review = null; resetCaches(); save(); if (ui.sheet) closeSheet(); render(); return toast('Angret'); }

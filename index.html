@@ -384,6 +384,15 @@ nav.tabs button[aria-current="page"]{background:var(--tint)}
 .mb.sm{width:30px; height:30px; border-radius:9px} .mb.sm .ic{width:18px; height:18px} .mb.sm b{font-size:.8rem}
 .mb.lg{width:52px; height:52px; border-radius:16px} .mb.lg .ic{width:29px; height:29px} .mb.lg b{font-size:1.3rem}
 .mb.xl{width:60px; height:60px; border-radius:18px} .mb.xl.round{border-radius:50%} .mb.xl .ic{width:34px; height:34px} .mb.xl b{font-size:1.5rem} .mb.xl.round b{font-size:1.25rem}
+.mkhead{display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:center; margin-bottom:12px} .mkhead h2{margin:0} .mkhead .form{margin:0} .mkhead label.mbtn{cursor:pointer}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:10px} .btn[disabled]{opacity:.45}
+.strip{display:flex; gap:10px; overflow-x:auto; padding:14px 2px 6px; scrollbar-width:none} .strip button{flex:none; border:0; padding:3px; border-radius:19px; background:none} .strip [aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent)}
+.acts .mkrow{display:flex; align-items:center; gap:12px; justify-content:flex-start} .acts .mkrow>span:last-of-type{flex:1; text-align:left}
+.crop{display:flex; justify-content:center; align-items:flex-end; gap:16px; margin:14px 0 10px} .crop canvas{width:min(62vw,280px); aspect-ratio:1; border-radius:31%; box-shadow:0 0 0 1px var(--line); touch-action:none; cursor:grab} .crop canvas.pv{width:38px; border-radius:12px; cursor:default}
+#cropZ{width:100%; height:44px; accent-color:var(--accent)}
+.cropbg{display:flex; align-items:center; gap:12px; margin:14px 0 4px} .cropbg span{margin-right:auto} .cropbg button,.cropbg input{width:44px; height:44px; padding:0; border:1px solid var(--line); border-radius:50%; overflow:hidden} .cropbg [aria-pressed="true"]{outline:2px solid var(--accent); outline-offset:2px} .cropbg input{background:conic-gradient(#e55,#ec5,#5c6,#5bd,#75d,#e55); appearance:none; -webkit-appearance:none} .cropbg input::-webkit-color-swatch-wrapper{padding:13px} .cropbg input::-webkit-color-swatch{border:0; border-radius:50%}
+#mkQ{width:100%; min-height:46px; padding:0 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); font:inherit; margin-bottom:10px} .seg2.mkf{grid-template-columns:repeat(3,1fr); margin-bottom:12px} .markgrid li[hidden]{display:none}
+.mb.img{position:relative; box-shadow:none} .mb.img::after{content:''; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent)}
 .mbtn{border:0; background:none; padding:0}
 .tx{grid-template-columns:38px 1fr auto} .tx .mb{grid-row:1 / 3}
 .row.cat .mb{grid-row:1 / 3} .row.cat:has(.mb){grid-template-columns:38px 1fr auto}
@@ -434,7 +443,8 @@ nav.tabs button[aria-current="page"]{background:var(--tint)}
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileCsv" class="vh" accept=".csv,text/csv,text/comma-separated-values,text/plain,*/*" multiple tabindex="-1">
 <input type="file" id="filePdf" class="vh" accept="application/pdf,.pdf" multiple tabindex="-1">
-<input type="file" id="fileLogo" class="vh" accept="image/*" tabindex="-1">
+<input type="file" id="fileLogo" class="vh" accept="image/*,.svg,image/svg+xml" tabindex="-1">
+<input type="file" id="fileMarks" class="vh" accept=".json,application/json,*/*" tabindex="-1">
 <input type="file" id="fileBackup" class="vh" accept=".json,application/json,*/*" tabindex="-1">
 
 <script>
@@ -458,6 +468,7 @@ const CATS = {
 // Nøkkelord -> kategori. Rekkefølgen betyr noe: spesifikke regler først.
 // '*' i starten/slutten = ingen ordgrense på den siden.
 const KEYWORD_RULES = [
+  ['-', ['SPAR KJØP*', 'SPARKJØP*'], 'shopping/diverse'], // lavprisvarehus, ikke Spar
   ['-', ['EXTRA LEKER'], 'gaver/gaver'], // lekebutikk, ikke Coop Extra
   // Inntekt / refusjon (retning sjekkes i categorize)
   ['+', ['HELFO', 'NAV'], 'inntekt/refusjon'],
@@ -727,7 +738,7 @@ function msgCompat(a, b) {
   const [sh, lo] = A.length <= B.length ? [A, B] : [B, A];
   return sh.every((w, i) => w === lo[i]) || sh.slice().sort().join(' ') === lo.slice().sort().join(' ');
 }
-const EDIT_FIELDS = ['cat', 'oneoff', 'link', 'alias', 'dateEdited', 'origDate'];
+const EDIT_FIELDS = ['cat', 'oneoff', 'link', 'alias', 'dateEdited', 'origDate', 'logo'];
 function findDupes(list = S.tx) {
   const groups = new Map();
   for (const t of list) { const k = dupKey(t); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
@@ -938,7 +949,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = 'prøve-1';
+const APP_VERSION = 'prøve-2';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -961,8 +972,11 @@ let txIdx = null;
 function txById(id) { if (!txIdx) txIdx = new Map(S.tx.map(x => [x.id, x])); return txIdx.get(id); }
 function save() {
   monthsCache = null; matchCache = null; avgCache = null; dealCache = null; txIdx = null; canonCache = null; nameMemo.clear(); markMemo.clear();
-  try { localStorage.setItem(LS, JSON.stringify(S)); }
-  catch (e) { toast('Kunne ikke lagre: ' + e.message); }
+  const j = JSON.stringify(S);
+  try { localStorage.setItem(LS, j); return true; } catch (e) {}
+  // Fullt: kopien fra før siste import er det minst viktige
+  try { localStorage.removeItem(LS + '.prev'); localStorage.setItem(LS, j); return true; }
+  catch (e) { toast('Kunne ikke lagre: ' + e.message); return false; }
 }
 let S = load();
 if (!S.wealth) S.wealth = { items: [], snaps: [] };
@@ -1091,34 +1105,8 @@ function exactKey(t) {
   exactMemo.set(t.id, k); return k;
 }
 // Navn: denne transaksjonen > eksakt banknavn > alle fra stedet > automatisk
-function niceName(t) { return t.alias || (S.namesExact && S.namesExact[exactKey(t)]) || (S.names && S.names[t.key]) || autoName(t); }
+function niceName(t) { return t.alias || (S.namesExact && S.namesExact[exactKey(t)]) || (S.nameShop && S.nameShop[shopKey(t)]) || (S.names && S.names[t.key]) || autoName(t); }
 function prettyKey(k) { const s = k.slice(2); return s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s\-/.])([a-zæøå])/g, (m, a, b) => a + b.toUpperCase()) : s; }
-function openRename(id) {
-  const t = S.tx.find(x => x.id === id); if (!t) return;
-  const ek = exactKey(t), ck = t.key;
-  const nExact = S.tx.filter(x => exactKey(x) === ek).length, nCoarse = S.tx.filter(x => x.key === ck).length;
-  // Standard er alltid det eksakte banknavnet. Et gammelt «alle fra»-navn skal ikke bli valgt automatisk.
-  const cur = t.alias ? 'one' : 'exact';
-  const opt = (v, label, n) => `<label class="check"><input type="radio" name="rnScope" value="${v}" ${cur === v ? 'checked' : ''}><span>${label}${n != null ? ` <span class="muted small">(${n} ${n === 1 ? 'transaksjon' : 'transaksjoner'})</span>` : ''}</span></label>`;
-  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>Gi nytt navn</h2>
-    
-    <div class="form"><label>Navn<input id="rnName" value="${esc(niceName(t))}" placeholder="${esc(autoName(t))}"></label></div>
-    <p class="small muted" style="margin:12px 0 0">Gjelder</p>
-    ${opt('exact', `Alle «${esc(prettyKey(ek))}»`, nExact)}
-    ${nCoarse > nExact ? opt('coarse', `Alle fra «${esc(prettyKey(ck))}», uansett nummer`, nCoarse) : ''}
-    ${opt('one', 'Bare denne transaksjonen', null)}
-    <div class="sheet-actions"><button class="btn" data-rnback>Tilbake</button><button class="btn primary" data-rnsave>Lagre navn</button></div>`;
-}
-function saveRename() {
-  const t = S.tx.find(x => x.id === ui.sheet); if (!t) return;
-  const v = document.getElementById('rnName').value.trim(), scope = document.querySelector('input[name=rnScope]:checked')?.value || 'exact';
-  const clean = v && v !== autoName(t) ? v : ''; mark();
-  if (scope === 'one') { if (clean) t.alias = clean; else delete t.alias; }
-  else if (scope === 'exact') { const k = exactKey(t); if (clean) S.namesExact[k] = clean; else delete S.namesExact[k]; if (clean) delete t.alias; }
-  else { if (clean) S.names[t.key] = clean; else delete S.names[t.key]; }
-  save(); renderSheet(); render(); toast(clean ? 'Navn lagret' : 'Bankens navn brukes igjen', true);
-}
-
 // ===== Perioder =====
 let monthsCache = null;
 function monthsInData() {
@@ -1407,70 +1395,279 @@ const G = {
 // Egen palett. Fargen følger plassen i listen, ikke firmaets egen farge.
 const MP = ['#2F6F9F', '#C2553D', '#6B5BB5', '#2B8573', '#B5487A', '#A9701A', '#4B7A2E', '#5A6B7B', '#94503A', '#3C5FC0'];
 // [id, navn, symbol eller bokstaver, farge, søkeord]. «*» = ingen ordgrense på den siden.
+function kwRe(kw) { return new RegExp(kw.map(k => kwToRegex(k).replace(/\*/g, '.{0,2}')).join('|')); }
+// Samme type sted, men ikke samme kjede: får likt symbol, men holdes hver for seg
+const GENERIC = new Set(['konsert', 'thai', 'bakeri', 'pub', 'festival', 'camping', 'taxi', 'eika', 'kommune', 'kultur', 'gjenvinning', 'avis', 'kort', 'kino', 'golf', 'bowling', 'fly', 'apotek2', 'oye', 'tann', 'frisor', 'trening', 'dekk', 'sport', 'blomst', 'renseri', 'krypto', 'supermarked', 'recharge', 'autosync']);
+// Bare for å flytte logoer fra første prøveversjon
+const NEWID = new Set(['coop', 'sparkjop', 'kultur', 'helfo', 'gladkokken', 'boots', 'vitus', 'apotek2', 'dressmann', 'ice']), OLDKW = { extra: ['EXTRA', 'COOP'], kommune: ['KOMMUNE*', 'KULTURHUS*'], helse: ['HELSE*', 'HELFO*'], kokken: ['*GLADKOKKEN*', 'BAKEREN OG KOKKEN*'], tipping: ['NORSK TIPPING*', 'VINL*TTERI*', 'VINLOTTERI*'], apotek: ['APOTEK*', '*APOTEKET*', 'BOOTS*', 'VITUSAPOTEK*'], cubus: ['CUBUS*', 'DRESSMANN*'], telia: ['TELIA*', 'ICE NORGE*'] };
 const SHOPS = [
   ['konsert', 'Konsert', 'music', 1, 'KONSERT*'], ['leker', 'Extra Leker', 'gift', 4, 'EXTRA LEKER'], ['kiwi', 'Kiwi', 'Ki', 2, 'KIWI'], ['rema', 'Rema 1000', 'Re', 5, 'REMA*'], ['meny', 'Meny', 'Me', 0, 'MENY'], ['bunnpris', 'Bunnpris', 'Bu', 3, 'BUNNPRIS'],
-  ['obsbygg', 'Obs Bygg', 'hammer', 5, 'OBS BYGG*'], ['obs', 'Obs', 'Ob', 9, 'OBS'], ['mega', 'Coop Mega', 'Cm', 8, 'COOP MEGA', 'MEGA'], ['prix', 'Coop Prix', 'Pr', 3, 'COOP PRIX'], ['extra', 'Coop Extra', 'Ex', 0, 'EXTRA', 'COOP'], ['spar', 'Spar', 'Sp', 5, 'SPAR'], ['joker', 'Joker', 'Jo', 3, 'JOKER'], ['gigaboks', 'Gigaboks', 'Gi', 4, 'GIGABOKS'], ['oda', 'Oda', 'Od', 2, 'ODA'],
+  ['obsbygg', 'Obs Bygg', 'hammer', 5, 'OBS BYGG*'], ['obs', 'Obs', 'Ob', 9, 'OBS'], ['mega', 'Coop Mega', 'Cm', 8, 'COOP MEGA', 'MEGA'], ['prix', 'Coop Prix', 'Pr', 3, 'COOP PRIX'], ['extra', 'Coop Extra', 'Ex', 0, 'EXTRA', 'COOP EXTRA'], ['coop', 'Coop', 'Co', 9, 'COOP*'], ['sparkjop', 'Sparkjøp', 'tag', 1, 'SPAR KJØP*', 'SPARKJØP*', 'SPAR KJOP*'], ['spar', 'Spar', 'Sp', 5, 'SPAR'], ['joker', 'Joker', 'Jo', 3, 'JOKER'], ['gigaboks', 'Gigaboks', 'Gi', 4, 'GIGABOKS'], ['oda', 'Oda', 'Od', 2, 'ODA'],
   ['pol', 'Vinmonopolet', 'wine', 4, 'VINMONOPOLET'], ['mcd', "McDonald's", 'burger', 7, 'MCD*', 'MCDONALD*'], ['bk', 'Burger King', 'burger', 9, 'BURGER KING'], ['bedre', 'Bedre Burger', 'burger', 3, 'BEDRE BURGER*'], ['dognvill', 'Døgnvill', 'burger', 1, 'DØGNVILL*', 'D@GNVILL*', 'DOGNVILL*', 'DGNVILL*'], ['shack', 'The Shack', 'burger', 8, 'BURGER HANA', 'THE SHACK', 'HEKKAN*'],
   ['dominos', "Domino's", 'pizza', 6, 'DOMINO*'], ['pizzab', 'Pizzabakeren', 'pizza', 2, 'PIZZABAKEREN*', 'PIZZA KVADRAT*'], ['bankers', 'Bankers', 'pizza', 1, 'BANKERS'], ['dolly', 'Dolly Dimple’s', 'pizza', 4, 'DOLLY DIM*'], ['peppes', 'Peppes', 'pizza', 0, 'PEPPES'], ['foodora', 'Foodora', 'box', 0, 'FOODORA*'], ['wolt', 'Wolt', 'box', 8, 'WOLT'],
   ['sabrura', 'Sabrura', 'bowl', 3, 'SABRURA*'], ['celesta', 'Celesta', 'bowl', 4, 'CELESTA*'], ['thai', 'Thai', 'bowl', 6, 'THAI', '*THAI'], ['cantina', 'Cantina', 'taco', 1, 'CANTINA*'], ['foodsted', 'Foodsted', 'taco', 2, 'FOODSTED*'], ['kfc', 'KFC', 'chicken', 6, 'KFC'], ['condi', 'Stavanger Condi', 'bread', 5, 'CONDI*'], ['bakeri', 'Bakeri', 'bread', 8, 'BAKERI*', 'DAMPBAKERI', 'CONDITORI', 'BAKER HANSEN'], ['starbucks', 'Starbucks', 'cup', 8, 'STARBUCKS'], ['espresso', 'Espresso House', 'cup', 4, 'ESPRESSO HOUSE'], ['sis', 'SiS Kafé', 'cup', 0, 'SIS KAFE*'], ['narvesen', 'Narvesen', 'Na', 0, 'NARVESEN*'], ['711', '7-Eleven', '7e', 2, '7-ELEVEN*', '7 ELEVEN*'],
   ['cola', 'Coca-Cola-automat', 'can', 0, 'COCA*'], ['pub', 'Pub', 'beer', 5, 'PUB', 'STASJOEN*'], ['festival', 'Festival', 'music', 2, 'FESTIVAL*', 'HAVANNA*'], ['camping', 'Camping', 'tent', 6, 'CAMPING'], ['strand', 'Sola Strand', 'wine', 0, 'SOLASTRANDEN*', 'SOLA STRAND*'],
   ['easypark', 'EasyPark', 'P', 6, 'EASYPARK*'], ['apcoa', 'Apcoa', 'P', 1, 'APCOA*'], ['autosync', 'Autosync', 'road', 7, 'AUTOSYNC*', 'AUTOPASS*'], ['ferde', 'Ferde', 'road', 3, 'FERDE'], ['ryde', 'Ryde', 'scooter', 2, 'RYDE*'], ['voi', 'Voi', 'scooter', 3, 'VOI*'], ['tier', 'Tier', 'scooter', 8, 'TIER'], ['kolumbus', 'Kolumbus', 'bus', 9, 'KOLUMBUS*'], ['vy', 'Vy', 'bus', 1, 'VY'], ['unox', 'Uno-X', 'fuel', 3, 'UNO-X*', 'UNOX*'], ['circlek', 'Circle K', 'fuel', 0, 'CIRCLE K*'], ['shell', 'Shell', 'fuel', 2, 'SHELL'], ['yx', 'YX', 'fuel', 5, 'YX'], ['esso', 'Esso', 'fuel', 6, 'ESSO'], ['elton', 'Elton', 'plug', 4, 'ELTON*'], ['powercharge', 'Powercharge', 'plug', 1, 'POWERCHARGE*'], ['tesla', 'Tesla', 'plug', 7, 'TESLA*'], ['recharge', 'Recharge', 'plug', 2, 'RECHARGE*', 'MER NORWAY*'],
   ['kia', 'Kia', 'car', 0, 'KIA*'], ['bertel', 'Bertel O. Steen', 'wrench', 7, 'BERTEL O*'], ['autofiks', 'Autofiks', 'wrench', 1, 'AUTOFIKS*'], ['mekonomen', 'Mekonomen', 'wrench', 3, 'MEKONOMEN*'], ['glitra', 'Glitra', 'wash', 0, 'GLITRA*'], ['dekk', 'Alfa Dekk', 'tyre', 7, 'ALFA DEKK*', 'DEKK*'], ['biltema', 'Biltema', 'wrench', 5, 'BILTEMA*'], ['taxi', 'Taxi', 'car', 5, 'TAXI*', 'UBER', 'BOLT'],
-  ['lyse', 'Lyse', 'bolt', 5, 'LYSE*'], ['tibber', 'Tibber', 'bolt', 2, 'TIBBER*'], ['bate', 'Bate', 'block', 3, 'BATE*'], ['eika', 'Sparebank', 'town', 3, '*SPAREBANK*', 'EIKA*'], ['kommune', 'Kommune', 'town', 0, 'KOMMUNE*', 'KULTURHUS*'], ['gjenvinning', 'Gjenvinning', 'recycle', 6, '*GJENVINN*'], ['nito', 'NITO', 'shield', 2, 'NITO*'], ['tryg', 'Tryg', 'shield', 3, 'TRYG', 'TRYG FORSIKRING*'], ['gjensidige', 'Gjensidige', 'shield', 0, 'GJENSIDIGE*'], ['if', 'If', 'shield', 4, 'IF SKADE*'], ['fremtind', 'Fremtind', 'shield', 8, 'FREMTIND*'],
-  ['youtube', 'YouTube', 'screen', 2, 'YOUTUBE*', 'GOOGLE YOUTUBE*'], ['netflix', 'Netflix', 'film', 3, 'NETFLIX*'], ['spotify', 'Spotify', 'music', 4, 'SPOTIFY*'], ['tv2', 'TV 2', 'screen', 5, 'TV 2*', 'TV2*'], ['viaplay', 'Viaplay', 'screen', 3, 'VIAPLAY*'], ['hbo', 'Max', 'film', 5, 'HBO*', 'MAX.COM*'], ['disney', 'Disney+', 'film', 0, 'DISNEY*'], ['f1', 'F1 TV', 'chequer', 7, 'F1*', 'FORMULA*'], ['gone', 'Google One', 'cloud', 6, 'GOOGLE ONE*'], ['gplay', 'Google Play', 'apps', 9, 'GOOGLE*'], ['apple', 'Apple', 'apps', 7, 'APPLE*', 'ITUNES*'], ['chatgpt', 'ChatGPT', 'chat', 3, 'OPENAI*', 'CHATGPT*'], ['claude', 'Claude', 'chat', 9, 'ANTHROPIC*', 'CLAUDE*'], ['microsoft', 'Microsoft', 'laptop', 8, 'MICROSOFT*', 'MSFT*'], ['serverminer', 'Serverminer', 'server', 6, 'SERVERMINER*'], ['pluss', 'PlussMobil', 'phone', 4, 'PLUSSMOBIL*', 'ALLER MEDIA*'], ['telenor', 'Telenor', 'phone', 2, 'TELENOR*'], ['telia', 'Telia', 'phone', 5, 'TELIA*', 'ICE NORGE*'], ['nettavisen', 'Nettavisen', 'news', 7, 'NETTAVISEN*'], ['avis', 'Avis', 'news', 0, 'AFTENBLAD*', 'AFTENPOSTEN*', 'VG*'], ['kort', 'Bankkort', 'card', 7, 'ÅRSPRIS*'],
-  ['ps', 'PlayStation', 'pad', 5, 'PLAYSTATION*', 'SONY*'], ['steam', 'Steam', 'pad', 8, 'STEAM*'], ['wuwa', 'Wuthering Waves', 'pad', 2, 'WUTHERING*', 'KURO*'], ['nintendo', 'Nintendo', 'pad', 3, 'NINTENDO*'], ['xbox', 'Xbox', 'pad', 0, 'XBOX*'], ['tipping', 'Norsk Tipping', 'dice', 2, 'NORSK TIPPING*', 'VINL*TTERI*', 'VINLOTTERI*'], ['odeon', 'Odeon', 'film', 9, 'ODEON*'], ['kino', 'Kino', 'film', 1, 'KINO*', 'CHAINSAW MAN*'], ['golf', 'Golf', 'golf', 6, 'GOLF*'], ['bowling', 'Lucky Bowl', 'ball', 4, 'LUCKY BOWL*', 'BOWLING*'], ['fly', 'Flyplass', 'plane', 0, 'AEROPUERTO*', 'AVOLTA*', 'AVINOR*', 'NORWEGIAN*', 'SAS', 'WIDEROE*', 'WIDERØE*'],
-  ['apotek', 'Apotek 1', 'cross', 9, 'APOTEK*', '*APOTEKET*', 'BOOTS*', 'VITUSAPOTEK*'], ['oye', 'Øyeklinikk', 'eye', 3, '*EYEKLINIKK*', '*ØYEKLINIKK*'], ['helse', 'Helse Stavanger', 'pulse', 0, 'HELSE*', 'HELFO*'], ['tann', 'Tannlege', 'pulse', 3, 'TANN*'], ['frisor', 'Frisør', 'scissors', 2, 'APPEAL*', 'FRIS*'], ['trening', 'Trening', 'pulse', 1, 'SATS', 'EVO*', 'FITNESS*'],
-  ['kid', 'Kid Interiør', 'bed', 2, 'KID', 'KID KVADRAT*'], ['kitchn', "Kitch'n", 'pot', 7, 'KITCH*'], ['tilbords', 'Tilbords', 'pot', 3, 'TILBORDS*'], ['kokken', 'Glad Kokken', 'pot', 1, '*GLADKOKKEN*', 'BAKEREN OG KOKKEN*'], ['nordicnest', 'Nordic Nest', 'sofa', 8, 'NORDICNEST*'], ['ikea', 'IKEA', 'sofa', 1, 'IKEA*'], ['jysk', 'JYSK', 'bed', 4, 'JYSK*'], ['princess', 'Princess', 'bed', 5, 'PRINCESS*'], ['design', 'Designforevig', 'sofa', 3, 'DESIGNFOREVIG*'],
+  ['lyse', 'Lyse', 'bolt', 5, 'LYSE*'], ['tibber', 'Tibber', 'bolt', 2, 'TIBBER*'], ['bate', 'Bate', 'block', 3, 'BATE*'], ['eika', 'Sparebank', 'town', 3, '*SPAREBANK*', 'EIKA*'], ['kommune', 'Kommune', 'town', 0, 'KOMMUNE*'], ['kultur', 'Kulturhus', 'music', 8, 'KULTURHUS*', 'KONSERTHUS*'], ['gjenvinning', 'Gjenvinning', 'recycle', 6, '*GJENVINN*'], ['nito', 'NITO', 'shield', 2, 'NITO*'], ['tryg', 'Tryg', 'shield', 3, 'TRYG', 'TRYG FORSIKRING*'], ['gjensidige', 'Gjensidige', 'shield', 0, 'GJENSIDIGE*'], ['if', 'If', 'shield', 4, 'IF SKADE*'], ['fremtind', 'Fremtind', 'shield', 8, 'FREMTIND*'],
+  ['youtube', 'YouTube', 'screen', 2, 'YOUTUBE*', 'GOOGLE YOUTUBE*'], ['netflix', 'Netflix', 'film', 3, 'NETFLIX*'], ['spotify', 'Spotify', 'music', 4, 'SPOTIFY*'], ['tv2', 'TV 2', 'screen', 5, 'TV 2*', 'TV2*'], ['viaplay', 'Viaplay', 'screen', 3, 'VIAPLAY*'], ['hbo', 'Max', 'film', 5, 'HBO*', 'MAX.COM*'], ['disney', 'Disney+', 'film', 0, 'DISNEY*'], ['f1', 'F1 TV', 'chequer', 7, 'F1*', 'FORMULA*'], ['gone', 'Google One', 'cloud', 6, 'GOOGLE ONE*'], ['gplay', 'Google Play', 'apps', 9, 'GOOGLE*'], ['apple', 'Apple', 'apps', 7, 'APPLE*', 'ITUNES*'], ['chatgpt', 'ChatGPT', 'chat', 3, 'OPENAI*', 'CHATGPT*'], ['claude', 'Claude', 'chat', 9, 'ANTHROPIC*', 'CLAUDE*'], ['microsoft', 'Microsoft', 'laptop', 8, 'MICROSOFT*', 'MSFT*'], ['serverminer', 'Serverminer', 'server', 6, 'SERVERMINER*'], ['pluss', 'PlussMobil', 'phone', 4, 'PLUSSMOBIL*', 'ALLER MEDIA*'], ['telenor', 'Telenor', 'phone', 2, 'TELENOR*'], ['telia', 'Telia', 'phone', 5, 'TELIA*'], ['ice', 'Ice', 'phone', 0, 'ICE NORGE*'], ['nettavisen', 'Nettavisen', 'news', 7, 'NETTAVISEN*'], ['avis', 'Avis', 'news', 0, 'AFTENBLAD*', 'AFTENPOSTEN*', 'VG*'], ['kort', 'Bankkort', 'card', 7, 'ÅRSPRIS*'],
+  ['ps', 'PlayStation', 'pad', 5, 'PLAYSTATION*', 'SONY*'], ['steam', 'Steam', 'pad', 8, 'STEAM*'], ['wuwa', 'Wuthering Waves', 'pad', 2, 'WUTHERING*', 'KURO*'], ['nintendo', 'Nintendo', 'pad', 3, 'NINTENDO*'], ['xbox', 'Xbox', 'pad', 0, 'XBOX*'], ['tipping', 'Norsk Tipping', 'dice', 2, 'NORSK TIPPING*'], ['odeon', 'Odeon', 'film', 9, 'ODEON*'], ['kino', 'Kino', 'film', 1, 'KINO*', 'CHAINSAW MAN*'], ['golf', 'Golf', 'golf', 6, 'GOLF*'], ['bowling', 'Lucky Bowl', 'ball', 4, 'LUCKY BOWL*', 'BOWLING*'], ['fly', 'Flyplass', 'plane', 0, 'AEROPUERTO*', 'AVOLTA*', 'AVINOR*', 'NORWEGIAN*', 'SAS', 'WIDEROE*', 'WIDERØE*'],
+  ['apotek', 'Apotek 1', 'cross', 9, 'APOTEK 1*'], ['boots', 'Boots', 'cross', 0, 'BOOTS*'], ['vitus', 'Vitusapotek', 'cross', 3, 'VITUSAPOTEK*'], ['apotek2', 'Apotek', 'cross', 8, 'APOTEK*', '*APOTEKET*'], ['oye', 'Øyeklinikk', 'eye', 3, '*EYEKLINIKK*', '*ØYEKLINIKK*'], ['helse', 'Helse Stavanger', 'pulse', 0, 'HELSE STA*'], ['helfo', 'Helfo', 'pulse', 5, 'HELFO*'], ['tann', 'Tannlege', 'pulse', 3, 'TANN*'], ['frisor', 'Frisør', 'scissors', 2, 'APPEAL*', 'FRIS*'], ['trening', 'Trening', 'pulse', 1, 'SATS', 'EVO*', 'FITNESS*'],
+  ['kid', 'Kid Interiør', 'bed', 2, 'KID', 'KID KVADRAT*'], ['kitchn', "Kitch'n", 'pot', 7, 'KITCH*'], ['tilbords', 'Tilbords', 'pot', 3, 'TILBORDS*'], ['kokken', 'Bakeren og Kokken', 'pot', 1, 'BAKEREN OG KOKKEN*'], ['gladkokken', 'Glad Kokken', 'pot', 4, '*GLADKOKKEN*'], ['nordicnest', 'Nordic Nest', 'sofa', 8, 'NORDICNEST*'], ['ikea', 'IKEA', 'sofa', 1, 'IKEA*'], ['jysk', 'JYSK', 'bed', 4, 'JYSK*'], ['princess', 'Princess', 'bed', 5, 'PRINCESS*'], ['design', 'Designforevig', 'sofa', 3, 'DESIGNFOREVIG*'],
   ['power', 'Power', 'laptop', 2, 'POWER'], ['elkjop', 'Elkjøp', 'laptop', 5, 'ELKJ*'], ['kjell', 'Kjell & Company', 'plug', 7, 'KJELL*'], ['clas', 'Clas Ohlson', 'hammer', 3, 'CLAS OHL*'], ['proshop', 'Proshop', 'laptop', 1, 'PROSHOP*'], ['teknik', 'Teknikdelar', 'phone', 8, 'TEKNIKDELAR*'], ['komplett', 'Komplett', 'laptop', 0, 'KOMPLETT*'], ['jernia', 'Jernia', 'hammer', 0, 'JERNIA*'], ['normal', 'Normal', 'tag', 2, 'NORMAL*'], ['europris', 'Europris', 'tag', 0, 'EUROPRIS*'], ['cdon', 'CDON', 'box', 4, 'CDON*'], ['finn', 'FINN', 'tag', 3, '*FINN'], ['posten', 'Posten', 'box', 0, 'POST I BUTIKK*', '*POST I BUTIKK*', 'POSTEN*'], ['party', 'Partyland', 'party', 4, 'PARTYLAND*'], ['renseri', 'Renseri', 'hanger', 0, 'RENSERI*'],
-  ['carlings', 'Carlings', 'shirt', 0, 'CARLINGS*'], ['topman', 'Top Man', 'shirt', 7, 'TOP MAN*'], ['nike', 'Nike', 'shoe', 1, 'NIKE*'], ['zalando', 'Zalando', 'shirt', 3, 'ZALANDO*'], ['hm', 'H&M', 'hanger', 2, 'H & M*', 'H&M*'], ['cubus', 'Cubus', 'hanger', 8, 'CUBUS*', 'DRESSMANN*'], ['xxl', 'XXL', 'ski', 5, 'XXL*'], ['anton', 'Anton Sport', 'ski', 3, 'ANTON SPORT*'], ['sport', 'Sport', 'ski', 1, 'SPORTSHOP*', 'SPORT 1*', 'INTERSPORT*'], ['barnas', 'Barnas Hus', 'gift', 5, 'BARNAS HUS*'], ['my1', 'My1ofnorway', 'gift', 7, 'MY1OF*'], ['blomst', 'Blomst', 'flower', 4, 'BLOMST*', 'MESTER GRØNN*'],
+  ['carlings', 'Carlings', 'shirt', 0, 'CARLINGS*'], ['topman', 'Top Man', 'shirt', 7, 'TOP MAN*'], ['nike', 'Nike', 'shoe', 1, 'NIKE*'], ['zalando', 'Zalando', 'shirt', 3, 'ZALANDO*'], ['hm', 'H&M', 'hanger', 2, 'H & M*', 'H&M*'], ['cubus', 'Cubus', 'hanger', 8, 'CUBUS*'], ['dressmann', 'Dressmann', 'hanger', 7, 'DRESSMANN*'], ['xxl', 'XXL', 'ski', 5, 'XXL*'], ['anton', 'Anton Sport', 'ski', 3, 'ANTON SPORT*'], ['sport', 'Sport', 'ski', 1, 'SPORTSHOP*', 'SPORT 1*', 'INTERSPORT*'], ['barnas', 'Barnas Hus', 'gift', 5, 'BARNAS HUS*'], ['my1', 'My1ofnorway', 'gift', 7, 'MY1OF*'], ['blomst', 'Blomst', 'flower', 4, 'BLOMST*', 'MESTER GRØNN*'],
   ['uis', 'Universitetet i Stavanger', 'cap', 2, 'UNIVERSITET*'], ['plagiat', 'Plagiatkontroll', 'book', 1, 'PLAGIAT*'], ['laanekassen', 'Lånekassen', 'cap', 5, '*L*NEKASSE*'], ['klarna', 'Klarna', 'card', 2, 'KLARNA*'], ['riverty', 'Riverty', 'card', 3, 'RIVERTY*'], ['nordnet', 'Nordnet', 'chart', 3, 'NORDNET*'], ['skagen', 'Skagen', 'chart', 1, 'SKAGEN*'], ['krypto', 'Krypto', 'coin', 5, 'CRYPTO*', 'COINBASE*', 'FIRI*'], ['skatt', 'Skatteetaten', 'town', 7, 'SKATTE*', '*SKATTEETATEN*'], ['supermarked', 'Supermarked', 'Su', 1, 'SUPERMERCADO*'],
-].map(([id, name, g, c, ...kw]) => ({ id, name, g, c: MP[c], re: new RegExp(kw.map(k => kwToRegex(k).replace(/\*/g, '.{0,2}')).join('|')) }));
+].map(([id, name, g, c, ...kw]) => ({ id, name, g, c: MP[c], re: kwRe(kw), gen: GENERIC.has(id), nw: NEWID.has(id), old: OLDKW[id] && kwRe(OLDKW[id]) }));
 // Faste poster som banken navngir etter hva de er, ikke hvem
 const CAT_MARK = { 'bolig/laan': ['house', 0], 'bolig/felles': ['block', 3], 'transport/billan': ['car', 1], 'bolig/strom': ['bolt', 5], 'bolig/annet': ['house', 7], 'inntekt/lonn': ['brief', 3] };
 let markMemo = new Map();
+// Bare bankens egen tekst avgjør. Navn du gir selv og gateadressen i kortkjøp teller ikke.
+function bankText(t) {
+  let d = (t.desc || '').trim(); const m = d.match(/^\d{2}\.\d{2}\s+(.*)$/);
+  if (m) d = m[1][15] === ' ' ? m[1].slice(0, 15) : m[1]; else d += ' | ' + (t.recv || '');
+  return (autoName(t) + ' | ' + d).toUpperCase();
+}
 function brandOf(t) {
   if (markMemo.has(t.id)) return markMemo.get(t.id);
-  const person = isPersonTransfer(t), hay = (niceName(t) + ' | ' + t.desc.replace(/^\d{2}\.\d{2}\s+/, '') + (person ? '' : ' | ' + (t.recv || ''))).toUpperCase(), cat = /lønn/i.test(t.type) && t.amount > 0 ? 'inntekt/lonn' : baseCat(t);
-  let b = SHOPS.find(s => s.re.test(hay)) || null;
-  if (b && (cat === 'bolig/laan' || cat === 'transport/billan')) b = null; // vis hva det er, ikke hvilken bank
-  if (b) b = { ...b, known: true, g: b.id === 'biltema' && cat === 'mat/kafe' ? 'cup' : b.g };
-  else if (CAT_MARK[cat]) b = { id: 'c:' + cat, name: niceName(t), g: CAT_MARK[cat][0], c: MP[CAT_MARK[cat][1]], known: true };
+  const n = autoName(t), person = isPersonTransfer(t) && !/\b(AS|ASA|HF|SA|DA|ANS|KOMMUNE)\b/i.test(t.desc), cat = /lønn/i.test(t.type) && t.amount > 0 ? 'inntekt/lonn' : baseCat(t), loan = cat === 'bolig/laan' || cat === 'transport/billan';
+  const sh = person || loan ? null : SHOPS.find(s => s.re.test(bankText(t))) || null, x = 'x:' + shopKey(t);
+  let b;
+  if (sh) b = { id: sh.gen ? x : sh.id, sid: sh.id, name: sh.gen ? n : sh.name, g: sh.id === 'biltema' && cat === 'mat/kafe' ? 'cup' : sh.g, c: sh.c, known: true, chain: !sh.gen };
+  else if (CAT_MARK[cat] && !person) b = { id: 'c:' + cat, name: niceName(t), g: CAT_MARK[cat][0], c: MP[CAT_MARK[cat][1]], known: true };
   else {
-    const n = niceName(t).replace(/^Vipps fra /, ''), w = n.split(/\s+/).filter(x => /^[A-ZÆØÅ]/.test(x));
-    if (person && w.length >= 2 && !/\b(AS|ASA|HF|SA|DA)\b/.test(n)) { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; b = { id: 'k:' + n.toUpperCase(), name: n, g: w[0][0] + w.at(-1)[0], c: MP[h % MP.length], person: true }; }
-    else b = { id: 'k:' + n.toUpperCase(), name: n, g: null, cat };
+    const w = n.split(/\s+/).filter(x => /^[A-ZÆØÅ]/.test(x));
+    if (person) { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; b = { id: x, name: n, g: w.length ? w[0][0] + (w.length > 1 ? w.at(-1)[0] : '') : 'V', c: MP[h % MP.length], person: true }; }
+    else b = { id: x, name: n, g: null, cat };
   }
   markMemo.set(t.id, b); return b;
 }
 function badge(t, size = '') {
-  const b = brandOf(t), img = (S.logos || {})[b.id];
-  if (img) return `<span class="mb img ${size}"><img src="${esc(img)}" alt=""></span>`;
+  const img = imgData(logoRef(t));
+  return img ? `<span class="mb img ${size}"><img src="${esc(img)}" alt=""></span>` : ownMark(t, size);
+}
+function ownMark(t, size = '') {
+  const b = brandOf(t);
   if (b.g) return `<span class="mb ${size} ${b.person ? 'round' : ''}" style="--m:${b.c}">${G[b.g] ? svg(G[b.g]) : `<b>${esc(b.g)}</b>`}</span>`;
   const m = mainOf(b.cat); return `<span class="mb soft ${size}" style="--m:${(CATS[m] || CATS.ukat).color}">${svg(P[m] || P.ukat)}</span>`;
 }
-// Eget bilde per butikk: skaleres ned og lagres på telefonen sammen med resten av dataene
+// ===== Navn og logo =====
+// S.imgs: { id: bilde }. S.logos: { nøkkel: id } der nøkkel er 'x:' + butikk, 'e:' + banktekst, kjede-id eller 'vipps'. '-' = bruk appens merke.
+// t.logo gjelder bare én betaling. Det mest spesifikke vinner.
+function shopKey(t) { return autoName(t).toUpperCase().replace(/Æ/g, 'AE').replace(/Ø|OE/g, 'O').replace(/Å|AA/g, 'A').replace(/\s+/g, ' ').trim(); }
+function logoRef(t) {
+  const L = S.logos || {}, b = brandOf(t);
+  return t.logo ?? L['x:' + shopKey(t)] ?? L['e:' + exactKey(t)] ?? L[b.id] ?? (b.person ? L.vipps : undefined);
+}
+function imgData(ref) { return !ref || ref === '-' ? null : ref.startsWith('data:') ? ref : (S.imgs || {})[ref] || null; }
+function addImg(data) {
+  let a = 5381, b = 52711; for (let i = 0; i < data.length; i++) { const c = data.charCodeAt(i); a = (a * 33 ^ c) >>> 0; b = (b * 31 + c) >>> 0; }
+  const id = 'i' + a.toString(36) + b.toString(36); (S.imgs = S.imgs || {})[id] = data; return id;
+}
+const sameShop = t => { const k = shopKey(t); return S.tx.filter(x => shopKey(x) === k); };
+const sameGroup = t => { const b = brandOf(t); return S.tx.filter(x => b.person ? brandOf(x).person : brandOf(x).id === b.id); };
+function setRef(o, k, v) { if (v === undefined) delete o[k]; else o[k] = v; }
+function applyLogo(t, scope, ref) {
+  const L = S.logos = S.logos || {}, b = brandOf(t);
+  if (scope === 'one') { delete t.logo; if (ref !== '-' || imgData(logoRef(t))) t.logo = ref; return; }
+  const list = scope === 'shop' ? sameShop(t) : sameGroup(t);
+  if (scope === 'shop') delete t.logo; else for (const x of list) delete x.logo;
+  for (const x of list) { delete L['x:' + shopKey(x)]; delete L['e:' + exactKey(x)]; }
+  if (scope === 'shop') {
+    if (ref === '-' && !imgData(logoRef(t))) return;
+    L['x:' + shopKey(t)] = ref; for (const x of list) L['e:' + exactKey(x)] = ref;
+  } else setRef(L, scope === 'vipps' ? 'vipps' : b.id, ref === '-' ? undefined : ref);
+}
+function applyName(t, scope, v) {
+  const clean = v.trim();
+  if (scope === 'one') { delete t.alias; if (clean && clean !== niceName(t)) t.alias = clean; return; }
+  S.nameShop = S.nameShop || {}; S.namesExact = S.namesExact || {};
+  const list = scope === 'shop' ? sameShop(t) : sameGroup(t), set = clean && (scope !== 'shop' || clean !== autoName(t));
+  delete t.alias;
+  for (const x of list) { delete S.namesExact[exactKey(x)]; delete S.nameShop[shopKey(x)]; }
+  for (const x of list) if (set || niceName(x) !== autoName(x)) { const n = clean || autoName(x); S.namesExact[exactKey(x)] = n; S.nameShop[shopKey(x)] = n; }
+}
+// Logoer lagt inn før butikkene ble skilt fra hverandre, flyttes til riktig butikk
+function migrateLogos() {
+  if (S.logoV === 2) return false;
+  const old = S.logos || {}, L = {}; S.logos = L; S.imgs = S.imgs || {}; S.logoV = 2;
+  if (!Object.keys(old).length) return true;
+  const ref = {}; for (const k in old) ref[k] = old[k].startsWith('data:') ? addImg(old[k]) : old[k];
+  const hits = [], ppl = {};
+  for (const t of S.tx) { const o = oldBrandId(t); if (!ref[o]) continue; const b = brandOf(t); hits.push([t, o, b]); if (b.person) (ppl[ref[o]] = ppl[ref[o]] || new Set()).add(o); }
+  const top = Object.entries(ppl).sort((a, b) => b[1].size - a[1].size)[0]; if (top && top[1].size > 1) L.vipps = top[0];
+  for (const [t, o, b] of hits) {
+    if (b.id === o) { L[o] = ref[o]; continue; }
+    if (b.person) { if (ref[o] !== L.vipps) { if (t.alias) t.logo = ref[o]; else L['x:' + shopKey(t)] = ref[o]; } continue; }
+    const sh = SHOPS.find(s => s.id === o), byName = o.startsWith('k:') || (sh && !(sh.old || sh.re).test(bankText(t))); // koblet via navnet han ga
+    if (!byName && b.sid && b.sid !== o) continue; // var feilkoblet
+    if (t.alias && byName) t.logo = ref[o]; else { L['x:' + shopKey(t)] = ref[o]; L['e:' + exactKey(t)] = ref[o]; }
+  }
+  return true;
+}
+function oldBrandId(t) {
+  const person = isPersonTransfer(t), hay = (niceName(t) + ' | ' + t.desc.replace(/^\d{2}\.\d{2}\s+/, '') + (person ? '' : ' | ' + (t.recv || ''))).toUpperCase(), cat = /lønn/i.test(t.type) && t.amount > 0 ? 'inntekt/lonn' : baseCat(t);
+  const s = cat === 'bolig/laan' || cat === 'transport/billan' ? null : SHOPS.find(s => !s.nw && (s.old || s.re).test(hay));
+  return s ? s.id : CAT_MARK[cat] ? 'c:' + cat : 'k:' + niceName(t).replace(/^Vipps fra /, '').toUpperCase();
+}
+
+// Arket: navn og logo lagres sammen, for det omfanget som er valgt
+function openMark(id, from, focusName) {
+  const t = txById(id); if (!t) return;
+  const live = new Set(Object.values(S.logos || {}).concat(S.tx.map(x => x.logo))); for (const k in S.imgs || {}) if (!live.has(k)) delete S.imgs[k];
+  const b = brandOf(t), shops = new Map();
+  if (!b.person && b.chain) for (const x of sameGroup(t)) shops.set(shopKey(x), x);
+  const multi = shops.size > 1;
+  const scope = from === 'chain' ? (multi ? 'chain' : 'shop') : from === 'vipps' ? 'vipps' : from === 'shop' ? 'shop' : t.alias || t.logo ? 'one' : b.person && !focusName ? 'vipps' : 'shop';
+  ui.ed = { id, from, scope, name: from === 'chain' && multi ? b.name : niceName(t), ref: undefined, multi, shops: [...shops.values()] }; ui.ed.name0 = ui.ed.name;
+  ui.sheet = '__logo'; drawMark(); showSheet(); document.getElementById('sheet').scrollTop = 0;
+}
+function edBadge(size) {
+  const e = ui.ed, t = txById(e.id), im = imgData(e.ref === undefined ? logoRef(t) : e.ref);
+  return im ? `<span class="mb img ${size}"><img src="${esc(im)}" alt=""></span>` : ownMark(t, size);
+}
+function drawMark() {
+  const e = ui.ed, t = txById(e.id), b = brandOf(t), nm = e.from === 'chain' && e.multi || e.from === 'vipps';
+  const lab = b.person ? autoName(t) : autoName(t), opt = (v, l, n, sub) => `<label class="check"><input type="radio" name="rnScope" value="${v}" ${e.scope === v ? 'checked' : ''}><span>${l}${n != null ? ` <span class="muted small">(${n})</span>` : ''}${sub ? `<br><span class="muted small">${esc(sub)}</span>` : ''}</span></label>`;
+  const names = [...new Set(e.shops.map(niceName))], list = names.slice(0, 6).join(', ') + (names.length > 6 ? ` og ${names.length - 6} til` : '');
+  const used = [...new Set(Object.values(S.logos || {}).concat(S.tx.map(x => x.logo)).filter(r => r && imgData(r)))].reverse(), cur = e.ref === undefined ? logoRef(t) : e.ref;
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div><div class="mkhead"><label for="fileLogo" class="mbtn" aria-label="Velg bilde">${edBadge('xl')}</label>
+      ${nm ? `<div><h2>${esc(e.from === 'vipps' ? 'Vipps mellom personer' : b.name)}</h2><div class="muted small">${sameGroup(t).length} transaksjoner</div></div>` : `<div class="form"><label>Navn<input id="rnName" value="${esc(e.name)}" placeholder="${esc(autoName(t))}" ${e.scope === 'vipps' ? 'disabled' : ''}></label></div>`}</div>
+    <div class="two"><label class="btn block" for="fileLogo">Velg bilde</label><button class="btn block" data-edref="-" ${imgData(cur) ? '' : 'disabled'}>Appens merke</button></div>
+    ${used.length ? `<div class="strip" role="group" aria-label="Dine logoer">${used.map(r => `<button data-edref="${esc(r)}" aria-pressed="${r === cur}" aria-label="Bruk denne logoen"><span class="mb img lg"><img src="${esc(imgData(r))}" alt=""></span></button>`).join('')}</div>` : ''}
+    ${nm ? '' : `<p class="small muted" style="margin:12px 0 0">Gjelder</p>
+    ${opt('shop', `Alle ${b.person ? 'med' : 'fra'} «${esc(lab)}»`, sameShop(t).length)}
+    ${e.multi ? opt('chain', `Hele kjeden ${esc(b.name)}`, sameGroup(t).length, list) : ''}
+    ${b.person ? opt('vipps', 'All Vipps mellom personer', sameGroup(t).length, 'Bare logoen') : ''}
+    ${e.from === 'shop' ? '' : opt('one', 'Bare denne betalingen')}`}
+    ${nm && e.multi ? `<div class="sub">Butikker</div><ul class="acts">${e.shops.map(x => `<li><button class="go mkrow" data-mkshop="${esc(x.id)}">${badge(x, 'sm')}<span>${esc(niceName(x))}</span></button></li>`).join('')}</ul>` : ''}
+    <div class="sheet-actions"><button class="btn" data-edback>Tilbake</button><button class="btn primary" data-rnsave>Lagre</button></div>`;
+}
+function keepDraft() { const i = document.getElementById('rnName'); if (i && ui.ed) ui.ed.name = i.value; }
+function edBack() { const e = ui.ed; ui.ed = ui.crop = null; if (!e || e.from) return closeSheet(); ui.sheet = e.id; renderSheet(); }
+function saveMark() {
+  keepDraft(); const e = ui.ed, t = txById(e?.id); if (!t) return;
+  const nn = e.name.trim() !== e.name0 && e.scope !== 'vipps', nl = e.ref !== undefined;
+  if (nn || nl) {
+    const img = (S.imgs || {})[e.ref]; mark();
+    // «Angre» skal gi tilbake slik det var før bildet ble lagt til
+    if (img && e.fresh === e.ref) { const u = JSON.parse(undoBuf); delete u.imgs[e.ref]; undoBuf = JSON.stringify(u); }
+    if (nn) applyName(t, e.scope, e.name); if (nl) applyLogo(t, e.scope, e.ref);
+    if (!save()) { S = JSON.parse(undoBuf); undoBuf = null; resetCaches(); save(); return toast('Ikke plass til flere bilder på telefonen'); }
+  }
+  render(); edBack(); if (nn || nl) toast(nn && nl ? 'Navn og logo er lagret' : nn ? 'Navn lagret' : 'Logo lagret', true);
+}
+
+// ===== Tilpass bilde =====
+async function readImage(file) {
+  let blob = file;
+  if (/svg/i.test(file.type) || /\.svg$/i.test(file.name || '')) {
+    // SVG uten mål eller med prosent får fast størrelse, ellers blir den tom eller uskarp
+    const d = new DOMParser().parseFromString(await file.text(), 'image/svg+xml'), r = d.documentElement;
+    if (r.nodeName.toLowerCase() !== 'svg' && r.localName !== 'svg') throw new Error('svg');
+    const px = a => { const v = r.getAttribute(a) || ''; return /%/.test(v) ? 0 : parseFloat(v) || 0; };
+    let vb = (r.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number), w = px('width'), h = px('height');
+    if (vb.length !== 4 || !(vb[2] > 0 && vb[3] > 0)) { vb = [0, 0, w || 300, h || 150]; r.setAttribute('viewBox', vb.join(' ')); }
+    const k = 800 / Math.max(vb[2], vb[3]); r.setAttribute('width', vb[2] * k); r.setAttribute('height', vb[3] * k); r.removeAttribute('preserveAspectRatio');
+    blob = new Blob([new XMLSerializer().serializeToString(d)], { type: 'image/svg+xml' });
+  }
+  const u = URL.createObjectURL(blob), im = new Image(); im.src = u;
+  try { await im.decode(); } finally { setTimeout(() => URL.revokeObjectURL(u), 5000); }
+  if (!im.naturalWidth) throw new Error('tomt bilde');
+  const k = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+  const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); return c;
+}
 async function setLogo(file) {
-  const id = ui.logoId; if (!id || !file) return;
-  try {
-    const bmp = await createImageBitmap(file), c = document.createElement('canvas'), n = 112; c.width = c.height = n;
-    const x = c.getContext('2d'), k = Math.min(n / bmp.width, n / bmp.height), w = bmp.width * k, h = bmp.height * k;
-    x.fillStyle = '#fff'; x.fillRect(0, 0, n, n); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, (n - w) / 2, (n - h) / 2, w, h);
-    mark(); (S.logos = S.logos || {})[id] = c.toDataURL('image/webp', .86); save(); afterLogo(); toast('Bildet er lagret', true);
-  } catch (e) { toast('Kunne ikke lese bildet'); }
+  if (!ui.ed || !file) return; keepDraft();
+  let c; try { c = await readImage(file); } catch (e) { return toast('Kunne ikke lese bildet'); }
+  if (!ui.ed) return;
+  // Finn selve logoen: kutt tom kant, og finn bakgrunnsfargen
+  const W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data, at = (x, y) => { const i = (y * W + x) * 4; return [d[i], d[i + 1], d[i + 2], d[i + 3]]; };
+  const cs = [at(0, 0), at(W - 1, 0), at(0, H - 1), at(W - 1, H - 1)], far = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+  const clear = cs.some(p => p[3] < 128), flat = !clear && cs.every(p => far(p, cs[0]) < 30);
+  let x0 = W, y0 = H, x1 = -1, y1 = -1, lum = 0, n = 0; const st = Math.max(1, Math.floor(Math.max(W, H) / 500));
+  for (let y = 0; y < H; y += st) for (let x = 0; x < W; x += st) { const p = at(x, y); if (clear ? p[3] < 24 : flat ? far(p, cs[0]) < 40 : false) continue; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; lum += p[0] * .3 + p[1] * .59 + p[2] * .11; n++; }
+  if (x1 < 0) { x0 = y0 = 0; x1 = W - 1; y1 = H - 1; }
+  const own = flat ? '#' + cs[0].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join('') : null;
+  ui.crop = { c, box: [x0, y0, Math.min(W, x1 + st) - x0, Math.min(H, y1 + st) - y0], pad: clear || flat, own, bg: own || (clear && n && lum / n > 225 ? '#111111' : '#ffffff') };
+  openCrop();
 }
-function afterLogo() { render(); if (ui.sheet === '__logo') openLogo(ui.logoId, ui.logoFrom); }
-function openLogo(id, from) {
-  const t = S.tx.find(x => brandOf(x).id === id); if (!t) return;
-  const b = brandOf(t), n = S.tx.filter(x => brandOf(x).id === id).length, own = (S.logos || {})[id];
-  ui.logoId = id; ui.logoFrom = from || null; ui.sheet = '__logo';
-  document.getElementById('sheet').innerHTML = `<div class="grip"></div><div class="txhead">${badge(t, 'xl')}<div><h2>${esc(b.name)}</h2><div class="muted small">${n} transaksjon${n > 1 ? 'er' : ''}</div></div></div>
-    <div class="stack"><label class="btn primary block" for="fileLogo">${own ? 'Bytt bilde' : 'Velg bilde'}</label>${own ? '<button class="btn block" data-logoreset>Bruk appens merke</button>' : ''}<button class="btn block" ${from ? `data-tx="${esc(from)}"` : 'data-sclose'}>${from ? 'Tilbake' : 'Lukk'}</button></div>`;
+function cropFit(fill) {
+  const r = ui.crop, [bx, by, bw, bh] = r.box, k = (fill ? 1 / Math.min(bw, bh) : (r.pad ? .8 : 1) / Math.max(bw, bh));
+  r.min = Math.min(k, 1 / Math.max(r.c.width, r.c.height)) * .5; r.max = Math.max(k, 1 / Math.min(bw, bh)) * 6; r.k = k; r.x = .5 - (bx + bw / 2) * k; r.y = .5 - (by + bh / 2) * k; cropDraw();
 }
+function cropPaint(cv) {
+  const r = ui.crop, n = cv.width, x = cv.getContext('2d'); x.fillStyle = r.bg; x.fillRect(0, 0, n, n); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  // Nedskalering i trinn, så små logoer blir skarpe
+  let s = r.c, w = r.c.width, h = r.c.height; const tw = w * r.k * n;
+  while (w > tw * 2 && w > 2 && h > 2) { const t = document.createElement('canvas'); t.width = w = Math.ceil(w / 2); t.height = h = Math.ceil(h / 2); const q = t.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(s, 0, 0, w, h); s = t; }
+  x.drawImage(s, r.x * n, r.y * n, tw, r.c.height * r.k * n);
+}
+function cropDraw() {
+  const r = ui.crop; if (!r) return;
+  document.querySelectorAll('#sheet .crop canvas').forEach(cropPaint);
+  const z = document.getElementById('cropZ'); if (z) z.value = Math.log(r.k / r.min) / Math.log(r.max / r.min) * 100;
+  const own = document.getElementById('cropC'); if (own) own.value = r.bg;
+  document.querySelectorAll('#sheet [data-cropbg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cropbg === r.bg));
+}
+function cropZoom(k, cx = .5, cy = .5) { const r = ui.crop; k = Math.max(r.min, Math.min(r.max, k)); r.x = cx - (cx - r.x) * k / r.k; r.y = cy - (cy - r.y) * k / r.k; r.k = k; cropDraw(); }
+function openCrop() {
+  const r = ui.crop, bgs = [...new Set([r.own, '#ffffff', '#111111'].filter(Boolean))];
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>Tilpass logoen</h2>
+    <div class="crop"><canvas id="cropCv" width="560" height="560" aria-label="Dra for å flytte, knip for å zoome"></canvas><canvas class="pv" width="114" height="114" aria-hidden="true"></canvas></div>
+    <input type="range" id="cropZ" min="0" max="100" step="any" aria-label="Zoom">
+    <div class="two"><button class="btn block" data-cropfit="0">Vis hele</button><button class="btn block" data-cropfit="1">Fyll</button></div>
+    <div class="cropbg"><span>Bakgrunn</span>${bgs.map(c => `<button data-cropbg="${c}" style="background:${c}" aria-label="${c === '#ffffff' ? 'Hvit' : c === '#111111' ? 'Svart' : 'Fra bildet'}"></button>`).join('')}<input type="color" id="cropC" aria-label="Egen farge"></div>
+    <div class="sheet-actions"><button class="btn" data-cropno>Avbryt</button><button class="btn primary" data-cropok>Bruk</button></div>`;
+  const cv = document.getElementById('cropCv'), P = new Map(); let g = null;
+  const pos = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]; };
+  const start = () => { const v = [...P.values()]; g = v.length > 1 ? { d: Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]) || .01, k: ui.crop.k, m: [(v[0][0] + v[1][0]) / 2, (v[0][1] + v[1][1]) / 2] } : v.length ? { m: v[0] } : null; };
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} P.set(e.pointerId, pos(e)); start(); });
+  cv.addEventListener('pointermove', e => {
+    if (!P.has(e.pointerId) || !g || !ui.crop) return; P.set(e.pointerId, pos(e)); const v = [...P.values()], c = ui.crop;
+    const m = v.length > 1 ? [(v[0][0] + v[1][0]) / 2, (v[0][1] + v[1][1]) / 2] : v[0]; c.x += m[0] - g.m[0]; c.y += m[1] - g.m[1]; g.m = m;
+    if (v.length > 1 && g.d) cropZoom(g.k * Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]) / g.d, m[0], m[1]); else cropDraw();
+  });
+  for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { P.delete(e.pointerId); start(); });
+  const [, , bw, bh] = r.box; cropFit(!r.pad && Math.max(bw, bh) / Math.min(bw, bh) < 1.2); document.getElementById('sheet').scrollTop = 0;
+}
+function cropDone() {
+  const c = document.createElement('canvas'); c.width = c.height = 160; cropPaint(c);
+  const had = new Set(Object.keys(S.imgs || {})); ui.ed.ref = addImg(c.toDataURL('image/webp', .9)); if (!had.has(ui.ed.ref)) ui.ed.fresh = ui.ed.ref; ui.crop = null; drawMark();
+}
+
+// ===== Oversikt og fil =====
 function viewMarks() {
-  const m = new Map(); for (const t of S.tx) { const b = brandOf(t); if (b.person) continue; const o = m.get(b.id) || { b, t, n: 0 }; o.n++; if (t.date > o.t.date) o.t = t; m.set(b.id, o); }
-  const L = [...m.values()].sort((a, b) => b.n - a.n);
-  return `<ul class="markgrid">${L.map(o => `<li><button data-logo="${esc(o.b.id)}">${badge(o.t, 'lg')}<span>${esc(o.b.name)}</span></button></li>`).join('')}</ul>`;
+  const m = new Map(); let vip = null, nv = 0;
+  for (const t of S.tx) { const b = brandOf(t); if (b.person) { vip = vip || t; nv++; continue; } const o = m.get(b.id) || { b, t, n: 0, k: new Set() }; o.n++; o.k.add(shopKey(t)); if (t.date > o.t.date) o.t = t; m.set(b.id, o); }
+  const L = [...m.values()].sort((a, b) => b.n - a.n), tile = (t, from, name, own, html) => `<li data-n="${esc(name.toUpperCase())}" data-own="${own ? 1 : 0}"><button data-mk="${esc(t.id)}" data-mkfrom="${from}">${html}<span>${esc(name)}</span></button></li>`;
+  const vi = imgData((S.logos || {}).vipps);
+  const nOwn = Object.keys(S.imgs || {}).length;
+  return `<input type="search" id="mkQ" placeholder="Søk" aria-label="Søk i butikker" value="${esc(ui.mkQ || '')}"><div class="seg2 mkf" role="group" aria-label="Vis">${[['', 'Alle'], ['0', 'Uten bilde'], ['1', 'Med bilde']].map(([k, l]) => `<button data-mkf="${k}" aria-selected="${(ui.mkF || '') === k}">${l}</button>`).join('')}</div>
+  <ul class="markgrid">${vip ? tile(vip, 'vipps', 'Vipps mellom personer', vi, vi ? `<span class="mb img lg"><img src="${esc(vi)}" alt=""></span>` : `<span class="mb lg" style="--m:${MP[7]}">${svg(G.phone)}</span>`) : ''}${L.map(o => tile(o.t, o.b.chain ? 'chain' : 'shop', o.b.chain && o.k.size > 1 ? o.b.name : niceName(o.t), imgData(logoRef(o.t)), badge(o.t, 'lg'))).join('')}</ul>
+  <div class="section stack"><div class="section-head"><h2>Logoer og navn</h2><span class="muted small">${nOwn ? nOwn + ' bilder' : ''}</span></div><button class="btn block" data-logoexp>Last ned (.json)</button><label class="btn block" for="fileMarks">Hent fra fil</label></div>`;
 }
+function filterMarks() { const q = (ui.mkQ || '').trim().toUpperCase(), f = ui.mkF || ''; document.querySelectorAll('.markgrid li').forEach(l => { l.hidden = !(l.dataset.n.includes(q) && (!f || l.dataset.own === f)); }); }
+// Filen har bildene, hva de er koblet til, og hvilke butikker appen har samlet
+function logoFile() {
+  const g = new Map(); for (const t of S.tx) { const b = brandOf(t), k = b.person ? 'vipps' : b.id, o = g.get(k) || { nokkel: k, navn: b.person ? 'Vipps mellom personer' : b.name, type: b.person ? 'person' : b.chain ? 'kjede' : 'butikk', butikker: {}, }; const s = shopKey(t), r = logoRef(t); o.butikker[s] = { navn: niceName(t), logo: r && r !== '-' ? r : null, banktekst: [...new Set([...(o.butikker[s]?.banktekst || []), exactKey(t)])] }; g.set(k, o); }
+  return { app: 'budsjett-logoer', version: 2, exported: new Date().toISOString(), imgs: S.imgs || {}, logos: S.logos || {}, names: S.names || {}, namesExact: S.namesExact || {}, nameShop: S.nameShop || {},
+    single: S.tx.filter(t => t.logo || t.alias).map(t => ({ id: t.id, date: t.date, amount: t.amount, desc: t.desc, logo: t.logo, alias: t.alias })), grupper: [...g.values()] };
+}
+async function exportLogos() {
+  const name = `budsjett-logoer-${new Date().toISOString().slice(0, 10)}.json`, a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(logoFile())], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('Logoer og navn er lastet ned');
+}
+async function importLogos(f) {
+  let s; try { s = JSON.parse(await f.text()); } catch (e) { return toast('Kunne ikke lese filen'); }
+  if (!s.imgs || !s.logos) return toast('Filen inneholder ingen logoer');
+  mark(); for (const k of ['imgs', 'logos', 'names', 'namesExact', 'nameShop']) S[k] = { ...(S[k] || {}), ...(s[k] || {}) };
+  for (const x of s.single || (s.tx || []).filter(t => t.logo || t.alias)) { const t = txById(x.id); if (!t) continue; if (x.logo) t.logo = x.logo; if (x.alias) t.alias = x.alias; }
+  S.logoV = 2; resetCaches(); if (!save()) { S = JSON.parse(undoBuf); undoBuf = null; resetCaches(); save(); return toast('Ikke plass til bildene på telefonen'); }
+  render(); toast(`${Object.keys(s.imgs).length} bilder hentet`, true);
+}
+// Logoer på telefonen skal aldri forsvinne når data byttes ut
+function keepLogos() { const o = { logos: S.logos, imgs: S.imgs, v: S.logoV, one: S.tx.filter(t => t.logo).map(t => [t.id, t.logo]) }; return () => { migrateLogos(); if (o.v !== 2) return; S.logos = { ...o.logos, ...S.logos }; S.imgs = { ...o.imgs, ...S.imgs }; const m = new Map(S.tx.map(t => [t.id, t])); for (const [id, l] of o.one) { const t = m.get(id); if (t && !t.logo) t.logo = l; } }; }
 const FIXED_MAINS = new Set(['bolig', 'finans', 'abonnement']);
 const FIXED_CATS = new Set(['transport/billan', 'transport/bilforsikring', 'transport/bilapp', 'utdanning/semester', 'helse/trening']);
 function fixedCosts() {
@@ -2532,9 +2729,10 @@ function viewSettings() {
     </div>
   <a class="btn block" style="margin-top:12px" href="./klassisk.html">Bytt til klassisk utseende</a>
   ${(() => {
-    const ex = Object.entries(S.namesExact || {}), co = Object.entries(S.names || {}), n = ex.length + co.length;
+    const sk = new Map(S.tx.map(t => [exactKey(t), shopKey(t)])), sh = Object.entries(S.nameShop || {}), ex = Object.entries(S.namesExact || {}).filter(([k, v]) => (S.nameShop || {})[sk.get(k)] !== v), co = Object.entries(S.names || {}), n = ex.length + co.length + sh.length;
     if (!n) return '';
     return `<div class="section"><div class="section-head"><h2>Egne navn</h2><span class="muted small">${n}</span></div><ul class="list">
+      ${sh.map(([k, v]) => `<li class="rule"><span><b>${esc(v)}</b><br><span class="small muted">«${esc(prettyKey('  ' + k))}»</span></span><button data-delnames="${esc(k)}" aria-label="Fjern eget navn ${esc(v)}">Fjern</button></li>`).join('')}
       ${ex.map(([k, v]) => `<li class="rule"><span><b>${esc(v)}</b><br><span class="small muted">«${esc(prettyKey(k))}»</span></span><button data-delnamex="${esc(k)}" aria-label="Fjern eget navn ${esc(v)}">Fjern</button></li>`).join('')}
       ${co.map(([k, v]) => `<li class="rule"><span><b>${esc(v)}</b><br><span class="small muted">Alle fra «${esc(prettyKey(k))}»</span></span><button data-delname="${esc(k)}" aria-label="Fjern eget navn ${esc(v)}">Fjern</button></li>`).join('')}
     </ul></div>`;
@@ -2555,7 +2753,7 @@ function viewSettings() {
 // ===== Kategori-ark =====
 function shortDate(iso) { return new Date(iso + 'T12:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' }); }
 function txHead(t) {
-  return `<div class="txhead">${ui.review ? badge(t, "xl") : `<button class="mbtn" data-logo="${esc(brandOf(t).id)}" data-from="${esc(t.id)}" aria-label="Bytt merke">${badge(t, "xl")}</button>`}<div><h2>${esc(niceName(t))}</h2><div class="amount num ${t.amount > 0 ? 'pos' : ''}">${t.amount > 0 ? '+' : ''}${fmt2(t.amount)}</div>
+  return `<div class="txhead">${ui.review ? badge(t, "xl") : `<button class="mbtn" data-mk="${esc(t.id)}" aria-label="Navn og logo">${badge(t, "xl")}</button>`}<div><h2>${esc(niceName(t))}</h2><div class="amount num ${t.amount > 0 ? 'pos' : ''}">${t.amount > 0 ? '+' : ''}${fmt2(t.amount)}</div>
     <div class="muted small">${longDate(realDate(t))}${noteOf(t) ? ` · ${esc(noteOf(t))}` : ''}</div></div></div>`;
 }
 function fmt2(n) { return (Number.isInteger(n) ? Math.abs(n).toLocaleString('nb-NO') : Math.abs(n).toLocaleString('nb-NO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })).replace(/\u00a0/g, ' ').replace(/^/, n < 0 ? '−' : '') + ' kr'; }
@@ -2720,7 +2918,7 @@ function openPaste() {
 (function sheetDrag() {
   const sh = document.getElementById('sheet'); let y0 = null, dy = 0, t0 = 0;
   sh.addEventListener('touchstart', e => {
-    if (!sh.classList.contains('open') || sh.scrollTop > 0 || e.target.closest('input,textarea,select')) { y0 = null; return; }
+    if (!sh.classList.contains('open') || sh.scrollTop > 0 || e.target.closest('input,textarea,select,.crop,.strip')) { y0 = null; return; }
     y0 = e.touches[0].clientY; dy = 0; t0 = Date.now();
   }, { passive: true });
   sh.addEventListener('touchmove', e => {
@@ -2910,7 +3108,7 @@ async function importTexts(items) {
   else toast('Import ferdig', true);
 }
 // Kopien fra før siste import ligger på telefonen, så importen kan angres også etter at appen har vært lukket
-function keepPrev(json) { try { localStorage.setItem(LS + '.prev', JSON.stringify({ at: new Date().toISOString(), json })); } catch (e) { try { localStorage.removeItem(LS + '.prev'); } catch (e2) {} } }
+function keepPrev(json) { try { const o = JSON.parse(json); delete o.imgs; json = JSON.stringify(o); } catch (e) {} try { localStorage.setItem(LS + '.prev', JSON.stringify({ at: new Date().toISOString(), json })); } catch (e) { try { localStorage.removeItem(LS + '.prev'); } catch (e2) {} } }
 function prevImport() { try { return JSON.parse(localStorage.getItem(LS + '.prev')); } catch (e) { return null; } }
 // Dager mellom to filer som ingen av dem dekker
 function coverageGaps() {
@@ -2944,8 +3142,9 @@ async function restoreBackup(f) {
     if (!Array.isArray(s.tx)) throw new Error('Filen er ikke en sikkerhetskopi fra denne appen.');
     mark();
     if (!confirm(`Erstatte dagens data med ${s.tx.length} transaksjoner fra sikkerhetskopien?`)) return;
-    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, buckets: s.buckets || {}, plan: s.plan || null };
-    migrate(); resetCaches(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet', true);
+    const kl = keepLogos();
+    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, logoV: s.logoV, nameShop: s.nameShop || {}, buckets: s.buckets || {}, plan: s.plan || null };
+    migrate(); resetCaches(); kl(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet', true);
   } catch (e) { toast(e.message); }
 }
 
@@ -2990,6 +3189,7 @@ function render() {
   if (!ui.period || (ui.period !== '12m' && !ui.period.startsWith('r:') && !monthsInData().includes(ui.period))) ui.period = monthsInData().at(-1) || null;
   const v = { hjem: viewStart, plan: viewPlan, merker: viewMarks, oversikt: viewHome, snitt: viewHome, tx: viewTx, budsjett: viewBudget, formue: viewWealth, avtaler: viewDeals, data: viewData, innst: viewSettings, hjelp: viewHelp, inntekt: viewIncome }[ui.tab];
   document.getElementById('app').innerHTML = ui.tab === 'hjem' ? v() : (syncHistory(), appBar() + v());
+  if (ui.tab === 'merker') filterMarks();
   syncHistory(); applyThemeColor();
   document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === (PARENT[ui.tab] || ui.tab) ? 'page' : 'false'));
 }
@@ -3000,7 +3200,7 @@ document.addEventListener('click', e => {
   const d = el.dataset;
   if ('undoimport' in d) {
     const p = prevImport(); if (!p || !confirm(`Gå tilbake til slik appen var før importen ${shortDate(p.at.slice(0, 10))}? Endringer du har gjort etterpå, forsvinner.`)) return;
-    mark(); S = JSON.parse(p.json); if (!S.payslips) S.payslips = {}; try { localStorage.removeItem(LS + '.prev'); } catch (e2) {}
+    mark(); const kl = keepLogos(); S = JSON.parse(p.json); resetCaches(); kl(); if (!S.payslips) S.payslips = {}; try { localStorage.removeItem(LS + '.prev'); } catch (e2) {}
     resetCaches(); save(); render(); return toast('Importen er angret', true);
   }
   if ('undo' in d) { if (!undoBuf) return; S = JSON.parse(undoBuf); undoBuf = null; ui.review = null; resetCaches(); save(); if (ui.sheet) closeSheet(); render(); return toast('Angret'); }
@@ -3016,8 +3216,16 @@ document.addEventListener('click', e => {
   if (d.plan) { const [k, v] = d.plan.split(':'), p = plan(); p[k] = Math.max(0, Math.min(100, p[k] + +v)); if (p.need + p.want > 100) return; S.plan = p; save(); return render(); }
   if (d.flip) { S.buckets = { ...(S.buckets || {}), [d.flip]: bucketOf(d.flip) === 'need' ? 'want' : 'need' }; save(); return render(); }
   if ('txview' in d) { S.settings.txView = S.settings.txView === 'list' ? 'grid' : 'list'; save(); return render(); }
-  if (d.logo) { openLogo(d.logo, d.from); return showSheet(); }
-  if ('logoreset' in d) { mark(); delete S.logos[ui.logoId]; save(); return afterLogo(); }
+  if (d.mk) return openMark(d.mk, d.mkfrom || null);
+  if (d.mkshop) return openMark(d.mkshop, 'shop');
+  if (d.edref) { keepDraft(); ui.ed.ref = d.edref; const p = document.querySelector('.strip'), x = p?.scrollLeft; drawMark(); const q = document.querySelector('.strip'); if (q) q.scrollLeft = x; return; }
+  if ('edback' in d) return edBack();
+  if (d.cropfit) return cropFit(d.cropfit === '1');
+  if (d.cropbg) { ui.crop.bg = d.cropbg; return cropDraw(); }
+  if ('cropok' in d) return cropDone();
+  if ('cropno' in d) { ui.crop = null; return drawMark(); }
+  if ('mkf' in d) { ui.mkF = d.mkf; document.querySelectorAll('[data-mkf]').forEach(b => b.setAttribute('aria-selected', b.dataset.mkf === ui.mkF)); return filterMarks(); }
+  if ('logoexp' in d) return exportLogos();
   if (d.themeSet) { if (d.themeSet === 'auto') { delete S.settings.theme; delete document.documentElement.dataset.theme; } else S.settings.theme = document.documentElement.dataset.theme = d.themeSet; save(); return render(); }
   if (d.tab === 'oversikt' && el.closest('.hero')) { ui.mode = 'month'; ui.drill = null; }
   if (d.tab === 'inntekt') { ui.incYear = null; ui.incPeriod = ui.period.length === 7 ? ui.period : monthsInData().at(-1); }
@@ -3040,10 +3248,11 @@ document.addEventListener('click', e => {
   if ('wdelete' in d) { if (confirm('Slette denne posten fra formuen?')) { S.wealth.items = S.wealth.items.filter(x => x.id !== ui.wid); snapWealth(); save(); closeSheet(); render(); } return; }
   if ('bigtx' in d) { const b = bigTransfers(); if (b.length === 1) return openSheet(b[0].id); ui.kind = 'stor'; ui.cat = null; ui.q = ''; return go('tx'); }
   if ('keeptransfer' in d) { const t = S.tx.find(x => x.id === ui.sheet); if (t) { mark(); t.cat = 'overforing/personer'; save(); toast('Beholdt som overføring', true); } return doneSheet(); }
-  if ('rename' in d) return openRename(ui.sheet);
+  if ('rename' in d) return openMark(ui.sheet, null, true);
   if ('rnback' in d) return renderSheet();
-  if ('rnsave' in d) return saveRename();
+  if ('rnsave' in d) return saveMark();
   if (d.delname) { delete S.names[d.delname]; save(); return render(); }
+  if (d.delnames) { mark(); for (const t of S.tx) if (shopKey(t) === d.delnames) delete S.namesExact[exactKey(t)]; delete S.nameShop[d.delnames]; save(); render(); return toast('Bankens navn brukes igjen', true); }
   if (d.delnamex) { delete S.namesExact[d.delnamex]; save(); return render(); }
   if (d.fixedq) { ui.q = d.fixedq; ui.kind = 'alle'; ui.cat = null; return go('tx'); }
   if (d.budperiod) { ui.budPeriod = d.budperiod; return render(); }
@@ -3132,6 +3341,12 @@ document.addEventListener('input', e => {
     const s = document.querySelector('[data-search]'); s.focus(); s.setSelectionRange(pos, pos);
   }
 });
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'mkQ') { ui.mkQ = el.value; filterMarks(); }
+  if (el.id === 'cropZ' && ui.crop) cropZoom(ui.crop.min * Math.pow(ui.crop.max / ui.crop.min, el.value / 100));
+  if (el.id === 'cropC' && ui.crop) { ui.crop.bg = el.value; cropDraw(); }
+});
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'oneoff') { const t = txById(ui.sheet); if (!t) return; mark(); if (el.checked) t.oneoff = true; else { delete t.oneoff; t.seenBig = true; } save(); render(); return toast(el.checked ? 'Holdes utenfor snittet' : 'Teller med i snittet', true); }
@@ -3140,6 +3355,8 @@ document.addEventListener('change', e => {
   if (el.dataset.budget) { const v = parseInt(el.value.replace(/\D/g, ''), 10); if (v) S.budgets[el.dataset.budget] = v; else delete S.budgets[el.dataset.budget]; save(); render(); }
   if (el.dataset.setting) { S.settings[el.dataset.setting] = el.checked; save(); render(); }
   if ('darktoggle' in el.dataset) { document.documentElement.dataset.theme = el.checked ? 'dark' : 'light'; S.settings.theme = document.documentElement.dataset.theme; save(); applyThemeColor(); }
+  if (el.name === 'rnScope' && ui.ed) { ui.ed.scope = el.value; const i = document.getElementById('rnName'); if (i) i.disabled = el.value === 'vipps'; return; }
+  if (el.id === 'fileMarks' && el.files[0]) { importLogos(el.files[0]); el.value = ''; }
   if (el.id === 'fileLogo' && el.files[0]) { setLogo(el.files[0]); el.value = ''; }
   if (el.id === 'fileCsv' && el.files.length) { importFiles([...el.files]); el.value = ''; }
   if (el.id === 'filePdf' && el.files.length) { importPayslips([...el.files]); el.value = ''; }
@@ -3155,6 +3372,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThe
 if (S.settings.theme) document.documentElement.dataset.theme = S.settings.theme;
 restoreNavOnLoad();
 applyThemeColor();
+if (migrateLogos()) save();
 render();
 
 // ===== PWA: offline og varig lagring =====
