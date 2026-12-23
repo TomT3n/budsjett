@@ -478,6 +478,7 @@ main .acts{background:var(--surface)}
 :root{--sel:#FFFFFF} :root[data-theme="dark"]{--sel:#566167} @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sel:#566167}}
 .hub button[aria-selected="true"],.seg2 button[aria-selected="true"]{background:var(--sel)}
 .setrow:has(.step),.setrow:has(.bdot),.setrow:has(.seg2){min-height:62px} .setrow .seg2{margin-bottom:0}
+.form label[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1001,7 +1002,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = 'prøve-5';
+const APP_VERSION = 'prøve-7';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -2665,6 +2666,7 @@ function incomeSVG(active) {
 }
 
 // ===== Formue =====
+const CAR_DEP = 8, CAR_FLOOR = 30000; // forslag for brukt elbil, kan endres per bil
 const WKINDS = {
   konto: { t: 'asset', name: 'Bankkonto' }, bolig: { t: 'asset', name: 'Bolig' }, bil: { t: 'asset', name: 'Bil' },
   fond: { t: 'asset', name: 'Aksjer og fond' }, annet: { t: 'asset', name: 'Annen eiendel' },
@@ -2733,6 +2735,8 @@ function itemValue(it) {
   if (WKINDS[it.kind].t === 'debt') return loanStatus(it).bal;
   let v = +it.value || 0;
   if (it.kind === 'konto' && it.track) for (const t of trackedSince(it)) v += t.amount;
+  // Bil: prosenten virker bare på det som er over laveste verdi, så fallet flater ut
+  if (it.kind === 'bil' && it.dep > 0) { const f = Math.min(v, it.floor ?? 30000); v = f + (v - f) * Math.pow(1 - Math.min(it.dep, 90) / 100, Math.max(0, daysSince(it.updated) || 0) / 365.25); }
   return v;
 }
 // Måneder til lånet er nedbetalt med dagens betaling (null = kan ikke beregnes)
@@ -2791,6 +2795,7 @@ function viewWealth() {
     const K = WKINDS[it.kind], debt = K.t === 'debt', st = debt ? loanStatus(it) : null, age = daysSince(it.updated);
     const nAfter = it.kind === 'konto' && it.track ? trackedSince(it).length : 0;
     let sub = it.track ? `Saldo ${shortDate(it.updated)}` : `Oppdatert ${age === 0 ? 'i dag' : shortDate(it.updated)}`;
+    if (it.kind === 'bil' && it.dep > 0) sub += ` · −${String(it.dep).replace('.', ',')} % per år`;
     if (debt) {
       sub = it.rate ? String(it.rate).replace('.', ',') + ' %' : '';
       const left = it.noAmortUntil ? Math.round((Date.parse(it.noAmortUntil) - Date.now()) / 864e5 / 30.4) : null;
@@ -2835,7 +2840,8 @@ function openWealthSheet(id, pre) {
       <label>Type<select id="wKind" ${it?.auto ? 'disabled' : ''}>${kinds.map(([k, v]) => `<option value="${k}" ${k === kind ? 'selected' : ''}>${v.name}</option>`).join('')}</select></label>
       <label>Navn<input id="wName" value="${esc(it?.name || '')}" placeholder="${t === 'debt' ? 'For eksempel Boliglån' : 'For eksempel Leilighet'}"></label>
       ${t === 'asset' && !it?.auto ? `<label class="check" id="wTrackRow" ${kind === 'konto' ? '' : 'hidden'}><input type="checkbox" id="wTrack" ${it?.track || (!real && kind === 'konto') ? 'checked' : ''}><span>Dette er kontoen i CSV-filene</span></label>` : ''}
-      <label>${t === 'debt' ? 'Saldo i dag (restgjeld)' : 'Verdi i dag'}<input id="wValue" inputmode="decimal" value="${real && !real.auto ? Math.round(t === 'debt' ? loanStatus(real).bal : real.value) : real?.auto ? Math.round(real.value) : ''}" ${it?.auto ? 'disabled' : ''} placeholder="0"></label>
+      <label>${t === 'debt' ? 'Saldo i dag (restgjeld)' : 'Verdi i dag'}<input id="wValue" inputmode="decimal" value="${real && !real.auto ? Math.round(t === 'debt' ? loanStatus(real).bal : real.kind === 'bil' ? itemValue(real) : real.value) : real?.auto ? Math.round(real.value) : ''}" ${it?.auto ? 'disabled' : ''} placeholder="0"></label>
+      ${t === 'asset' && !it?.auto ? `<label id="wDepRow" ${kind === 'bil' ? '' : 'hidden'}>Verditap per år (%)<input id="wDep" inputmode="decimal" value="${String(it?.dep ?? CAR_DEP).replace('.', ',')}" placeholder="0"></label><label id="wFloorRow" ${kind === 'bil' ? '' : 'hidden'}>Laveste verdi (kr)<input id="wFloor" inputmode="decimal" value="${it?.floor ?? CAR_FLOOR}" placeholder="0"></label>` : ''}
       ${t === 'debt' ? `<label>Rente (%)<input id="wRate" inputmode="decimal" value="${it?.rate != null ? String(it.rate).replace('.', ',') : ''}" placeholder="5,00"></label>
       <label class="check"><input type="checkbox" id="wNoAmort" ${it?.noAmort || it?.onlyInterest ? 'checked' : ''}><span>Avdragsfritt nå${it?.onlyInterest ? '<br><span class="muted small">Oppdaget i kontoutskriften: betalingene er bare renter og gebyr.</span>' : ''}</span></label>
       <label>Avdragsfritt til (valgfritt)<input id="wUntil" type="date" value="${esc(it?.noAmortUntil || '')}"></label>
@@ -2868,13 +2874,13 @@ function saveWealth() {
   const noAmortUntil = noAmort ? (document.getElementById('wUntil')?.value || '') : '';
   const years = toNum(document.getElementById('wYears')?.value || '') || '';
   if (!it) { it = { id: 'w' + Date.now(), history: [] }; W.items.push(it); }
-  const prev = it.value;
+  const prev = it.value, was = prev == null ? null : itemValue(it), dep = kind === 'bil' ? Math.max(0, Math.min(90, toNum(document.getElementById('wDep')?.value || '') || 0)) : undefined, floor = kind === 'bil' ? Math.max(0, toNum(document.getElementById('wFloor')?.value || '') || 0) : undefined;
   const track = kind === 'konto' && (document.getElementById('wTrack')?.checked || false);
-  Object.assign(it, { kind, name, rate, noAmort, noAmortUntil, years, track });
+  Object.assign(it, { kind, name, rate, noAmort, noAmortUntil, years, track, dep, floor });
   const debt = WKINDS[kind].t === 'debt';
-  const cur = prev == null ? null : debt ? Math.round(loanStatus({ ...it, value: prev }).bal) : track ? Math.round(itemValue({ ...it, value: prev })) : prev;
+  const cur = prev == null ? null : debt ? Math.round(loanStatus({ ...it, value: prev }).bal) : track ? Math.round(itemValue({ ...it, value: prev })) : Math.round(was);
   if (isNew || Math.round(value) !== cur || (!track && !it.auto)) { // lagret uendret = fortsatt riktig i dag
-    if (Math.round(value) === cur && debt) it.value = loanStatus(it).bal;
+    if (Math.round(value) === cur && (debt || kind === 'bil')) it.value = debt ? loanStatus(it).bal : was;
     else if (Math.round(value) !== cur) it.value = value;
     it.updated = today(); it.history.push({ date: it.updated, value }); }
   snapWealth(); save(); closeSheet(); render(); toast('Lagret');
@@ -2913,6 +2919,7 @@ function viewHelp() {
     ${h('Faste utgifter', 'Regninger som kommer jevnlig og fortsatt løper. De som kommer sjeldnere enn månedlig, fordeles per måned.')}
     ${h('Avtaler', 'Finnes automatisk når noe trekkes minst to ganger. En avtale flyttes til Avsluttet når trekket uteblir.')}
     ${h('Kommende store trekk', 'Regnet ut fra forrige trekk. Setter du av beløpet hver måned, har du pengene når regningen kommer.')}
+    ${h('Bil', 'Verdien synker litt hver dag, regnet fra dagen du sist bekreftet den. Prosenten virker på det som er over laveste verdi, så fallet blir mindre med årene. Hvert halvår spør appen om den fortsatt stemmer.')}
     ${h('Lån', 'Saldoen du la inn, minus avdrag på betalinger etterpå. Oppgir ikke banken avdraget, regnes det som betaling minus renter.')}
     ${h('Buffer', 'Hvor mange måneder pengene på brukskontoen varer med vanlig forbruk.')}
     ${h('Lønnsslipp', 'PDF-en leses på telefonen, og kan ha én slipp eller mange. Bare tallene lagres, og de må gå opp før slippen legges inn.')}
@@ -3510,7 +3517,7 @@ document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'oneoff') { const t = txById(ui.sheet); if (!t) return; mark(); if (el.checked) t.oneoff = true; else { delete t.oneoff; t.seenBig = true; } save(); render(); return toast(el.checked ? 'Holdes utenfor snittet' : 'Teller med i snittet', true); }
   if ('lkchk' in el.dataset) { if (el.checked) ui.lkSel.add(el.value); else ui.lkSel.delete(el.value); return lkSum(); }
-  if (el.id === 'wKind') { const r = document.getElementById('wTrackRow'); if (r) r.hidden = el.value !== 'konto'; return wealthHint(); }
+  if (el.id === 'wKind') { const r = document.getElementById('wTrackRow'); if (r) r.hidden = el.value !== 'konto'; for (const k of ['wDepRow', 'wFloorRow']) { const q = document.getElementById(k); if (q) q.hidden = el.value !== 'bil'; } return wealthHint(); }
   if (el.dataset.budget) { const v = parseInt(el.value.replace(/\D/g, ''), 10); if (v) S.budgets[el.dataset.budget] = v; else delete S.budgets[el.dataset.budget]; save(); render(); }
   if (el.dataset.setting) { S.settings[el.dataset.setting] = el.checked; save(); render(); }
   if ('darktoggle' in el.dataset) { document.documentElement.dataset.theme = el.checked ? 'dark' : 'light'; S.settings.theme = document.documentElement.dataset.theme; save(); applyThemeColor(); }
