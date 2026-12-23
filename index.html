@@ -293,10 +293,10 @@ textarea.paste{width:100%; min-height:180px; border:1px solid var(--line); borde
 /* ===== Prøveversjon: nytt uttrykk ===== */
 :root{--bg:#F6F5F1; --surface:#FFFFFF; --ink:#16211F; --muted:#66706C; --line:#E4E2DA; --accent:#12695F; --accent-ink:#FFFFFF; --good:#1F7F4E; --bad:#C2413B; --warn:#B4640F;
   --need:#3B78D8; --want:#E0AE2B; --save:#2DA36B; --tint:#ECEAE3; --hero:linear-gradient(165deg,#0D4A57 0%,#17695F 55%,#2F8C66 100%); --herotop:#0D4A57; --sheet-shadow:0 -8px 30px rgba(22,33,31,.16)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121514; --surface:#1D2220; --ink:#F1F3F0; --muted:#9CA8A3; --line:#313835; --accent:#62CDAA; --accent-ink:#0C1F1A; --good:#66CB94; --bad:#EF7F78; --warn:#EDA75A;
-  --need:#6BA0F2; --want:#EBC458; --save:#5BC98F; --tint:#292F2D; --hero:linear-gradient(165deg,#0A2F38 0%,#10453F 55%,#1C5D45 100%); --herotop:#0A2F38; --sheet-shadow:0 -8px 30px rgba(0,0,0,.55)}}
-:root[data-theme="dark"]{--bg:#121514; --surface:#1D2220; --ink:#F1F3F0; --muted:#9CA8A3; --line:#313835; --accent:#62CDAA; --accent-ink:#0C1F1A; --good:#66CB94; --bad:#EF7F78; --warn:#EDA75A;
-  --need:#6BA0F2; --want:#EBC458; --save:#5BC98F; --tint:#292F2D; --hero:linear-gradient(165deg,#0A2F38 0%,#10453F 55%,#1C5D45 100%); --herotop:#0A2F38; --sheet-shadow:0 -8px 30px rgba(0,0,0,.55)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#22272A; --surface:#2D3437; --ink:#EEF1F0; --muted:#A9B4B6; --line:#414A4E; --accent:#74D0B2; --accent-ink:#10231E; --good:#7AD3A3; --bad:#F29089; --warn:#EDB06C;
+  --need:#6BA0F2; --want:#EBC458; --save:#5BC98F; --tint:#394145; --hero:linear-gradient(165deg,#1B424B 0%,#235650 55%,#33705A 100%); --herotop:#1B424B; --sheet-shadow:0 -8px 30px rgba(0,0,0,.55)}}
+:root[data-theme="dark"]{--bg:#22272A; --surface:#2D3437; --ink:#EEF1F0; --muted:#A9B4B6; --line:#414A4E; --accent:#74D0B2; --accent-ink:#10231E; --good:#7AD3A3; --bad:#F29089; --warn:#EDB06C;
+  --need:#6BA0F2; --want:#EBC458; --save:#5BC98F; --tint:#394145; --hero:linear-gradient(165deg,#1B424B 0%,#235650 55%,#33705A 100%); --herotop:#1B424B; --sheet-shadow:0 -8px 30px rgba(0,0,0,.55)}
 body{padding-bottom:112px}
 .list,.card,.bars,.figures,.filterbar{border-color:transparent; border-radius:18px}
 .figures{background:var(--bg); gap:3px}
@@ -426,12 +426,62 @@ nav.tabs button[aria-current="page"]{background:var(--tint)}
 .acts .bk{color:var(--ink); font-size:.88rem} .acts .bk::before{content:''; display:inline-block; width:10px; height:10px; border-radius:3px; background:var(--b); margin-right:7px}
 .toast button{pointer-events:none} .toast.show button{pointer-events:auto}
 .amount,.figures strong,.networth strong,.big strong,.bars text.val{font-variant-numeric:normal}
+
+/* ===== prøve-3 ===== */
+main{overflow-x:clip}
+button,label.btn,a.btn{-webkit-tap-highlight-color:transparent}
+.btn,.chip,.heroio button,.asofpill,.todo2,.tile,.markgrid button,.ins button,.mgrid button,.arrow,.menubtn,.backbtn,.txtop button,.fixcard,.step button,.strip button{transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .18s,color .18s,opacity .18s}
+.btn:active,.chip:active,.heroio button:active,.asofpill:active,.todo2:active,.tile:active,.markgrid button:active,.ins button:active,.mgrid button:active,.txtop button:active,.fixcard:active,.strip button:active{transform:scale(.965)}
+.arrow:active,.menubtn:active,.backbtn:active,.step button:active{transform:scale(.88)}
+.acts button,.list button,.buckets button{transition:opacity .15s} .acts button:active,.list button:active,.buckets button:active{opacity:.55}
+
+/* Bunnmeny i glass */
+nav.tabs{--gl:255,255,255; border-radius:30px; padding:5px; isolation:isolate;
+  background:linear-gradient(180deg,rgba(var(--gl),.62),rgba(var(--gl),.42)); backdrop-filter:blur(16px) saturate(1.9); -webkit-backdrop-filter:blur(16px) saturate(1.9);
+  box-shadow:0 12px 32px rgba(20,40,38,.2),0 2px 6px rgba(20,40,38,.08),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.4),0 0 0 .5px rgba(20,40,38,.16)}
+nav.tabs button{position:relative; z-index:1; color:color-mix(in srgb,var(--ink) 74%,transparent); border-radius:25px; transition:color .22s}
+nav.tabs button svg{transition:transform .28s cubic-bezier(.3,1.5,.5,1)} nav.tabs button:active svg{transform:scale(.86)}
+nav.tabs button[aria-current="page"],nav.tabs button[aria-current="page"]:hover{background:none; color:var(--ink)}
+nav.tabs .pill{position:absolute; z-index:0; left:5px; top:5px; bottom:5px; width:calc((100% - 10px)/4); border-radius:25px; background:rgba(20,40,38,.09); box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 0 0 .5px rgba(20,40,38,.06); transform:translateX(calc(var(--at,0)*100%)); transition:transform .38s cubic-bezier(.3,1.18,.4,1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav.tabs{--gl:66,73,77; box-shadow:0 12px 32px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.2),inset 0 -1px 1px rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.07),0 0 0 .5px rgba(0,0,0,.4)}
+  :root:not([data-theme="light"]) nav.tabs .pill{background:rgba(255,255,255,.13); box-shadow:inset 0 1px 1px rgba(255,255,255,.14)}}
+:root[data-theme="dark"] nav.tabs{--gl:66,73,77; box-shadow:0 12px 32px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.2),inset 0 -1px 1px rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.07),0 0 0 .5px rgba(0,0,0,.4)}
+:root[data-theme="dark"] nav.tabs .pill{background:rgba(255,255,255,.13); box-shadow:inset 0 1px 1px rgba(255,255,255,.14)}
+@media (prefers-reduced-transparency:reduce){nav.tabs{background:var(--surface)!important; backdrop-filter:none; -webkit-backdrop-filter:none}}
+
+/* Innsikt: alt samlet på én rad */
+.hub{display:grid; grid-template-columns:repeat(5,1fr); gap:2px; padding:4px; margin:0 0 14px; background:var(--tint); border-radius:15px}
+.hub button{min-height:42px; min-width:0; padding:0 2px; border:0; border-radius:12px; background:none; color:var(--muted); font-size:.88rem; font-weight:600; transition:background-color .2s,color .2s}
+.hub button[aria-selected="true"]{background:var(--surface); color:var(--ink)}
+.appbar{min-height:56px}
+.menubtn svg.gear{fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.acts+.acts,.card+.acts{margin-top:14px}
+.acts .w{color:var(--warn); font-weight:600}
+main .acts{background:var(--surface)}
+.acts a{display:flex; align-items:center; width:100%; min-height:50px; padding:0 14px; color:inherit; text-decoration:none}
+.asofpill{background:none} .asofpill.old{opacity:1; font-weight:600; background:rgba(255,255,255,.16); border-radius:22px; padding:0 16px; margin-top:10px; margin-bottom:0}
+.wup{display:grid; gap:12px; margin:14px 0 4px} .wup label{display:grid; grid-template-columns:1fr 150px; align-items:center; gap:12px} .wup b{display:block; font-weight:600} .wup small{color:var(--muted); font-size:.82rem}
+.wup input{width:100%; min-height:48px; padding:0 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); text-align:right; font-variant-numeric:tabular-nums}
+.cutrow .v{display:flex; align-items:center; gap:12px} .cutrow .v em{font-style:normal; color:var(--muted); font-size:.86rem} .cutrow .bk{min-width:92px; text-align:left}
+
+/* Ark */
+.overlay{display:block; opacity:0; visibility:hidden; background:rgba(12,20,22,.46); transition:opacity .26s ease,visibility 0s linear .26s}
+.overlay.open{opacity:1; visibility:visible; transition:opacity .26s ease}
+.sheet{transition:transform .26s cubic-bezier(.4,0,.7,.2),visibility 0s linear .26s}
+.sheet.open{transition:transform .38s cubic-bezier(.2,.9,.25,1)}
+.toast{transform:translate(-50%,10px); transition:opacity .22s,transform .3s cubic-bezier(.2,.9,.25,1)} .toast.show{transform:translate(-50%,0)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important; animation-duration:.01ms!important; transition-delay:0s!important}}
+.acts a.go::after{margin-left:auto}
+:root{--sel:#FFFFFF} :root[data-theme="dark"]{--sel:#566167} @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sel:#566167}}
+.hub button[aria-selected="true"],.seg2 button[aria-selected="true"]{background:var(--sel)}
+.setrow:has(.step),.setrow:has(.bdot){min-height:58px}
 </style>
 </head>
 <body>
 <main id="app"></main>
 
-<nav class="tabs" aria-label="Hovedmeny">
+<nav class="tabs" aria-label="Hovedmeny"><i class="pill" aria-hidden="true"></i>
   <button data-tab="hjem"><svg viewBox="0 0 24 24"><path d="M3.500 11L12 4l8.500 7M6 9.500V20h12V9.500"/></svg>Hjem</button>
   <button data-tab="oversikt"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20V9.500"/></svg>Innsikt</button>
   <button data-tab="tx"><svg viewBox="0 0 24 24"><path d="M4.500 4.500h6v6h-6zM13.500 4.500h6v6h-6zM4.500 13.500h6v6h-6zM13.500 13.500h6v6h-6z"/></svg>Aktivitet</button>
@@ -949,7 +999,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = 'prøve-2';
+const APP_VERSION = 'prøve-3';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1107,6 +1157,120 @@ function exactKey(t) {
 // Navn: denne transaksjonen > eksakt banknavn > alle fra stedet > automatisk
 function niceName(t) { return t.alias || (S.namesExact && S.namesExact[exactKey(t)]) || (S.nameShop && S.nameShop[shopKey(t)]) || (S.names && S.names[t.key]) || autoName(t); }
 function prettyKey(k) { const s = k.slice(2); return s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s\-/.])([a-zæøå])/g, (m, a, b) => a + b.toUpperCase()) : s; }
+// ===== Bevegelse =====
+// Korte overganger som aldri stopper et trykk: det nye innholdet er på plass med en gang og glir bare de siste pikslene inn.
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), EASE = 'cubic-bezier(.2,.8,.2,1)';
+const ORDER = ['hjem', 'oversikt', 'oversikt:avg', 'inntekt', 'avtaler', 'budsjett', 'tx', 'formue'];
+let lastView = null;
+function viewKey() { return { v: ui.tab === 'oversikt' && ui.mode === 'avg' ? 'oversikt:avg' : ui.tab, d: [ui.drill, ui.avgDrill, ui.cat].filter(Boolean).join('|'), p: ui.tab === 'budsjett' ? ui.budPeriod || '' : ui.tab === 'inntekt' ? ui.incYear || ui.incPeriod || '' : ui.tab === 'tx' ? '' : ui.period || '', k: ui.kind + (ui.bkMonth || '') }; }
+function moveIn() {
+  const a = lastView, b = lastView = viewKey(); if (!a || calm.matches || !document.body.animate) return;
+  let x = 0, fresh = false; const back = nav.restoring || nav.expectPop;
+  if (a.v !== b.v) { const i = ORDER.indexOf(a.v), j = ORDER.indexOf(b.v); x = back ? -1 : i >= 0 && j >= 0 ? Math.sign(j - i) : 1; fresh = true; }
+  else if (a.d !== b.d) { x = back || b.d.length < a.d.length ? -1 : 1; fresh = true; }
+  else if (a.p !== b.p) x = b.p > a.p ? 1 : -1;
+  else if (a.k === b.k) return;
+  const app = document.getElementById('app'), lift = app.querySelector('.lift'), H = innerHeight, els = lift ? [...app.querySelectorAll('.big,.heroio'), ...lift.children] : [...app.children].filter(e => !e.matches('.appbar,.hub,.txtop,.chips'));
+  let n = 0;
+  for (const e of els) {
+    if (n > 7 || e.getBoundingClientRect().top - (fresh ? Math.min(scrollY, 0) : 0) > H * 1.5) break;
+    e.animate([{ opacity: 0, transform: x ? `translate3d(${x * 20}px,0,0)` : 'translate3d(0,8px,0)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: Math.min(n++, 5) * 18, easing: EASE, fill: 'backwards' });
+  }
+  if (fresh || lift) for (const e of [...app.querySelectorAll('.buckets .bar i,.meter i,.budget-row .bar i')].slice(0, 16)) { e.style.transformOrigin = 'left'; e.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 520, delay: 90, easing: EASE, fill: 'backwards' }); }
+}
+// Arket: når innholdet byttes mens det er åpent, vokser det jevnt til ny høyde
+(function sheetMotion() {
+  const sh = document.getElementById('sheet'); let h = 0, title = '', run = null;
+  const head = () => sh.querySelector('h2')?.textContent || '';
+  new ResizeObserver(() => { h = sh.offsetHeight; }).observe(sh);
+  new MutationObserver(() => {
+    const t = head(), was = h, same = t === title; title = t;
+    if (!sh.classList.contains('open') || calm.matches || !was) return;
+    run?.cancel(); const now = sh.offsetHeight;
+    if (Math.abs(now - was) > 2) run = sh.animate([{ height: was + 'px' }, { height: now + 'px' }], { duration: 260, easing: EASE });
+    if (!same) [...sh.children].slice(1).forEach(e => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }));
+  }).observe(sh, { childList: true });
+})();
+function setTheme(v) {
+  const f = () => { if (v === 'auto') { delete S.settings.theme; delete document.documentElement.dataset.theme; } else S.settings.theme = document.documentElement.dataset.theme = v; save(); render(); };
+  if (document.startViewTransition && !calm.matches) document.startViewTransition(f); else f();
+}
+
+// ===== Innsikt-raden =====
+const HUB = [['month', 'Forbruk'], ['avg', 'Snitt'], ['inntekt', 'Inntekt'], ['avtaler', 'Faste'], ['budsjett', 'Mål']], HUB_TABS = ['oversikt', 'inntekt', 'avtaler', 'budsjett'];
+function hubBar() {
+  const at = ui.tab === 'oversikt' ? (ui.mode === 'avg' ? 'avg' : 'month') : ui.tab;
+  return `<div class="hub" role="tablist" aria-label="Innsikt">${HUB.map(([k, l]) => `<button role="tab" data-hub="${k}" aria-selected="${k === at}">${l}</button>`).join('')}</div>`;
+}
+function openHub(k) {
+  if (k === 'month' || k === 'avg') { ui.mode = k; ui.drill = ui.avgDrill = null; return switchTab('oversikt'); }
+  if (k === 'inntekt') { ui.incYear = null; ui.incPeriod = ui.period?.length === 7 ? ui.period : monthsInData().at(-1); }
+  switchTab(k);
+}
+
+// ===== Oppdater formue =====
+function openWealthUpdate() {
+  const L = staleWealth(); if (!L.length) return render();
+  ui.sheet = '__wup';
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>Stemmer verdiene?</h2><div class="wup">${L.map(it => `<label><span><b>${esc(it.name)}</b><small>Sist ${shortDate(it.updated)}</small></span><input inputmode="decimal" data-wup="${esc(it.id)}" value="${Math.round(itemValue(it)).toLocaleString('nb-NO')}"></label>`).join('')}</div>
+    <div class="sheet-actions"><button class="btn" data-wlater>Om en uke</button><button class="btn primary" data-wupsave>Lagre</button></div>`;
+  showSheet();
+}
+function saveWealthUpdate() {
+  const vals = [...document.querySelectorAll('input[data-wup]')].map(i => [S.wealth.items.find(x => x.id === i.dataset.wup), toNum(i.value)]);
+  if (vals.some(([it, v]) => !it || !(v >= 0))) return toast('Skriv inn et beløp');
+  mark();
+  for (const [it, v] of vals) { const cur = itemValue(it), val = Math.round(cur) === Math.round(v) ? cur : v; it.value = val; it.updated = today(); (it.history = it.history || []).push({ date: it.updated, value: val }); }
+  snapWealth(); save(); closeSheet(); render(); toast('Formuen er oppdatert', true);
+}
+
+// ===== Innstillinger, delt i egne sider =====
+function viewSettings() {
+  const n = Object.keys(S.names || {}).length + Object.keys(S.nameShop || {}).length + looseNames().length, bAge = daysSince(S.lastBackup), old = S.tx.length && (bAge == null || bAge > 30);
+  const go = (tab, l, v = '') => `<li><button class="go" data-tab="${tab}">${l}<span class="v">${v}</span></button></li>`;
+  return `<div class="card">
+      <div class="setrow">Tema<div class="seg2 th" role="group" aria-label="Tema">${[['auto', 'Auto'], ['light', 'Lyst'], ['dark', 'Mørkt']].map(([k, l]) => `<button data-theme-set="${k}" aria-selected="${(S.settings.theme || 'auto') === k}">${l}</button>`).join('')}</div></div>
+      <label class="setrow">Ta med engangsposter i snittet<input type="checkbox" class="sw" data-setting="oneoffInAvg" ${S.settings.oneoffInAvg ? 'checked' : ''}></label>
+    </div>
+    <ul class="acts">${go('kopi', 'Sikkerhetskopi', S.lastBackup ? `<span class="${old ? 'w' : ''}">${ago(bAge)}</span>` : old ? '<span class="w">Aldri tatt</span>' : '')}</ul>
+    <ul class="acts">${go('merker', 'Logoer', Object.keys(S.imgs || {}).length || '')}${go('navn', 'Egne navn', n || '')}${go('regler', 'Lærte kategorier', Object.keys(S.rules).length || '')}${go('slettet', 'Slettede transaksjoner', (S.trash || []).length || '')}</ul>
+    <ul class="acts">${go('hjelp', 'Slik regner appen')}<li><a class="go" href="./klassisk.html">Klassisk utseende</a></li></ul>
+    <p class="muted small" style="text-align:center;margin-top:16px">Versjon ${APP_VERSION}</p>`;
+}
+const none = t => `<p class="muted" style="margin:24px 2px">${t}</p>`;
+function looseNames() { const sk = new Map(S.tx.map(t => [exactKey(t), shopKey(t)])); return Object.entries(S.namesExact || {}).filter(([k, v]) => (S.nameShop || {})[sk.get(k)] !== v); }
+function viewNames() {
+  const row = (attr, k, v, sub) => `<li class="rule"><span><b>${esc(v)}</b><br><span class="small muted">${esc(sub)}</span></span><button data-${attr}="${esc(k)}" aria-label="Fjern eget navn ${esc(v)}">Fjern</button></li>`;
+  const L = [...Object.entries(S.nameShop || {}).map(([k, v]) => row('delnames', k, v, prettyKey('  ' + k))), ...looseNames().map(([k, v]) => row('delnamex', k, v, prettyKey(k))), ...Object.entries(S.names || {}).map(([k, v]) => row('delname', k, v, `Alle fra «${prettyKey(k)}»`))];
+  return L.length ? `<ul class="list">${L.join('')}</ul>` : none('Ingen egne navn ennå');
+}
+function viewRules() {
+  const rules = Object.entries(S.rules).sort((a, b) => a[0].localeCompare(b[0], 'nb'));
+  return rules.length ? `<ul class="list">${rules.map(([k, c]) => `<li class="rule"><button data-editrule="${esc(k)}" style="color:inherit;text-align:left;padding:4px 0"><b>${esc(prettyKey(k))}</b><br><span class="small muted">${esc(catLabel(c))}</span></button><button data-delrule="${esc(k)}" aria-label="Fjern regel for ${esc(k)}">Fjern</button></li>`).join('')}</ul>` : none('Ingen ennå');
+}
+function viewTrash() {
+  const tr = [...(S.trash || [])].sort((a, b) => (b.deletedAt || '').localeCompare(a.deletedAt || ''));
+  return tr.length ? `<ul class="list">${tr.slice(0, 100).map(t => `<li class="rule"><span><b>${esc(niceName(t))}</b> <span class="num">${t.amount > 0 ? '+' : ''}${kr(t.amount)}</span><br><span class="small muted">${longDate(t.date)}${t.why ? ` · ${esc(t.why)}` : ''}</span></span><button data-restoretx="${esc(t.id)}" aria-label="Gjenopprett ${esc(niceName(t))}" style="color:var(--accent)">Gjenopprett</button></li>`).join('')}</ul>${tr.length > 100 ? '<p class="muted small">Viser de 100 nyeste.</p>' : ''}` : none('Ingen slettede transaksjoner');
+}
+function viewBackup() {
+  const bAge = daysSince(S.lastBackup);
+  return `${S.tx.length ? `<ul class="list status"><li><span>Sist tatt</span><span class="${bAge == null || bAge > 30 ? 'warn' : ''}">${S.lastBackup ? `${shortDate(S.lastBackup.slice(0, 10))} (${ago(bAge)})` : 'aldri'}</span></li></ul>` : ''}
+    <div class="stack" style="margin-top:14px"><button class="btn primary block" data-export>Last ned sikkerhetskopi</button><label class="btn block" for="fileBackup">Gjenopprett fra sikkerhetskopi</label></div>
+    <div class="section"><button class="btn block danger" data-wipe>Slett alle data</button></div>`;
+}
+
+// ===== Nødvendig og valgfritt =====
+function viewPlan() {
+  const p = plan(), A = currentAverages(), b = { need: 0, want: 0 }; for (const [c, v] of Object.entries(A.bySub)) if (CATS[mainOf(c)]?.type === 'exp') b[bucketOf(c)] += v;
+  const step = (k, v) => `<span class="step"><button data-plan="${k}:-5" aria-label="Mindre">−</button><b class="num">${v} %</b><button data-plan="${k}:5" aria-label="Mer">+</button></span>`;
+  const row = (k, r) => `<div class="setrow"><i class="bdot" style="background:${BUCKETS[k].c}"></i>${BUCKETS[k].name}${r}</div>`;
+  const cats = Object.entries(CATS).filter(([, c]) => c.type === 'exp').map(([k, c]) => ({ k, c, sum: A.byMain[k] || 0 })).sort((a, b) => b.sum - a.sum);
+  return `<div class="networth"><span>Kan kuttes per måned, i snitt</span><strong>${kr(b.want)}</strong></div>
+    <div class="figures" style="grid-template-columns:1fr 1fr"><div><span>Nødvendig</span><strong class="num">${kr(b.need)}</strong></div><div><span>Kutt per år</span><strong class="num">${kr(b.want * 12)}</strong></div></div>
+    <div class="section"><div class="section-head"><h2>Mål</h2></div><div class="card">${row('need', step('need', p.need))}${row('want', step('want', p.want))}${row('save', `<b class="num" style="margin-left:auto;padding-right:52px">${100 - p.need - p.want} %</b>`)}</div></div>
+    ${cats.map(({ k, c }) => `<div class="section"><div class="section-head"><h2>${esc(c.name)}</h2></div><ul class="acts">${Object.entries(c.subs).map(([s, l]) => [k + '/' + s, l]).sort((x, y) => (A.bySub[y[0]] || 0) - (A.bySub[x[0]] || 0)).map(([id, l]) => { const q = bucketOf(id), v = A.bySub[id] || 0; return `<li class="cutrow"><button data-flip="${id}">${esc(l)}<span class="v">${v >= 1 ? `<em class="num">${kr(v)}</em>` : ''}<span class="bk" style="--b:${BUCKETS[q].c}">${BUCKETS[q].name}</span></span></button></li>`; }).join('')}</ul></div>`).join('')}`;
+}
+
 // ===== Perioder =====
 let monthsCache = null;
 function monthsInData() {
@@ -1162,9 +1326,9 @@ function averages(months) {
 let avgCache = null;
 function currentAverages() { if (!avgCache) avgCache = averages(avgWindow(S.settings.avgN || 6)); return avgCache; }
 
-// ===== Behov, ønsker og sparing =====
+// ===== Nødvendig, valgfritt og sparing =====
 const NEEDS = new Set(['mat/dagligvarer', 'transport/drivstoff', 'transport/parkering', 'transport/bom', 'transport/kollektiv', 'transport/vedlikehold', 'transport/dekk', 'transport/avgifter', 'transport/billan', 'transport/bilforsikring', 'abonnement/mobil', 'abonnement/bank', 'helse/apotek', 'helse/lege', 'utdanning/semester', 'utdanning/annet']);
-const BUCKETS = { need: { name: 'Behov', c: 'var(--need)' }, want: { name: 'Ønsker', c: 'var(--want)' }, save: { name: 'Sparing', c: 'var(--save)' } };
+const BUCKETS = { need: { name: 'Nødvendig', c: 'var(--need)' }, want: { name: 'Valgfritt', c: 'var(--want)' }, save: { name: 'Sparing', c: 'var(--save)' } };
 function bucketOf(cat) { return (S.buckets || {})[cat] || (NEEDS.has(cat) || /^(bolig|finans)\//.test(cat) ? 'need' : 'want'); }
 function plan() { return { need: 50, want: 30, ...(S.plan || {}) }; }
 // Lønn som ikke har kommet ennå i en påbegynt måned: medianen av de tre siste
@@ -1230,10 +1394,11 @@ function tile(t) {
 function tiles(list) { return `<ul class="tiles">${list.map(tile).join('')}</ul>`; }
 
 // ===== Hjem =====
+function gearBtn() { return `<button class="menubtn" data-tab="innst" aria-label="Innstillinger"><svg class="gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM9 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></svg>${menuAlert() ? '<i class="mdot"></i>' : ''}</button>`; }
 function hero(m, inner) {
   const ms = monthsInData(), i = ms.indexOf(m), prev = ms[i - 1], next = ms[i + 1];
   return `<header class="hero"><div class="herobar"><button class="arrow" data-period="${prev || ''}" ${prev ? '' : 'disabled'} aria-label="Forrige måned">‹</button><button class="mlabel" data-monthpick>${cap(periodLabel(m))}</button><button class="arrow" data-period="${next || ''}" ${next ? '' : 'disabled'} aria-label="Neste måned">›</button>
-    <button class="menubtn" data-menu aria-label="Meny"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>${menuAlert() ? '<i class="mdot"></i>' : ''}</button></div>${inner}</header>`;
+    ${gearBtn()}</div>${inner}</header>`;
 }
 function homeMonth() { return ui.period && ui.period.length === 7 ? ui.period : monthsInData().at(-1); }
 function viewStart() {
@@ -1241,10 +1406,10 @@ function viewStart() {
   const m = ui.period = homeMonth(), F = monthFacts(m), open = m === monthsInData().at(-1) && !!partialNote(m), to = dataSpan().to, age = daysSince(to), n = reviewItems().length;
   let html = hero(m, `<button class="big" data-free><span>${open ? 'Fritt igjen' : F.free >= 0 ? 'Til overs' : 'Brukt mer enn inn'}</span><strong class="num">${kr(open ? F.free : Math.abs(F.free))}</strong></button>
     <div class="heroio"><button data-tab="inntekt"><span>Inn</span><b class="num">${kr(F.T.inc)}</b></button><button data-tab="oversikt"><span>Ut</span><b class="num">${kr(F.T.exp)}</b></button></div>
-    ${open ? `<button class="asofpill" data-tab="data">${svg('M12 15V4M7.500 8.500L12 4l4.500 4.500M4 15v4.500h16V15')}${age > 30 ? 'Importer nye data' : `Data til ${shortDate(to)}`}</button>` : ''}`) + '<div class="lift">';
-  const todo = []; if (n) todo.push(`<button class="todo2" data-review><span class="cnt">${n}</span><b>Gjennomgå</b><i>›</i></button>`); if (staleWealth().length) todo.push(`<button class="todo2" data-tab="formue"><span class="cnt">!</span><b>Oppdater formue</b><i>›</i></button>`);
+    ${m === monthsInData().at(-1) ? `<button class="asofpill ${age > 30 ? 'old' : ''}" data-tab="data">${svg('M12 15V4M7.500 8.500L12 4l4.500 4.500M4 15v4.500h16V15')}Data til ${shortDate(to)}</button>` : ''}`) + '<div class="lift">';
+  const todo = []; if (n) todo.push(`<button class="todo2" data-review><span class="cnt">${n}</span><b>Gjennomgå</b><i>›</i></button>`); if (staleWealth().length) todo.push(`<button class="todo2" data-wup><span class="cnt">!</span><b>Oppdater formue</b><i>›</i></button>`);
   if (todo.length) html += `<div class="todo2s">${todo.join('')}</div>`;
-  if (F.inc > 0) html += `<div class="section"><div class="section-head"><h2>Behov, ønsker og sparing</h2><button class="link" data-tab="plan">Endre</button></div>${bucketBars(F)}</div>`;
+  if (F.inc > 0) html += `<div class="section"><div class="section-head"><h2>Nødvendig og valgfritt</h2><button class="link" data-tab="plan">Se mer</button></div>${bucketBars(F)}</div>`;
   html += insightCards(m);
   const L = S.tx.filter(t => t.date.startsWith(m)).sort((a, b) => b.date.localeCompare(a.date) || a.amount - b.amount).slice(0, 6);
   html += `<div class="section"><div class="section-head"><h2>Siste transaksjoner</h2><button class="link" data-tab="tx">Se alle</button></div>${tiles(L)}</div>`;
@@ -1267,11 +1432,6 @@ function openMonths() {
   const ms = monthsInData(), by = {}; for (const m of ms) (by[m.slice(0, 4)] = by[m.slice(0, 4)] || []).push(m); ui.sheet = '__months';
   document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>Velg måned</h2>${Object.keys(by).sort().reverse().map(y => `<div class="sub">${y}</div><div class="mgrid">${by[y].map(m => `<button data-setmonth="${m}" aria-pressed="${ui.period === m}">${cap(MONTHS[+m.slice(5) - 1].slice(0, 3))}</button>`).join('')}</div>`).join('')}
     ${ui.tab === 'hjem' ? '' : `<button class="btn block" style="margin-top:14px" data-setmonth="12m" aria-pressed="${ui.period === '12m'}">Siste 12 måneder</button>`}`; showSheet();
-}
-function viewPlan() {
-  const p = plan(), step = (k, v) => `<span class="step"><button data-plan="${k}:-5" aria-label="Mindre">−</button><b class="num">${v} %</b><button data-plan="${k}:5" aria-label="Mer">+</button></span>`;
-  return `<div class="card"><div class="setrow"><i class="bdot" style="background:var(--need)"></i>Behov${step('need', p.need)}</div><div class="setrow"><i class="bdot" style="background:var(--want)"></i>Ønsker${step('want', p.want)}</div><div class="setrow"><i class="bdot" style="background:var(--save)"></i>Sparing<b class="num" style="margin-left:auto;padding-right:52px">${100 - p.need - p.want} %</b></div></div>
-    ${Object.entries(CATS).filter(([k, c]) => c.type === 'exp').map(([k, c]) => `<div class="section"><div class="section-head"><h2>${esc(c.name)}</h2></div><ul class="acts">${Object.entries(c.subs).map(([s, l]) => { const id = k + '/' + s, b = bucketOf(id); return `<li><button data-flip="${id}">${esc(l)}<span class="v bk" style="--b:${BUCKETS[b].c}">${BUCKETS[b].name}</span></button></li>`; }).join('')}</ul></div>`).join('')}`;
 }
 
 // ===== Aggregering =====
@@ -1299,6 +1459,7 @@ function dataSpan() {
   if (cov) return { from: cov[0][0], to: cov.reduce((a, c) => c[1] > a ? c[1] : a, cov[0][1]) };
   const d = S.tx.map(t => t.date).sort(); return { from: d[0], to: d.at(-1) };
 }
+function partNote(m) { const t = partialNote(m); return t && !t.startsWith('Til og med') ? `<p class="partial">${t}</p>` : ''; } // datoen står bare på Hjem
 function partialNote(m) {
   if (!m || m.length !== 7 || completeMonths().includes(m)) return '';
   const sp = dataSpan();
@@ -1744,11 +1905,11 @@ function periodBar() {
     <button class="arrow" data-period="${prev || ''}" ${prev ? '' : 'disabled'} aria-label="Forrige måned">‹</button>
     <button class="label" data-monthpick>${cap(periodLabel(p))}</button>
     <button class="arrow" data-period="${next || ''}" ${next ? '' : 'disabled'} aria-label="Neste måned">›</button></div>
-    ${partialNote(p) ? `<p class="partial">${partialNote(p)}</p>` : ''}`;
+    ${partNote(p)}`;
 }
 // Fond endrer seg raskt, bolig og bil sakte. Lån regnes ut fra betalingene.
 function isStale(it) { return !it.auto && !it.track && daysSince(it.updated) > (it.kind === 'fond' || it.kind === 'konto' ? 35 : 180); }
-function staleWealth() { return (S.wealth?.items || []).filter(isStale); }
+function staleWealth() { if (S.settings.wealthLater && daysSince(S.settings.wealthLater) < 7) return []; return (S.wealth?.items || []).filter(isStale); }
 
 // ===== Gjennomgang: alt appen er usikker på, ett kort om gangen =====
 function reviewItems() {
@@ -1793,8 +1954,7 @@ function viewHome() {
   if (ui.tab === 'snitt') { ui.tab = 'oversikt'; ui.mode = 'avg'; }
   if (!S.tx.length) return emptyState();
   const mode = ui.mode === 'avg' ? 'avg' : 'month';
-  const sw = `<div class="seg2" role="tablist" aria-label="Visning"><button role="tab" data-mode="month" aria-selected="${mode === 'month'}">Måned</button><button role="tab" data-mode="avg" aria-selected="${mode === 'avg'}">Snitt</button></div>`;
-  return sw + (mode === 'avg' ? viewAvg() : viewOverview());
+  return mode === 'avg' ? viewAvg() : viewOverview();
 }
 function viewOverview() {
   if (!S.tx.length) return emptyState();
@@ -1905,7 +2065,7 @@ function catPeriodBar() {
 function viewTx() {
   if (!S.tx.length) return emptyState();
   const uk = uncategorizedCount(), rv = reviewItems().length, grid = S.settings.txView !== 'list', dot = c => `<i style="background:${c}"></i>`;
-  const kinds = [['alle', 'Alle'], ...(uk ? [['ukat', 'Ukategorisert']] : []), ['need', dot('var(--need)') + 'Behov'], ['want', dot('var(--want)') + 'Ønsker'], ['inc', 'Inntekter'], ['transfer', 'Overføringer'], ['antatt', 'Tilbakebetalt'], ['oneoff', 'Engangsposter'], ...(bigTransfers().length ? [['stor', 'Store overføringer']] : [])];
+  const kinds = [['alle', 'Alle'], ...(uk ? [['ukat', 'Ukategorisert']] : []), ['need', dot('var(--need)') + 'Nødvendig'], ['want', dot('var(--want)') + 'Valgfritt'], ['inc', 'Inntekter'], ['transfer', 'Overføringer'], ['antatt', 'Tilbakebetalt'], ['oneoff', 'Engangsposter'], ...(bigTransfers().length ? [['stor', 'Store overføringer']] : [])];
   let html = `<div class="txtop"><input class="search" type="search" placeholder="Søk" value="${esc(ui.q)}" data-search aria-label="Søk etter butikk, person eller beløp"><button data-txview aria-label="${grid ? 'Vis som liste' : 'Vis som ruter'}">${svg(grid ? 'M4 6h16M4 12h16M4 18h16' : 'M4.500 4.500h6v6h-6zM13.500 4.500h6v6h-6zM4.500 13.500h6v6h-6zM13.500 13.500h6v6h-6z')}</button></div>
     <div class="chips" role="group" aria-label="Filter">${rv ? `<button class="chip rv" data-review>Gjennomgå ${rv}</button>` : ""}${kinds.map(([k, l]) => `<button class="chip" data-kind="${k}" aria-pressed="${ui.kind === k}">${l}</button>`).join('')}</div>`;
   if (ui.cat) html += catPeriodBar();
@@ -2061,7 +2221,7 @@ function viewBudget() {
       <button class="arrow" data-budperiod="${prev || ''}" ${prev ? '' : 'disabled'} aria-label="Forrige måned">‹</button>
       <h1 class="label" style="font-size:1.15rem">Budsjett ${periodLabel(cur)}</h1>
       <button class="arrow" data-budperiod="${next || ''}" ${next ? '' : 'disabled'} aria-label="Neste måned">›</button></div>
-    ${partialNote(cur) ? `<p class="partial">${partialNote(cur)}</p>` : ''}
+    ${partNote(cur)}
     <div class="figures">
       <div><span>Budsjettert</span><strong class="num">${kr(sumBudget)}</strong></div>
       <div><span>Brukt</span><strong class="num ${sumBudget && T.exp > sumBudget ? 'neg' : ''}">${kr(T.exp)}</strong></div>
@@ -2669,7 +2829,10 @@ function saveWealth() {
   Object.assign(it, { kind, name, rate, noAmort, noAmortUntil, years, track });
   const debt = WKINDS[kind].t === 'debt';
   const cur = prev == null ? null : debt ? Math.round(loanStatus({ ...it, value: prev }).bal) : track ? Math.round(itemValue({ ...it, value: prev })) : prev;
-  if (isNew || Math.round(value) !== cur) { it.value = value; it.updated = today(); it.history.push({ date: it.updated, value }); }
+  if (isNew || Math.round(value) !== cur || (!track && !it.auto)) { // lagret uendret = fortsatt riktig i dag
+    if (Math.round(value) === cur && debt) it.value = loanStatus(it).bal;
+    else if (Math.round(value) !== cur) it.value = value;
+    it.updated = today(); it.history.push({ date: it.updated, value }); }
   snapWealth(); save(); closeSheet(); render(); toast('Lagret');
 }
 
@@ -2677,14 +2840,12 @@ function viewData() {
   const months = monthsInData();
   const sp = dataSpan(), age = daysSince(sp.to), bAge = daysSince(S.lastBackup);
   const status = S.tx.length ? `<ul class="list status">
-      <li><span>Data til</span><span class="${age > 30 ? 'warn' : ''}">${shortDate(sp.to)} ${sp.to.slice(0, 4)} (${ago(age)})</span></li>
-      <li><span>Sist importert</span><span>${S.lastImport ? `${shortDate(S.lastImport.slice(0, 10))} (${ago(daysSince(S.lastImport))})` : 'ukjent'}</span></li>
-      <li><span>Sikkerhetskopi</span><span class="${bAge == null || bAge > 30 ? 'warn' : ''}">${S.lastBackup ? `${shortDate(S.lastBackup.slice(0, 10))} (${ago(bAge)})` : 'aldri tatt'}</span></li></ul>` : '';
+      <li><span>Sist importert</span><span>${S.lastImport ? `${shortDate(S.lastImport.slice(0, 10))} (${ago(daysSince(S.lastImport))})` : 'ukjent'}</span></li></ul>` : '';
   const nd = findDupes().length;
   const dupCard = nd ? `<div class="card stack" style="margin-top:12px;border-color:var(--warn,#d9a441)"><p style="margin:0"><b>Rydd opp: ${nd} mulige duplikater</b></p><button class="btn block" data-dedupe>Se og fjern duplikater</button></div>` : '';
   return `${status}${dupCard}
   <div class="card stack" style="margin-top:12px">
-    <p style="margin:0">${S.tx.length ? `<b>${S.tx.length}</b> transaksjoner fra ${periodLabel(months[0])} til ${periodLabel(months.at(-1))}.` : 'Ingen data ennå.'}</p>
+    <p style="margin:0">${S.tx.length ? `<b>${S.tx.length}</b> transaksjoner siden ${periodLabel(months[0])}` : 'Ingen data ennå.'}</p>
     ${(ck => ck ? checkLine(ck) : '')(bankCheck())}
     ${coverageGaps().map(([a, b]) => `<p class="okline bad">${ICO.warn}Mangler ${shortDate(a)} – ${shortDate(b)}</p>`).join('')}
     <label class="btn primary block" for="fileCsv">Velg CSV-fil</label>
@@ -2695,17 +2856,13 @@ function viewData() {
   <div class="section stack"><div class="section-head"><h2>Lønnsslipper</h2><span class="muted small">${Object.keys(S.payslips).length || ''}</span></div>
     <label class="btn block" for="filePdf">Legg til lønnsslipp (PDF)</label>
   </div>
-  <div class="section stack"><div class="section-head"><h2>Sikkerhetskopi</h2></div>
-    <button class="btn block" data-export>Last ned sikkerhetskopi (.json)</button>
-    <label class="btn block" for="fileBackup">Gjenopprett fra sikkerhetskopi</label>
-    <button class="btn block danger" data-wipe>Slett alle data</button>
-  </div>`;
+`;
 }
 function viewHelp() {
   const h = (t, p) => `<h2>${t}</h2><p>${p}</p>`;
   return `<div class="help">${h('Snitt', 'Bare hele måneder teller. Engangsposter og overføringer holdes utenfor.')}
     ${h('Fritt igjen', 'Inntekt i måneden minus det du har brukt og faste regninger som ikke er trukket ennå. Er ikke lønna kommet, brukes et anslag fra de tre siste månedene.')}
-    ${h('Behov, ønsker og sparing', 'Kategoriene er delt i behov og ønsker, og resten er sparing. Prosentene er av månedens inntekt.')}
+    ${h('Nødvendig og valgfritt', 'Kategoriene er delt i det du må betale og det du i teorien kan kutte. Resten er sparing. Prosentene er av månedens inntekt.')}
     ${h('Verdt å se på', 'Kategorier og kjøp som skiller seg tydelig fra snittet av de siste månedene.')}
     ${h('Sparerate', 'Andelen av inntekten som ble igjen: (inn − ut) delt på inn.')}
     ${h('Tilbakebetalinger', 'Penger fra venner trekkes fra kjøpet de hører til, så bare din andel teller. Det samme gjelder returer og utlegg du får igjen på lønna.')}
@@ -2718,38 +2875,6 @@ function viewHelp() {
     ${h('Import', 'Bankfilen er fasit for perioden den dekker. Doble poster fjernes, og reserverte kjøp tas med først når de er bokført. Summen kontrolleres mot saldoen i banken.')}
     ${h('Personvern', 'Alt lagres bare på denne telefonen.')}</div>`;
 }
-function viewSettings() {
-  const rules = Object.entries(S.rules).sort((a, b) => a[0].localeCompare(b[0], 'nb'));
-  const ph = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  const theme = document.documentElement.dataset.theme || ph;
-  return `<div class="card">
-      <div class="setrow">Tema<div class="seg2 th" role="group" aria-label="Tema">${[['auto', 'Auto'], ['light', 'Lyst'], ['dark', 'Mørkt']].map(([k, l]) => `<button data-theme-set="${k}" aria-selected="${(S.settings.theme || 'auto') === k}">${l}</button>`).join('')}</div></div>
-      <label class="setrow" hidden>Mørkt tema<input type="checkbox" class="sw" data-darktoggle ${theme === 'dark' ? 'checked' : ''}></label>
-      <label class="setrow">Ta med engangsposter i snittet<input type="checkbox" class="sw" data-setting="oneoffInAvg" ${S.settings.oneoffInAvg ? 'checked' : ''}></label>
-    </div>
-  <a class="btn block" style="margin-top:12px" href="./klassisk.html">Bytt til klassisk utseende</a>
-  ${(() => {
-    const sk = new Map(S.tx.map(t => [exactKey(t), shopKey(t)])), sh = Object.entries(S.nameShop || {}), ex = Object.entries(S.namesExact || {}).filter(([k, v]) => (S.nameShop || {})[sk.get(k)] !== v), co = Object.entries(S.names || {}), n = ex.length + co.length + sh.length;
-    if (!n) return '';
-    return `<div class="section"><div class="section-head"><h2>Egne navn</h2><span class="muted small">${n}</span></div><ul class="list">
-      ${sh.map(([k, v]) => `<li class="rule"><span><b>${esc(v)}</b><br><span class="small muted">«${esc(prettyKey('  ' + k))}»</span></span><button data-delnames="${esc(k)}" aria-label="Fjern eget navn ${esc(v)}">Fjern</button></li>`).join('')}
-      ${ex.map(([k, v]) => `<li class="rule"><span><b>${esc(v)}</b><br><span class="small muted">«${esc(prettyKey(k))}»</span></span><button data-delnamex="${esc(k)}" aria-label="Fjern eget navn ${esc(v)}">Fjern</button></li>`).join('')}
-      ${co.map(([k, v]) => `<li class="rule"><span><b>${esc(v)}</b><br><span class="small muted">Alle fra «${esc(prettyKey(k))}»</span></span><button data-delname="${esc(k)}" aria-label="Fjern eget navn ${esc(v)}">Fjern</button></li>`).join('')}
-    </ul></div>`;
-  })()}
-  ${(() => {
-    const tr = [...(S.trash || [])].sort((a, b) => (b.deletedAt || '').localeCompare(a.deletedAt || ''));
-    if (!tr.length) return '';
-    return `<div class="section"><div class="section-head"><h2>Slettede transaksjoner</h2><span class="muted small">${tr.length}</span></div><ul class="list">
-      ${tr.slice(0, 50).map(t => `<li class="rule"><span><b>${esc(niceName(t))}</b> <span class="num">${t.amount > 0 ? '+' : ''}${kr(t.amount)}</span><br><span class="small muted">${longDate(t.date)}${t.why ? ` · ${esc(t.why)}` : ''}</span></span><button data-restoretx="${esc(t.id)}" aria-label="Gjenopprett ${esc(niceName(t))}" style="color:var(--accent)">Gjenopprett</button></li>`).join('')}
-    </ul>${tr.length > 50 ? `<p class="muted small">Viser de 50 nyeste.</p>` : ''}</div>`;
-  })()}
-  <div class="section"><div class="section-head"><h2>Lærte regler</h2><span class="muted small">${rules.length}</span></div>
-    ${rules.length ? `<ul class="list">${rules.map(([k, c]) => `<li class="rule"><button data-editrule="${esc(k)}" style="color:inherit;text-align:left;padding:4px 0"><b>${esc(prettyKey(k))}</b><br><span class="small muted">${esc(catLabel(c))}</span></button><button data-delrule="${esc(k)}" aria-label="Fjern regel for ${esc(k)}">Fjern</button></li>`).join('')}</ul>`
-      : '<p class="muted small">Ingen ennå</p>'}
-  </div>`;
-}
-
 // ===== Kategori-ark =====
 function shortDate(iso) { return new Date(iso + 'T12:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' }); }
 function txHead(t) {
@@ -2937,11 +3062,11 @@ function openPaste() {
   });
 })();
 function hideSheet() {
-  document.getElementById('sheet').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); ui.sheet = null;
+  document.getElementById('sheet').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); ui.sheet = null; ui.sheetOpening = false; applyThemeColor();
 }
 function showSheet() {
   document.getElementById('overlay').classList.add('open');
-  requestAnimationFrame(() => document.getElementById('sheet').classList.add('open'));
+  ui.sheetOpening = true; applyThemeColor(); requestAnimationFrame(() => { if (ui.sheetOpening) document.getElementById('sheet').classList.add('open'); });
   if (!nav.sheetEntry) { nav.sheetEntry = true; history.pushState({ ...navState(), i: nav.idx, sheet: 1 }, ''); }
 }
 function closeSheet() {
@@ -2955,7 +3080,7 @@ function closeSheet() {
 // Tilbake-bevegelsen går da ett lag opp i stedet for å lukke appen, og en oppdatering
 // (dra ned) beholder fanen du står i.
 const NAV_KEYS = ['tab', 'mode', 'drill', 'avgDrill', 'cat', 'kind', 'period'];
-const nav = { idx: 0, stack: [], restoring: false, expectPop: false, closing: false, sheetEntry: false };
+const nav = { idx: 0, stack: [], scroll: [], restoring: false, expectPop: false, closing: false, sheetEntry: false };
 function navState() { const o = {}; for (const k of NAV_KEYS) o[k] = ui[k] ?? null; if (o.mode !== 'avg') o.mode = null; return o; }
 function navSig(s) { return [s.tab, s.mode, s.drill, s.avgDrill, s.cat, s.kind].join('|'); }
 function syncHistory() {
@@ -2964,6 +3089,7 @@ function syncHistory() {
   if (!h || h.i == null) { nav.idx = 0; nav.stack = [sig]; history.replaceState({ ...cur, i: 0 }, ''); return; }
   if (navSig(h) === sig) { nav.stack[nav.idx] = sig; history.replaceState({ ...cur, i: nav.idx }, ''); return; }
   if (nav.idx > 0 && nav.stack[nav.idx - 1] === sig) { nav.idx--; nav.expectPop = true; history.back(); return; }
+  nav.scroll[nav.idx] = window.scrollY;
   nav.stack.splice(nav.idx + 1); nav.idx++; nav.stack[nav.idx] = sig;
   history.pushState({ ...cur, i: nav.idx }, '');
 }
@@ -2980,18 +3106,19 @@ window.addEventListener('popstate', e => {
   // Behold måneden du har bladd til, med mindre en av dem er et snitt-område
   const keepPeriod = ui.period && st.period && !String(ui.period).startsWith('r:') && !String(st.period).startsWith('r:');
   for (const k of NAV_KEYS) if (!(k === 'period' && keepPeriod)) ui[k] = st[k];
-  ui.limit = 60; render(); window.scrollTo(0, 0);
+  render(); window.scrollTo(0, nav.scroll[nav.idx] || 0);
   nav.restoring = false;
 });
 // Hovedfaner: bytte fane legger ikke til steg i historikken. Historikken bygges på nytt
 // for fanen du går til, så tilbake-bevegelsen bare går opp i lagene i den fanen.
-const MAIN_TABS = ['hjem', 'oversikt', 'tx', 'formue'], PARENT = { budsjett: 'oversikt', avtaler: 'hjem', plan: 'hjem', inntekt: 'hjem' };
+const MAIN_TABS = ['hjem', 'oversikt', 'tx', 'formue'], PARENT = { budsjett: 'oversikt', avtaler: 'oversikt', inntekt: 'oversikt', snitt: 'oversikt', plan: 'hjem', data: 'hjem', innst: 'hjem', kopi: 'hjem', merker: 'hjem', navn: 'hjem', regler: 'hjem', slettet: 'hjem', hjelp: 'hjem' };
 function layersFor() {
   const cur = navState(), base = { ...cur, mode: null, drill: null, avgDrill: null, cat: null }, L = [base];
   if (cur.tab === 'oversikt') {
     if (cur.mode === 'avg') { L.push({ ...base, mode: 'avg' }); if (cur.avgDrill) L.push({ ...base, mode: 'avg', avgDrill: cur.avgDrill }); }
     else if (cur.drill) L.push({ ...base, drill: cur.drill });
   }
+  else if (HUB_TABS.includes(cur.tab)) { L[0] = { ...base, tab: 'oversikt' }; L.push(cur); }
   return L;
 }
 function resetHistory() {
@@ -3005,7 +3132,7 @@ function resetHistory() {
 function switchTab(tab) {
   if (tab === ui.tab) { ui.drill = null; ui.avgDrill = null; } // trykk på aktiv fane = til toppen av fanen
   if (tab === 'tx') { ui.bkMonth = null; ui.cat = null; ui.q = ''; ui.kind = 'alle'; }
-  ui.insAll = false; nav.rebuilding = true; ui.tab = tab; ui.limit = 60; render(); nav.rebuilding = false;
+  ui.insAll = false; nav.rebuilding = true; ui.tab = tab; ui.limit = 60; nav.scroll = []; render(); nav.rebuilding = false;
   resetHistory(); window.scrollTo(0, 0);
 }
 function restoreNavOnLoad() {
@@ -3156,42 +3283,27 @@ function toast(msg, undo) {
   el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), undo ? 6000 : 3200);
 }
 
-const TITLES = { hjem: 'Hjem', plan: 'Behov, ønsker og sparing', merker: 'Butikkmerker', oversikt: 'Innsikt', snitt: 'Innsikt', tx: 'Aktivitet', avtaler: 'Faste utgifter', budsjett: 'Mål per kategori', formue: 'Formue', data: 'Import og sikkerhetskopi', innst: 'Innstillinger', hjelp: 'Slik regner appen', inntekt: 'Inntekt' };
+const TITLES = { hjem: 'Hjem', plan: 'Nødvendig og valgfritt', merker: 'Logoer', navn: 'Egne navn', regler: 'Lærte kategorier', slettet: 'Slettede transaksjoner', kopi: 'Sikkerhetskopi', oversikt: 'Innsikt', snitt: 'Innsikt', tx: 'Aktivitet', avtaler: 'Innsikt', budsjett: 'Innsikt', formue: 'Formue', data: 'Importer', innst: 'Innstillinger', hjelp: 'Slik regner appen', inntekt: 'Innsikt' };
 function menuAlert() {
   if (!S.tx.length) return false;
-  const bAge = daysSince(S.lastBackup), age = daysSince(dataSpan().to);
-  return bAge == null || bAge > 30 || age > 30;
+  const bAge = daysSince(S.lastBackup);
+  return bAge == null || bAge > 30;
 }
 function appBar() {
-  const sub = !MAIN_TABS.includes(ui.tab) || (ui.tab === 'tx' && nav.idx > 0);
-  const to = S.tx.length ? dataSpan().to : null;
-  return `<header class="appbar">${sub ? `<button class="backbtn" data-histback aria-label="Tilbake">‹</button>` : ''}<h1>${TITLES[ui.tab]}</h1>${to && !sub ? `<span class="asof ${daysSince(to) > 30 ? 'warn' : ''}">Data t.o.m. ${shortDate(to)}</span>` : ''}
-    <button class="menubtn" data-menu aria-label="Meny"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>${menuAlert() ? '<i class="mdot"></i>' : ''}</button></header>`;
-}
-function openMenu() {
-  ui.sheet = '__menu';
-  const T = S.wealth?.items?.length ? wealthTotals() : null, sp = S.tx.length ? dataSpan() : null, bAge = daysSince(S.lastBackup);
-  const item = (tab, title, badge) => `<li><button class="go" data-menugo="${tab}">${title}<span class="v">${badge ? `<span class="badge">${badge}</span>` : ''}</span></button></li>`, old = S.tx.length && (bAge == null || bAge > 30 || daysSince(sp.to) > 30);
-  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2 style="margin-bottom:10px">Meny</h2>
-    <ul class="acts">
-      ${item('avtaler', 'Faste utgifter')}
-      ${item('inntekt', 'Inntekt og lønn')}
-      ${item('budsjett', 'Mål per kategori')}
-      ${item('data', 'Import og sikkerhetskopi', old ? '!' : '')}
-      ${item('merker', 'Butikkmerker')}
-      ${item('innst', 'Innstillinger')}
-      ${item('hjelp', 'Slik regner appen')}
-    </ul>
-    <p class="muted small" style="text-align:center;margin-top:12px">Versjon ${APP_VERSION}</p>`;
-  showSheet();
+  const hub = HUB_TABS.includes(ui.tab), sub = nav.rebuilding ? false : hub ? nav.idx > 0 && String(nav.stack[0]).startsWith('hjem') : !MAIN_TABS.includes(ui.tab) || (ui.tab === 'tx' && nav.idx > 0);
+  return `<header class="appbar">${sub ? `<button class="backbtn" data-histback aria-label="Tilbake">‹</button>` : ''}<h1>${TITLES[ui.tab]}</h1>${ui.tab === 'hjem' ? gearBtn() : ''}</header>`;
 }
 function render() {
   if (!ui.period || (ui.period !== '12m' && !ui.period.startsWith('r:') && !monthsInData().includes(ui.period))) ui.period = monthsInData().at(-1) || null;
-  const v = { hjem: viewStart, plan: viewPlan, merker: viewMarks, oversikt: viewHome, snitt: viewHome, tx: viewTx, budsjett: viewBudget, formue: viewWealth, avtaler: viewDeals, data: viewData, innst: viewSettings, hjelp: viewHelp, inntekt: viewIncome }[ui.tab];
-  document.getElementById('app').innerHTML = ui.tab === 'hjem' ? v() : (syncHistory(), appBar() + v());
+  const v = { hjem: viewStart, plan: viewPlan, merker: viewMarks, navn: viewNames, regler: viewRules, slettet: viewTrash, kopi: viewBackup, oversikt: viewHome, snitt: viewHome, tx: viewTx, budsjett: viewBudget, formue: viewWealth, avtaler: viewDeals, data: viewData, innst: viewSettings, hjelp: viewHelp, inntekt: viewIncome }[ui.tab];
+  const cs = document.querySelector('.chips')?.scrollLeft;
+  document.getElementById('app').innerHTML = ui.tab === 'hjem' ? v() : (syncHistory(), appBar() + (HUB_TABS.includes(ui.tab) && S.tx.length ? hubBar() : '') + v());
   if (ui.tab === 'merker') filterMarks();
   syncHistory(); applyThemeColor();
   document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === (PARENT[ui.tab] || ui.tab) ? 'page' : 'false'));
+  document.querySelector('nav.tabs').style.setProperty('--at', Math.max(0, MAIN_TABS.indexOf(PARENT[ui.tab] || ui.tab)));
+  if (cs && ui.tab === lastView?.v) { const c = document.querySelector('.chips'); if (c) c.scrollLeft = cs; }
+  moveIn();
 }
 function go(tab) { ui.tab = tab; ui.limit = 60; render(); window.scrollTo(0, 0); }
 
@@ -3226,7 +3338,7 @@ document.addEventListener('click', e => {
   if ('cropno' in d) { ui.crop = null; return drawMark(); }
   if ('mkf' in d) { ui.mkF = d.mkf; document.querySelectorAll('[data-mkf]').forEach(b => b.setAttribute('aria-selected', b.dataset.mkf === ui.mkF)); return filterMarks(); }
   if ('logoexp' in d) return exportLogos();
-  if (d.themeSet) { if (d.themeSet === 'auto') { delete S.settings.theme; delete document.documentElement.dataset.theme; } else S.settings.theme = document.documentElement.dataset.theme = d.themeSet; save(); return render(); }
+  if (d.themeSet) return setTheme(d.themeSet);
   if (d.tab === 'oversikt' && el.closest('.hero')) { ui.mode = 'month'; ui.drill = null; }
   if (d.tab === 'inntekt') { ui.incYear = null; ui.incPeriod = ui.period.length === 7 ? ui.period : monthsInData().at(-1); }
   if (d.tab) return MAIN_TABS.includes(d.tab) ? switchTab(d.tab) : go(d.tab);
@@ -3238,8 +3350,10 @@ document.addEventListener('click', e => {
   if (d.dealignore) { const k = d.dealignore; if (S.deals[k]?.manual) delete S.deals[k]; else S.deals[k] = { ...(S.deals[k] || {}), status: 'ignore' }; save(); if (ui.sheet === '__deal') closeSheet(); return render(); }
   if (d.dealstatus) { const k = ui.dealKey; S.deals[k] = { ...(S.deals[k] || {}), status: d.dealstatus, endedAt: d.dealstatus === 'ended' ? dataSpan().to : undefined }; save(); closeSheet(); return render(); }
   if (d.dealend) { S.deals[d.dealend] = { ...(S.deals[d.dealend] || {}), status: 'ended', endedAt: dataSpan().to }; save(); render(); return toast('Flyttet til Avsluttet. Blir den trukket igjen, dukker den opp som aktiv.'); }
-  if ('menu' in d) return openMenu();
-  if (d.menugo) { closeSheet(); return go(d.menugo); }
+  if (d.hub) return openHub(d.hub);
+  if ('wup' in d && el.tagName === 'BUTTON') return openWealthUpdate();
+  if ('wupsave' in d) return saveWealthUpdate();
+  if ('wlater' in d) { S.settings.wealthLater = today(); save(); closeSheet(); return render(); }
   if (d.wsuggest) return openWealthSheet('new:debt', ui.suggest[+d.wsuggest]);
   if ('wacct' in d) return openWealthSheet('new:asset', { kind: 'konto', name: 'Brukskonto', track: true });
   if (d.witem) return openWealthSheet(d.witem);
@@ -3366,7 +3480,10 @@ document.addEventListener('change', e => {
 function applyThemeColor() {
   const dt = document.documentElement.dataset.theme;
   const dark = dt ? dt === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  document.getElementById('themeColor').setAttribute('content', ui.tab === 'hjem' && S.tx.length ? (dark ? '#0A2F38' : '#0D4A57') : dark ? '#121514' : '#F6F5F1');
+  const hex = ui.tab === 'hjem' && S.tx.length ? (dark ? '#1B424B' : '#0D4A57') : dark ? '#22272A' : '#F6F5F1';
+  // Statuslinjen dempes sammen med resten når et ark er åpent
+  const dim = document.getElementById('sheet').classList.contains('open') || ui.sheetOpening ? [12, 20, 22] : null;
+  document.getElementById('themeColor').setAttribute('content', dim ? '#' + [1, 3, 5].map((p, i) => Math.round(parseInt(hex.slice(p, p + 2), 16) * .54 + dim[i] * .46).toString(16).padStart(2, '0')).join('') : hex);
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThemeColor);
 if (S.settings.theme) document.documentElement.dataset.theme = S.settings.theme;
