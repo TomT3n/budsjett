@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" id="themeColor" content="#EAF0F1">
+<meta name="theme-color" id="themeColor" content="#F6F5F1">
 <title>Budsjett</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="Personlig budsjett fra kontoutskrift. Alt lagres lokalt på enheten.">
@@ -289,17 +289,144 @@ textarea.paste{width:100%; min-height:180px; border:1px solid var(--line); borde
 .toast.act{display:flex; align-items:center}
 .toast.act.show{pointer-events:auto}
 @media (prefers-reduced-motion:reduce){ .sheet,.toast,.donut .seg{transition:none} }
+
+/* ===== Prøveversjon: nytt uttrykk ===== */
+:root{--bg:#F6F5F1; --surface:#FFFFFF; --ink:#16211F; --muted:#66706C; --line:#E4E2DA; --accent:#12695F; --accent-ink:#FFFFFF; --good:#1F7F4E; --bad:#C2413B; --warn:#B4640F;
+  --need:#3B78D8; --want:#E0AE2B; --save:#2DA36B; --tint:#ECEAE3; --hero:linear-gradient(165deg,#0D4A57 0%,#17695F 55%,#2F8C66 100%); --herotop:#0D4A57; --sheet-shadow:0 -8px 30px rgba(22,33,31,.16)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121514; --surface:#1D2220; --ink:#F1F3F0; --muted:#9CA8A3; --line:#313835; --accent:#62CDAA; --accent-ink:#0C1F1A; --good:#66CB94; --bad:#EF7F78; --warn:#EDA75A;
+  --need:#6BA0F2; --want:#EBC458; --save:#5BC98F; --tint:#292F2D; --hero:linear-gradient(165deg,#0A2F38 0%,#10453F 55%,#1C5D45 100%); --herotop:#0A2F38; --sheet-shadow:0 -8px 30px rgba(0,0,0,.55)}}
+:root[data-theme="dark"]{--bg:#121514; --surface:#1D2220; --ink:#F1F3F0; --muted:#9CA8A3; --line:#313835; --accent:#62CDAA; --accent-ink:#0C1F1A; --good:#66CB94; --bad:#EF7F78; --warn:#EDA75A;
+  --need:#6BA0F2; --want:#EBC458; --save:#5BC98F; --tint:#292F2D; --hero:linear-gradient(165deg,#0A2F38 0%,#10453F 55%,#1C5D45 100%); --herotop:#0A2F38; --sheet-shadow:0 -8px 30px rgba(0,0,0,.55)}
+body{padding-bottom:112px}
+.list,.card,.bars,.figures,.filterbar{border-color:transparent; border-radius:18px}
+.figures{background:var(--bg); gap:3px}
+.section-head h2{font-size:1.08rem}
+.section-head{align-items:center; margin-bottom:8px}
+.link{padding:0 2px}
+.btn{border-radius:14px; border-color:transparent; background:var(--tint)}
+.btn.primary{background:var(--accent)}
+.card .btn:not(.primary),.sheet .btn:not(.primary){background:var(--tint)}
+a.btn{color:inherit; text-decoration:none}
+.search{border-color:transparent; border-radius:14px; min-height:48px}
+.chip{border-color:transparent; min-height:42px}
+.seg2{border-color:transparent; background:var(--tint); border-radius:14px}
+.seg2 button{border-radius:11px}
+.seg2 button[aria-selected="true"]{background:var(--surface); color:var(--ink)}
+.period button.arrow{border-color:transparent}
+.acts{border-color:transparent; background:var(--bg); border-radius:16px}
+.catgrid button{border-color:transparent; background:var(--bg)}
+.sheet{border-radius:26px 26px 0 0; padding-left:18px; padding-right:18px}
+.sheet .list{background:var(--bg)}
+.row .meter,.budget-row .bar{background:var(--tint)}
+.monthhead{border-bottom:0; margin-top:22px}
+.more{border-color:transparent}
+.more.flat{background:none; color:var(--accent); font-weight:600; min-height:44px; margin-top:4px}
+.budget-row input{border-color:transparent; background:var(--tint)}
+.match{border-color:transparent; background:var(--bg); border-left:4px solid var(--accent)}
+main .match{background:var(--surface)}
+
+/* Bunnmeny */
+nav.tabs{left:50%; right:auto; transform:translateX(-50%); width:min(calc(100% - 28px),440px); bottom:calc(12px + env(safe-area-inset-bottom,0px)); padding:5px; border:0; border-radius:26px; background:color-mix(in srgb,var(--surface) 92%,transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 6px 24px rgba(0,0,0,.16),0 0 0 1px var(--line)}
+nav.tabs button{padding:8px 2px 7px; border-radius:21px}
+nav.tabs button[aria-current="page"]{background:var(--tint)}
+
+/* Hjem */
+.hero{margin:calc(-12px - env(safe-area-inset-top,0px)) -16px 0; padding:calc(8px + env(safe-area-inset-top,0px)) 16px 52px; background:var(--hero); color:#fff; text-align:center}
+.herobar{display:grid; grid-template-columns:44px 44px 1fr 44px 44px; align-items:center}
+.herobar .arrow{grid-column:2; height:44px; border:0; background:none; font-size:1.5rem; border-radius:50%}
+.herobar .mlabel{grid-column:3} .herobar .mlabel + .arrow{grid-column:4} .herobar .menubtn{grid-column:5; color:#fff}
+.herobar .arrow:disabled{opacity:.3}
+.mlabel{border:0; background:none; font-weight:600; min-height:44px; white-space:nowrap}
+.mlabel::after,.period button.label::after{content:''; display:inline-block; width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg) translate(-2px,-2px); margin-left:9px; opacity:.7}
+.hero .mdot{border-color:var(--herotop)}
+.big{display:block; width:100%; border:0; background:none; padding:14px 0 10px}
+.big span{display:block; font-size:.95rem; opacity:.88}
+.big strong{display:block; font-size:clamp(2.6rem,13vw,3.5rem); font-weight:800; letter-spacing:-.035em; line-height:1.12}
+.heroio{display:flex; justify-content:center; gap:8px}
+.heroio button{display:flex; gap:8px; align-items:center; min-height:44px; padding:0 16px; border:0; border-radius:22px; background:rgba(255,255,255,.14); font-size:.92rem}
+.heroio span{opacity:.85}
+.asofpill{display:inline-flex; align-items:center; gap:7px; min-height:44px; border:0; background:none; font-size:.85rem; opacity:.9; margin-top:4px; margin-bottom:-6px}
+.asofpill .ic{width:16px; height:16px}
+.lift{position:relative; margin:-30px -16px 0; padding:18px 16px 0; border-radius:26px 26px 0 0; background:var(--bg)}
+.lift>.section:first-child{margin-top:4px}
+.todo2s{display:flex; gap:8px}
+.todo2{flex:1; display:flex; align-items:center; gap:10px; min-height:52px; padding:0 14px; border:0; border-radius:16px; background:var(--surface); min-width:0; font-size:.93rem}
+.todo2 i{margin-left:auto; font-style:normal; color:var(--muted)} .todo2 b{font-weight:600; text-align:left; line-height:1.2}
+.cnt{display:grid; place-items:center; min-width:26px; height:26px; padding:0 6px; border-radius:13px; background:var(--warn); color:var(--bg); font-weight:700; font-size:.85rem}
+.buckets{padding:4px 14px}
+.buckets button{display:grid; grid-template-columns:1fr auto; gap:7px 10px; width:100%; padding:12px 0; border:0; background:none; text-align:left; align-items:center}
+.buckets button+button{border-top:1px solid var(--line)}
+.buckets .n{font-weight:600; display:flex; align-items:center; gap:9px} .buckets .n i,.bdot{width:12px; height:12px; border-radius:4px; flex:none}
+.buckets .v small{color:var(--muted); font-size:.85rem}
+.buckets .bar{position:relative; height:9px; border-radius:5px; background:var(--tint)}
+.buckets .bar i{display:block; height:100%; border-radius:5px}
+.buckets .bar u{position:absolute; top:-3px; height:15px; width:2px; background:var(--ink); border-radius:1px}
+.buckets .k{font-size:.88rem; color:var(--muted); min-width:78px; text-align:right} .buckets .k.off{color:var(--bad); font-weight:600}
+.ins{display:grid; gap:8px}
+.ins button{display:flex; gap:12px; width:100%; padding:13px 14px; border:0; border-radius:16px; background:var(--surface); text-align:left}
+.ins i,.insh i{flex:none; width:10px; height:10px; border-radius:50%; margin-top:6px; background:var(--warn)}
+.ins i.bad,.insh i.bad{background:var(--bad)} .ins i.good,.insh i.good{background:var(--good)}
+.ins span{font-size:.9rem; color:var(--muted)} .ins b{display:block; color:var(--ink); font-size:.98rem; font-weight:600}
+.insh{display:flex; gap:10px}
+.fixcard{display:block; width:100%; text-align:left}
+.fixcard strong{display:block; font-size:1.5rem; font-weight:800; letter-spacing:-.02em}
+.fixcard ul{list-style:none; margin:10px 0 0; padding:0}
+.fixcard li{display:grid; grid-template-columns:30px 1fr auto auto; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--line); font-size:.92rem}
+.fixcard li span:not(.mb){overflow:hidden; text-overflow:ellipsis; white-space:nowrap} .fixcard em{font-style:normal; color:var(--muted); font-size:.85rem}
+
+/* Merker */
+.mb{display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:12px; background:var(--m); color:#fff; overflow:hidden}
+.mb b{font-size:1rem; font-weight:800; letter-spacing:-.03em; line-height:1}
+.mb .ic{width:22px; height:22px}
+.mb.round{border-radius:50%} .mb.round b{font-size:.85rem; font-weight:700; letter-spacing:0}
+.mb.soft{background:color-mix(in srgb,var(--m) 22%,var(--surface)); color:color-mix(in srgb,var(--m) 62%,var(--ink))}
+.mb.img{background:#fff; box-shadow:inset 0 0 0 1px var(--line)} .mb.img img{width:100%; height:100%; object-fit:contain; display:block}
+.mb.sm{width:30px; height:30px; border-radius:9px} .mb.sm .ic{width:18px; height:18px} .mb.sm b{font-size:.8rem}
+.mb.lg{width:52px; height:52px; border-radius:16px} .mb.lg .ic{width:29px; height:29px} .mb.lg b{font-size:1.3rem}
+.mb.xl{width:60px; height:60px; border-radius:18px} .mb.xl.round{border-radius:50%} .mb.xl .ic{width:34px; height:34px} .mb.xl b{font-size:1.5rem} .mb.xl.round b{font-size:1.25rem}
+.mbtn{border:0; background:none; padding:0}
+.tx{grid-template-columns:38px 1fr auto} .tx .mb{grid-row:1 / 3}
+.row.cat .mb{grid-row:1 / 3} .row.cat:has(.mb){grid-template-columns:38px 1fr auto}
+.row.mk{grid-template-columns:30px 1fr auto}
+.markgrid{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px}
+.markgrid button{display:flex; flex-direction:column; align-items:center; gap:7px; width:100%; min-height:104px; padding:12px 4px 8px; border:0; border-radius:16px; background:var(--surface); font-size:.8rem; line-height:1.2}
+.markgrid button>span:last-child{max-width:100%; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere}
+
+/* Ruter */
+.tiles{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+@media (min-width:520px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{display:flex; flex-direction:column; width:100%; min-height:112px; padding:10px; border:0; border-radius:16px; background:var(--surface); text-align:left}
+.sheet .tile{background:var(--bg)}
+.tile .r1{display:flex; justify-content:space-between; gap:4px}
+.tile .d{display:flex; align-items:center; gap:5px; height:16px; font-size:.75rem; color:var(--muted); white-space:nowrap}
+.tile .d i{width:8px; height:8px; border-radius:3px}
+.tile .who{margin-top:auto; padding-top:8px; font-size:.84rem; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tile strong{font-size:.98rem; font-weight:700; letter-spacing:-.02em}
+.tile.in strong{color:var(--good)} .tile.uk{box-shadow:inset 0 0 0 2px var(--warn)}
+.txtop{display:flex; gap:8px} .txtop .search{flex:1; min-width:0}
+.txtop button{flex:none; width:48px; min-height:48px; border:0; border-radius:14px; background:var(--surface); display:grid; place-items:center}
+.chip i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:7px}
+.chip.rv{background:var(--warn); color:var(--bg); font-weight:600}
+.mgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+.mgrid button{min-height:46px; border:0; border-radius:13px; background:var(--bg); font-weight:600}
+.mgrid button[aria-pressed="true"],.btn[aria-pressed="true"]{background:var(--ink)!important; color:var(--bg)}
+.seg2.th{margin:0 0 0 auto; grid-template-columns:repeat(3,1fr)} .seg2.th button{padding:0 13px}
+.setrow[hidden]{display:none}
+.step{margin-left:auto; display:flex; align-items:center; gap:4px} .step b{min-width:48px; text-align:center}
+.step button{width:44px; height:44px; border:0; border-radius:50%; background:var(--tint); font-size:1.2rem}
+.acts .bk{color:var(--ink); font-size:.88rem} .acts .bk::before{content:''; display:inline-block; width:10px; height:10px; border-radius:3px; background:var(--b); margin-right:7px}
+.toast button{pointer-events:none} .toast.show button{pointer-events:auto}
+.amount,.figures strong,.networth strong,.big strong,.bars text.val{font-variant-numeric:normal}
 </style>
 </head>
 <body>
 <main id="app"></main>
 
 <nav class="tabs" aria-label="Hovedmeny">
-  <button data-tab="oversikt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 5"/></svg>Oversikt</button>
-  <button data-tab="budsjett"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Budsjett</button>
-  <button data-tab="avtaler"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>Avtaler</button>
-  <button data-tab="formue"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9M19 10v9M9.5 10v9M14.5 10v9M3 21h18"/></svg>Formue</button>
-  
+  <button data-tab="hjem"><svg viewBox="0 0 24 24"><path d="M3.500 11L12 4l8.500 7M6 9.500V20h12V9.500"/></svg>Hjem</button>
+  <button data-tab="oversikt"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20V9.500"/></svg>Innsikt</button>
+  <button data-tab="tx"><svg viewBox="0 0 24 24"><path d="M4.500 4.500h6v6h-6zM13.500 4.500h6v6h-6zM4.500 13.500h6v6h-6zM13.500 13.500h6v6h-6z"/></svg>Aktivitet</button>
+  <button data-tab="formue"><svg viewBox="0 0 24 24"><path d="M4 18l5.500-6 4 3.500L20 7M15 7h5v5"/></svg>Formue</button>
 </nav>
 
 <div class="overlay" id="overlay"></div>
@@ -307,24 +434,25 @@ textarea.paste{width:100%; min-height:180px; border:1px solid var(--line); borde
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileCsv" class="vh" accept=".csv,text/csv,text/comma-separated-values,text/plain,*/*" multiple tabindex="-1">
 <input type="file" id="filePdf" class="vh" accept="application/pdf,.pdf" multiple tabindex="-1">
+<input type="file" id="fileLogo" class="vh" accept="image/*" tabindex="-1">
 <input type="file" id="fileBackup" class="vh" accept=".json,application/json,*/*" tabindex="-1">
 
 <script>
 // ===== Kjernelogikk: parsing, kategorier, regler =====
 const CATS = {
-  bolig:      { name: 'Bolig', color: '#2F5D8A', type: 'exp', subs: { laan: 'Boliglån (renter og gebyr)', felles: 'Felleskostnader', strom: 'Strøm', forsikring: 'Innbo- og reiseforsikring', kommunal: 'Kommunale avgifter', annet: 'Annet' } },
-  mat:        { name: 'Mat & drikke', color: '#3F8A5A', type: 'exp', subs: { dagligvarer: 'Dagligvarer', restaurant: 'Restaurant', takeaway: 'Take-away & gatekjøkken', kafe: 'Kafé, bakeri & kiosk', bar: 'Bar & uteliv', alkohol: 'Vinmonopolet' } },
-  transport:  { name: 'Transport', color: '#C9722F', type: 'exp', subs: { drivstoff: 'Drivstoff & lading', parkering: 'Parkering', bom: 'Bom & ferje', kollektiv: 'Kollektiv', sparkesykkel: 'Sparkesykkel', vedlikehold: 'Service, vask & deler', dekk: 'Dekk', avgifter: 'Bilavgifter', bilkjop: 'Bilkjøp', billan: 'Billån', bilforsikring: 'Bilforsikring', bilapp: 'Bilapp & tilkobling' } },
-  abonnement: { name: 'Abonnementer', color: '#7B4F9E', type: 'exp', subs: { strommetjenester: 'Strømmetjenester', mobil: 'Mobil & internett', programvare: 'Programvare & AI', apper: 'Apper', nyheter: 'Nyheter', bank: 'Bank- og kortgebyr' } },
-  shopping:   { name: 'Shopping', color: '#B4464B', type: 'exp', subs: { elektronikk: 'Elektronikk', klaer: 'Klær & sko', interior: 'Møbler & interiør', sport: 'Sport & friluft', bygg: 'Bygg & verktøy', diverse: 'Diverse' } },
-  helse:      { name: 'Helse & velvære', color: '#23918F', type: 'exp', subs: { apotek: 'Apotek', lege: 'Lege, tannlege & sykehus', trening: 'Trening', pleie: 'Frisør & pleie' } },
-  fritid:     { name: 'Fritid', color: '#CFA02B', type: 'exp', subs: { spill: 'Spill', tipping: 'Tipping', opplevelser: 'Kino & opplevelser', hobby: 'Hobby', reise: 'Reise' } },
-  utdanning:  { name: 'Utdanning', color: '#5873B8', type: 'exp', subs: { semester: 'Semesteravgift', annet: 'Kurs & annet' } },
-  gaver:      { name: 'Gaver', color: '#D0678F', type: 'exp', subs: { gaver: 'Gaver', blomster: 'Blomster' } },
-  finans:     { name: 'Gjeld', color: '#8C4A3C', type: 'exp', subs: { studielan: 'Studielån', kreditt: 'Kredittkort', forbrukslan: 'Forbrukslån', faktura: 'Delbetaling (Klarna, Riverty o.l.)', annetlan: 'Annen gjeld' } },
-  inntekt:    { name: 'Inntekt', color: '#2E7D4F', type: 'inc', subs: { lonn: 'Lønn', refusjon: 'Refusjon', skatt: 'Skatt tilbake', gave: 'Gaver fra familie', annet: 'Annen inntekt' } },
-  overforing: { name: 'Overføringer', color: '#7D8B90', type: 'transfer', subs: { personer: 'Venner & familie', sparing: 'Sparing & investering', egne: 'Egne kontoer' } },
-  ukat:       { name: 'Ukategorisert', color: '#A3ADB0', type: 'auto', subs: { ukat: 'Ukategorisert' } },
+  bolig:      { name: 'Bolig', color: '#3B78C8', type: 'exp', subs: { laan: 'Boliglån (renter og gebyr)', felles: 'Felleskostnader', strom: 'Strøm', forsikring: 'Innbo- og reiseforsikring', kommunal: 'Kommunale avgifter', annet: 'Annet' } },
+  mat:        { name: 'Mat & drikke', color: '#DE7440', type: 'exp', subs: { dagligvarer: 'Dagligvarer', restaurant: 'Restaurant', takeaway: 'Take-away & gatekjøkken', kafe: 'Kafé, bakeri & kiosk', bar: 'Bar & uteliv', alkohol: 'Vinmonopolet' } },
+  transport:  { name: 'Transport', color: '#1F9486', type: 'exp', subs: { drivstoff: 'Drivstoff & lading', parkering: 'Parkering', bom: 'Bom & ferje', kollektiv: 'Kollektiv', sparkesykkel: 'Sparkesykkel', vedlikehold: 'Service, vask & deler', dekk: 'Dekk', avgifter: 'Bilavgifter', bilkjop: 'Bilkjøp', billan: 'Billån', bilforsikring: 'Bilforsikring', bilapp: 'Bilapp & tilkobling' } },
+  abonnement: { name: 'Abonnementer', color: '#8A64D6', type: 'exp', subs: { strommetjenester: 'Strømmetjenester', mobil: 'Mobil & internett', programvare: 'Programvare & AI', apper: 'Apper', nyheter: 'Nyheter', bank: 'Bank- og kortgebyr' } },
+  shopping:   { name: 'Shopping', color: '#CF5590', type: 'exp', subs: { elektronikk: 'Elektronikk', klaer: 'Klær & sko', interior: 'Møbler & interiør', sport: 'Sport & friluft', bygg: 'Bygg & verktøy', diverse: 'Diverse' } },
+  helse:      { name: 'Helse & velvære', color: '#D9534F', type: 'exp', subs: { apotek: 'Apotek', lege: 'Lege, tannlege & sykehus', trening: 'Trening', pleie: 'Frisør & pleie' } },
+  fritid:     { name: 'Fritid', color: '#CF9B1C', type: 'exp', subs: { spill: 'Spill', tipping: 'Tipping', opplevelser: 'Kino & opplevelser', hobby: 'Hobby', reise: 'Reise' } },
+  utdanning:  { name: 'Utdanning', color: '#5F74A8', type: 'exp', subs: { semester: 'Semesteravgift', annet: 'Kurs & annet' } },
+  gaver:      { name: 'Gaver', color: '#E08298', type: 'exp', subs: { gaver: 'Gaver', blomster: 'Blomster' } },
+  finans:     { name: 'Gjeld', color: '#9A6B54', type: 'exp', subs: { studielan: 'Studielån', kreditt: 'Kredittkort', forbrukslan: 'Forbrukslån', faktura: 'Delbetaling (Klarna, Riverty o.l.)', annetlan: 'Annen gjeld' } },
+  inntekt:    { name: 'Inntekt', color: '#279A62', type: 'inc', subs: { lonn: 'Lønn', refusjon: 'Refusjon', skatt: 'Skatt tilbake', gave: 'Gaver fra familie', annet: 'Annen inntekt' } },
+  overforing: { name: 'Overføringer', color: '#7A8783', type: 'transfer', subs: { personer: 'Venner & familie', sparing: 'Sparing & investering', egne: 'Egne kontoer' } },
+  ukat:       { name: 'Ukategorisert', color: '#A3ADA9', type: 'auto', subs: { ukat: 'Ukategorisert' } },
 };
 
 // Nøkkelord -> kategori. Rekkefølgen betyr noe: spesifikke regler først.
@@ -810,7 +938,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = '2026-12-23d';
+const APP_VERSION = 'prøve-1';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -820,7 +948,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 // Angre: tilstanden slik den var før siste endring
 let undoBuf = null;
 function mark() { undoBuf = JSON.stringify(S); }
-function resetCaches() { autoMemo.clear(); exactMemo.clear(); nameMemo.clear(); canonCache = null; monthsCache = matchCache = avgCache = dealCache = txIdx = null; }
+function resetCaches() { autoMemo.clear(); exactMemo.clear(); nameMemo.clear(); canonCache = null; markMemo.clear(); monthsCache = matchCache = avgCache = dealCache = txIdx = null; }
 function blank() { return { v: 6, tx: [], rules: {}, budgets: {}, names: {}, namesExact: {}, settings: { avgN: 6, oneoffInAvg: false }, owner: '', coverage: [], lastImport: null, lastBackup: null, wealth: { items: [], snaps: [] }, deals: {}, trash: [], payslips: {} }; }
 function load() {
   try {
@@ -832,7 +960,7 @@ function load() {
 let txIdx = null;
 function txById(id) { if (!txIdx) txIdx = new Map(S.tx.map(x => [x.id, x])); return txIdx.get(id); }
 function save() {
-  monthsCache = null; matchCache = null; avgCache = null; dealCache = null; txIdx = null; canonCache = null; nameMemo.clear();
+  monthsCache = null; matchCache = null; avgCache = null; dealCache = null; txIdx = null; canonCache = null; nameMemo.clear(); markMemo.clear();
   try { localStorage.setItem(LS, JSON.stringify(S)); }
   catch (e) { toast('Kunne ikke lagre: ' + e.message); }
 }
@@ -854,7 +982,7 @@ function migrate() {
   S.v = v; return changed;
 }
 if (migrate()) try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
-const ui = { tab: 'oversikt', period: null, drill: null, q: '', kind: 'alle', cat: null, limit: 60, sheet: null, sheetMain: null };
+const ui = { tab: 'hjem', period: null, drill: null, q: '', kind: 'alle', cat: null, limit: 60, sheet: null, sheetMain: null };
 
 // ===== Kategori-hjelpere =====
 const autoMemo = new Map();
@@ -1046,6 +1174,118 @@ function averages(months) {
 let avgCache = null;
 function currentAverages() { if (!avgCache) avgCache = averages(avgWindow(S.settings.avgN || 6)); return avgCache; }
 
+// ===== Behov, ønsker og sparing =====
+const NEEDS = new Set(['mat/dagligvarer', 'transport/drivstoff', 'transport/parkering', 'transport/bom', 'transport/kollektiv', 'transport/vedlikehold', 'transport/dekk', 'transport/avgifter', 'transport/billan', 'transport/bilforsikring', 'abonnement/mobil', 'abonnement/bank', 'helse/apotek', 'helse/lege', 'utdanning/semester', 'utdanning/annet']);
+const BUCKETS = { need: { name: 'Behov', c: 'var(--need)' }, want: { name: 'Ønsker', c: 'var(--want)' }, save: { name: 'Sparing', c: 'var(--save)' } };
+function bucketOf(cat) { return (S.buckets || {})[cat] || (NEEDS.has(cat) || /^(bolig|finans)\//.test(cat) ? 'need' : 'want'); }
+function plan() { return { need: 50, want: 30, ...(S.plan || {}) }; }
+// Lønn som ikke har kommet ennå i en påbegynt måned: medianen av de tre siste
+function expectedWage(m) {
+  if (!partialNote(m) || m !== monthsInData().at(-1) || S.tx.some(t => t.date.startsWith(m) && catOf(t) === 'inntekt/lonn')) return 0;
+  const by = new Map(); for (const t of S.tx) if (catOf(t) === 'inntekt/lonn' && t.date < m) by.set(t.date.slice(0, 7), (by.get(t.date.slice(0, 7)) || 0) + t.amount);
+  return Math.round(median([...by].sort((a, b) => a[0].localeCompare(b[0])).slice(-3).map(x => x[1])));
+}
+// Faste regninger som vanligvis kommer denne måneden, men ikke er trukket ennå
+function fixedLeft(m) {
+  if (!partialNote(m) || m !== monthsInData().at(-1)) return [];
+  return fixedCosts().filter(f => monthDiff(f.last.slice(0, 7), m) > 0 && monthDiff(f.last.slice(0, 7), m) % f.every === 0).map(f => ({ ...f, sum: f.perMonth * f.every }));
+}
+function monthFacts(m) {
+  const T = totals(m), wage = expectedWage(m), left = fixedLeft(m), leftSum = left.reduce((a, f) => a + f.sum, 0), pend = partialNote(m) && m === monthsInData().at(-1) ? (S.pending || []).filter(t => t.date.startsWith(m) && t.amount < 0) : [], pendSum = pend.reduce((a, t) => a - t.amount, 0), inc = T.inc + wage, free = inc - T.exp - leftSum - pendSum;
+  const N = totals(m, { noOneoff: true }), b = { need: 0, want: 0 }; for (const [c, v] of Object.entries(N.bySub)) b[bucketOf(c)] += v;
+  for (const f of left) b[bucketOf(f.cat)] += f.sum;
+  for (const t of pend) b[bucketOf(autoCategory({ ...t, type: 'Varekjøp', sub: '', recv: '', msg: '' }, S.owner))] -= t.amount;
+  return { T, wage, pendSum, left, leftSum, inc, free, b: { ...b, save: inc - b.need - b.want } };
+}
+
+// ===== Innsikt: det som skiller seg ut denne måneden =====
+function insights(m) {
+  const prior = completeMonths().filter(x => x < m).slice(-6); if (prior.length < 2) return [];
+  const A = averages(prior), T = totals(m, { noOneoff: true }), done = !partialNote(m), out = [], inM = S.tx.filter(t => t.date.startsWith(m));
+  const of = c => inM.filter(t => catOf(t) === c && !t.oneoff).sort((a, b) => a.amount - b.amount), sub = c => CATS[mainOf(c)].subs[c.split('/')[1]];
+  for (const c of new Set([...Object.keys(T.bySub), ...Object.keys(A.bySub)])) {
+    const v = T.bySub[c] || 0, a = A.bySub[c] || 0, d = v - a; if (c === 'ukat/ukat' || (c !== 'bolig/strom' && c !== 'bolig/annet' && (FIXED_MAINS.has(mainOf(c)) || FIXED_CATS.has(c)) && !/^abonnement\/(apper|programvare)/.test(c))) continue;
+    const L = of(c), one = L[0] && L[0].amount < 0 && -L[0].amount >= v * .8 ? L[0] : null, often = A.perMonth.filter(x => (x.t.bySub[c] || 0) > 0).length >= prior.length * .8;
+    if (d >= Math.max(300, a * .2) && one && !often) { if (-one.amount >= 1000) out.push({ k: 'warn', w: d, title: `Stort kjøp: ${niceName(one)}`, text: `${kr(-one.amount)} · ${sub(c)}`, tx: [one] }); }
+    else if (d >= Math.max(300, a * .2)) out.push({ k: 'bad', w: d, title: `Mer på ${sub(c).toLowerCase()}`, text: `${kr(v)}, ${kr(d)} mer enn vanlig`, tx: of(c), cat: c });
+    else if (done && often && -d >= Math.max(300, a * .2)) out.push({ k: 'good', w: -d * .6, title: `Mindre på ${sub(c).toLowerCase()}`, text: `${kr(v)}, ${kr(-d)} mindre enn vanlig`, tx: of(c), cat: c });
+  }
+  const hist = new Map(); for (const t of S.tx) if (t.amount < 0 && t.date.slice(0, 7) < m) { const k = brandOf(t).id; hist.set(k, (hist.get(k) || []).concat(-t.amount)); }
+  for (const t of inM) {
+    if (t.amount >= 0 || t.oneoff || kindOf(t) !== 'exp') continue; const h = hist.get(brandOf(t).id) || []; if (h.length < 4) continue;
+    const md = median(h); if (-t.amount >= md * 2.5 && -t.amount - md >= 300) out.push({ k: 'warn', w: -t.amount - md, title: `Uvanlig stort kjøp: ${niceName(t)}`, text: `${kr(-t.amount)}, vanligvis rundt ${kr(md)}`, tx: [t] });
+  }
+  for (const x of detectDeals()) {
+    if (x.change && x.change.date.startsWith(m)) out.push({ k: x.change.to > x.change.from ? 'warn' : 'good', w: 900, title: `Ny pris: ${x.name}`, text: `${kr(x.change.from)} → ${kr(x.change.to)}`, tx: x.tx.slice(-3).reverse(), deal: x.key });
+    if (x.state === 'active' && !x.manual && x.tx[0]?.date.startsWith(m)) out.push({ k: 'warn', w: 800, title: `Ny avtale: ${x.name}`, text: `${kr(x.price)} ${EVERY[x.every] || ''}`, tx: x.tx.slice(-3).reverse(), deal: x.key });
+  }
+  return out.sort((a, b) => b.w - a.w);
+}
+function insightCards(m) {
+  const L = ui.ins = insights(m); if (!L.length) return '';
+  const n = ui.insAll ? L.length : 3;
+  return `<div class="section"><div class="section-head"><h2>Verdt å se på</h2></div><div class="ins">${L.slice(0, n).map((x, i) => `<button data-ins="${i}"><i class="${x.k}"></i><span><b>${esc(x.title)}</b>${esc(x.text)}</span></button>`).join('')}</div>
+    ${L.length > 3 ? `<button class="more flat" data-insall>${ui.insAll ? 'Vis færre' : `Vis ${L.length - 3} til`}</button>` : ''}</div>`;
+}
+function openInsight(i) {
+  const x = ui.ins[i]; if (!x) return; ui.sheet = '__ins';
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2 class="insh"><i class="${x.k}"></i>${esc(x.title)}</h2><p class="muted" style="margin:4px 0 14px">${esc(x.text)}</p>
+    ${x.tx.length ? tiles(x.tx.slice(0, 9)) : ''}<div class="stack" style="margin-top:14px">${x.cat ? `<button class="btn primary block" data-inscat="${x.cat}">${x.tx.length > 9 ? `Vis alle ${x.tx.length}` : 'Åpne i Aktivitet'}</button>` : ''}${x.deal ? `<button class="btn primary block" data-deal="${esc(x.deal)}">Åpne avtalen</button>` : ''}</div>`;
+  showSheet();
+}
+
+// ===== Transaksjoner som ruter =====
+function tile(t) {
+  const cat = catOf(t), k = kindOf(t, cat), uk = cat === 'ukat/ukat', dot = k === 'exp' ? `<i style="background:${BUCKETS[bucketOf(cat)].c}"></i>` : '';
+  return `<li><button class="tile ${uk ? 'uk' : ''} ${t.amount > 0 ? 'in' : ''}" data-tx="${esc(t.id)}"><span class="r1">${badge(t)}<span class="d">${dot}${shortDate(t.date).replace('.', '')}</span></span><span class="who">${esc(niceName(t))}</span><strong class="num">${t.amount > 0 ? '+' : ''}${kr(t.amount)}</strong></button></li>`;
+}
+function tiles(list) { return `<ul class="tiles">${list.map(tile).join('')}</ul>`; }
+
+// ===== Hjem =====
+function hero(m, inner) {
+  const ms = monthsInData(), i = ms.indexOf(m), prev = ms[i - 1], next = ms[i + 1];
+  return `<header class="hero"><div class="herobar"><button class="arrow" data-period="${prev || ''}" ${prev ? '' : 'disabled'} aria-label="Forrige måned">‹</button><button class="mlabel" data-monthpick>${cap(periodLabel(m))}</button><button class="arrow" data-period="${next || ''}" ${next ? '' : 'disabled'} aria-label="Neste måned">›</button>
+    <button class="menubtn" data-menu aria-label="Meny"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>${menuAlert() ? '<i class="mdot"></i>' : ''}</button></div>${inner}</header>`;
+}
+function homeMonth() { return ui.period && ui.period.length === 7 ? ui.period : monthsInData().at(-1); }
+function viewStart() {
+  if (!S.tx.length) return appBar() + emptyState();
+  const m = ui.period = homeMonth(), F = monthFacts(m), open = m === monthsInData().at(-1) && !!partialNote(m), to = dataSpan().to, age = daysSince(to), n = reviewItems().length;
+  let html = hero(m, `<button class="big" data-free><span>${open ? 'Fritt igjen' : F.free >= 0 ? 'Til overs' : 'Brukt mer enn inn'}</span><strong class="num">${kr(open ? F.free : Math.abs(F.free))}</strong></button>
+    <div class="heroio"><button data-tab="inntekt"><span>Inn</span><b class="num">${kr(F.T.inc)}</b></button><button data-tab="oversikt"><span>Ut</span><b class="num">${kr(F.T.exp)}</b></button></div>
+    ${open ? `<button class="asofpill" data-tab="data">${svg('M12 15V4M7.500 8.500L12 4l4.500 4.500M4 15v4.500h16V15')}${age > 30 ? 'Importer nye data' : `Data til ${shortDate(to)}`}</button>` : ''}`) + '<div class="lift">';
+  const todo = []; if (n) todo.push(`<button class="todo2" data-review><span class="cnt">${n}</span><b>Gjennomgå</b><i>›</i></button>`); if (staleWealth().length) todo.push(`<button class="todo2" data-tab="formue"><span class="cnt">!</span><b>Oppdater formue</b><i>›</i></button>`);
+  if (todo.length) html += `<div class="todo2s">${todo.join('')}</div>`;
+  if (F.inc > 0) html += `<div class="section"><div class="section-head"><h2>Behov, ønsker og sparing</h2><button class="link" data-tab="plan">Endre</button></div>${bucketBars(F)}</div>`;
+  html += insightCards(m);
+  const L = S.tx.filter(t => t.date.startsWith(m)).sort((a, b) => b.date.localeCompare(a.date) || a.amount - b.amount).slice(0, 6);
+  html += `<div class="section"><div class="section-head"><h2>Siste transaksjoner</h2><button class="link" data-tab="tx">Se alle</button></div>${tiles(L)}</div>`;
+  const D = detectDeals().filter(x => x.state === 'active'), fx = fixedAll().sum, nx = D.filter(x => x.next && x.next >= to).sort((a, b) => a.next.localeCompare(b.next)).slice(0, 3);
+  html += `<div class="section"><div class="section-head"><h2>Faste utgifter</h2><button class="link" data-tab="avtaler">Se alle</button></div>
+    <button class="card fixcard" data-tab="avtaler"><span class="muted">Per måned</span><strong class="num">${kr(fx)}</strong>${nx.length ? `<ul>${nx.map(x => `<li>${x.tx.length ? badge(x.tx.at(-1), 'sm') : ''}<span>${esc(x.name)}</span><em>${shortDate(x.next)}</em><b class="num">${kr(x.price)}</b></li>`).join('')}</ul>` : ''}</button></div>`;
+  return html + '</div>';
+}
+function bucketBars(F) {
+  const p = plan(), goal = { need: p.need, want: p.want, save: 100 - p.need - p.want };
+  return `<div class="card buckets">${Object.entries(BUCKETS).map(([k, B]) => { const pc = F.b[k] / F.inc * 100, bad = k === 'save' ? pc < goal[k] - 1 : pc > goal[k] + 1;
+    return `<button data-bucket="${k}"><span class="n"><i style="background:${B.c}"></i>${B.name}</span><span class="v num"><b>${Math.round(pc)} %</b> <small>/ ${goal[k]} %</small></span><span class="bar"><i style="width:${Math.max(0, Math.min(100, pc)).toFixed(1)}%;background:${B.c}"></i><u style="left:${goal[k]}%"></u></span><span class="k num ${bad ? 'off' : ''}">${kr(F.b[k])}</span></button>`; }).join('')}</div>`;
+}
+function openFree() {
+  const m = homeMonth(), F = monthFacts(m), one = F.T.oneoffs.reduce((a, t) => a - (kindOf(t) === 'exp' ? t.amount : 0), 0), li = (a, b, c = '') => `<li class="${c}"><span>${a}</span><b class="num">${b}</b></li>`; ui.sheet = '__free';
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>${cap(periodLabel(m))}</h2><ul class="kv" style="margin-top:8px">${li('Inn', kr(F.T.inc))}${F.wage ? li('Lønn som ikke har kommet (anslag)', kr(F.wage)) : ''}${li('Brukt', kr(-F.T.exp + one))}${one ? li('Engangsposter', kr(-one)) : ''}${F.pendSum ? li('Venter på bokføring', kr(-F.pendSum)) : ''}${F.left.map(f => li(`${esc(f.name)} (ventet)`, kr(-f.sum))).join('')}${li(F.left.length || F.wage || F.pendSum ? 'Fritt igjen' : 'Til overs', kr(F.free), 'sum')}</ul>
+    <div class="stack" style="margin-top:14px"><button class="btn block" data-sclose>Lukk</button></div>`; showSheet();
+}
+function openMonths() {
+  const ms = monthsInData(), by = {}; for (const m of ms) (by[m.slice(0, 4)] = by[m.slice(0, 4)] || []).push(m); ui.sheet = '__months';
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>Velg måned</h2>${Object.keys(by).sort().reverse().map(y => `<div class="sub">${y}</div><div class="mgrid">${by[y].map(m => `<button data-setmonth="${m}" aria-pressed="${ui.period === m}">${cap(MONTHS[+m.slice(5) - 1].slice(0, 3))}</button>`).join('')}</div>`).join('')}
+    ${ui.tab === 'hjem' ? '' : `<button class="btn block" style="margin-top:14px" data-setmonth="12m" aria-pressed="${ui.period === '12m'}">Siste 12 måneder</button>`}`; showSheet();
+}
+function viewPlan() {
+  const p = plan(), step = (k, v) => `<span class="step"><button data-plan="${k}:-5" aria-label="Mindre">−</button><b class="num">${v} %</b><button data-plan="${k}:5" aria-label="Mer">+</button></span>`;
+  return `<div class="card"><div class="setrow"><i class="bdot" style="background:var(--need)"></i>Behov${step('need', p.need)}</div><div class="setrow"><i class="bdot" style="background:var(--want)"></i>Ønsker${step('want', p.want)}</div><div class="setrow"><i class="bdot" style="background:var(--save)"></i>Sparing<b class="num" style="margin-left:auto;padding-right:52px">${100 - p.need - p.want} %</b></div></div>
+    ${Object.entries(CATS).filter(([k, c]) => c.type === 'exp').map(([k, c]) => `<div class="section"><div class="section-head"><h2>${esc(c.name)}</h2></div><ul class="acts">${Object.entries(c.subs).map(([s, l]) => { const id = k + '/' + s, b = bucketOf(id); return `<li><button data-flip="${id}">${esc(l)}<span class="v bk" style="--b:${BUCKETS[b].c}">${BUCKETS[b].name}</span></button></li>`; }).join('')}</ul></div>`).join('')}`;
+}
+
 // ===== Aggregering =====
 // opt.noOneoff: hopp over engangsposter (brukes i snitt). Månedsvisning tar dem alltid med.
 function totals(p, opt = {}) {
@@ -1095,6 +1335,142 @@ P.fond = 'M4 18l5.500-6 4 3.500L20 7M15 7h5v5';
 const svg = (d, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICO = { ok: svg('M5 12.500l4.500 4.500L19 7.500'), warn: svg('M12 4l9 16H3zM12 10v4M12 17h.01') };
 function icon(cat) { const m = mainOf(cat), M = CATS[m] || CATS.ukat; return `<span class="ci" style="--c:${M.color}">${svg(P[m] || P.ukat)}</span>`; }
+// ===== Butikkmerker: gjenkjennes på telefonen, uten nett =====
+// Egne symboler og bokstavmerker, ikke firmalogoer. Egne bilder kan legges inn per butikk (S.logos).
+const G = {
+  cup: 'M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10.500h1.500a2.500 2.500 0 0 1 0 5H16M8.500 3v2.500M12.500 3v2.500',
+  pizza: 'M12 21L3.500 6.500c5-3.300 12-3.300 17 0zM5 9.200c4.300-2.600 9.700-2.600 14 0M10 12.500h.01M13.800 11.800h.01M12 16h.01',
+  burger: 'M4 10.500C4 7 7.500 5 12 5s8 2 8 5.500zM3.500 14c1.500 0 1.500-1 3-1s1.500 1 3 1 1.500-1 3-1 1.500 1 3 1 1.500-1 3-1 1.500 1 2 1M4.500 17h15c0 1.500-1 2.500-2.500 2.500H7c-1.500 0-2.500-1-2.500-2.500z',
+  bowl: 'M3.500 11.500h17a8.500 8.500 0 0 1-5.500 8H9a8.500 8.500 0 0 1-5.500-8zM12 11.500l6-8M15 11.500l5-6.500',
+  taco: 'M3 17a9 9 0 0 1 18 0zM7 9.500c.5-1.500 1.500-2 2.500-1.500.5-1.500 2.500-2 3.500-.7 1.200-.8 2.800-.3 3.200 1.200M8.500 14h.01M12.500 12.500h.01M15.500 15h.01',
+  chicken: 'M14.500 4a5.500 5.500 0 0 1 2 10.400c-2.500 1-4.500.6-6 2.100l-1.500 1.500M9 18a2 2 0 1 1-3 1 2 2 0 1 1 1-3l1.700-1.700c1.300-1.500.8-3.400 1.500-5.800A5.500 5.500 0 0 1 14.500 4',
+  bread: 'M4 11c-1.500-3 1-6 4-6h8c3 0 5.500 3 4 6-.5.900-1 1.200-1 2v6H5v-6c0-.8-.5-1.100-1-2zM9.500 9v3M14.500 9v3',
+  beer: 'M6 8h10v12H6zM16 10.500h2.500v6H16M9 11.500v5M13 11.500v5M6 8a2.500 2.500 0 0 1 2-4c1-1.300 4-1.300 5 0a2.500 2.500 0 0 1 3 4',
+  wine: 'M7.500 3h9c.8 5-1 9-4.500 9S6.700 8 7.500 3zM12 12v8M8.500 20h7M7.300 7h9.400',
+  can: 'M7.500 6h9v13h-9zM8.500 3.500h7l1 2.500h-9zM7.500 19l1 1.500h7l1-1.500M7.500 10c3 2 6-1 9 1',
+  fuel: 'M5 20V5.500A1.500 1.500 0 0 1 6.500 4h6A1.500 1.500 0 0 1 14 5.500V20M3.500 20h12M7.500 7.500h4v3h-4zM14 12h1.500a1.500 1.500 0 0 1 1.500 1.500V16a1.700 1.700 0 0 0 3.400 0V9L17.500 6',
+  plug: 'M8.500 3v5M15.500 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',
+  scooter: 'M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 18h6c0-3 1.500-5 3.500-5L15 4h-3',
+  bus: 'M5 16.500V6.500A2.500 2.500 0 0 1 7.500 4h9A2.500 2.500 0 0 1 19 6.500v10zM5 11h14M7.500 16.500V19M16.500 16.500V19M8.500 13.800h.01M15.500 13.800h.01',
+  car: 'M4 16v-4l2-5.500h12L20 12v4zM4 12h16M6 16v2.500M18 16v2.500M7.500 14h.01M16.500 14h.01',
+  road: 'M8 4L4 20M16 4l4 16M12 5v2.500M12 11v2.500M12 17v2.500',
+  wash: 'M12 3.500c3.500 4.500 5.500 7.500 5.500 10.500a5.500 5.500 0 0 1-11 0c0-3 2-6 5.500-10.500zM9.500 14.500A2.500 2.500 0 0 0 12 17',
+  tyre: 'M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM12 15.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM12 3.500v5M12 15.500v5M3.500 12h5M15.500 12h5',
+  wrench: 'M14.500 6.500a4 4 0 0 1 5-2.500l-2.700 2.700.5 2 2 .5L22 6.500a4.200 4.200 0 0 1-5.700 5L8 19.800a2.200 2.200 0 0 1-3.300-3.300L13 8.200',
+  shield: 'M12 3l7.500 3v5.500c0 4.500-3 7.800-7.500 9.500-4.500-1.700-7.500-5-7.500-9.500V6zM8.800 12l2.300 2.300 4.200-4.300',
+  house: 'M3 11l9-7 9 7M5.500 9.500V20h13V9.500M10 20v-6h4v6',
+  block: 'M5 20.500V4h9v16.500M14 9h5v11.500M3.500 20.500h17M8 8h3M8 12h3M8 16h3M16.500 13h.01M16.500 16.500h.01',
+  bolt: 'M13 3L5 13.500h6L10 21l8.500-11H12.500z',
+  town: 'M4 20h16M6 20v-8M10 20v-8M14 20v-8M18 20v-8M4 12h16M12 4l8 5H4z',
+  screen: 'M4 5.500h16v11H4zM8.500 20h7M10.500 8.500v5l4-2.500z',
+  phone: 'M8 3h8a1.500 1.500 0 0 1 1.500 1.500v15A1.500 1.500 0 0 1 16 21H8a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 8 3zM11 18h2',
+  apps: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM16.500 14v5M14 16.500h5',
+  cloud: 'M7 18.500a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.700-1A4.500 4.500 0 0 1 17 18.500z',
+  chat: 'M4 5.500h16v10.500h-8.500L7 20v-4H4zM8.500 10.700h.01M12 10.700h.01M15.500 10.700h.01',
+  server: 'M4.500 4.500h15v6h-15zM4.500 13.500h15v6h-15zM8 7.500h.01M8 16.500h.01M12 7.500h4.500M12 16.500h4.500',
+  news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 8.500h7M7 12h7M7 15.500h4',
+  card: 'M3.500 6h17v12h-17zM3.500 10h17M7 14.500h3.500',
+  chequer: 'M5 21V4M5 4h14l-2 5 2 5H5M9.500 4v10M14 4v10M5 9h12',
+  pad: 'M7.500 7.500h9a4.500 4.500 0 0 1 4.500 5l-.5 3.500a2.200 2.200 0 0 1-4 .8L15 15H9l-1.500 1.800a2.200 2.200 0 0 1-4-.8L3 12.500a4.500 4.500 0 0 1 4.500-5zM8 10v3M6.500 11.500h3M15.500 10.500h.01M17.500 12.500h.01',
+  film: 'M4 5h16v14H4zM8 5v14M16 5v14M4 9.500h4M4 14.500h4M16 9.500h4M16 14.500h4',
+  ball: 'M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM10 8h.01M13.500 7.500h.01M12.500 11h.01',
+  golf: 'M8 20V3.500l9 4-9 4M4.500 20h13',
+  dice: 'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01',
+  plane: 'M3 13.500l18-8-5.500 15-3.500-6zM12 14.500l9-9',
+  tent: 'M12 4.500L3 20h18zM12 11l-4 9M12 11l4 9',
+  music: 'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z',
+  cross: 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z',
+  pulse: 'M3 12.500h4l2.500-6 4.500 11 2.500-5h4.500',
+  eye: 'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  scissors: 'M6.500 9a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM6.500 20a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8.500 8L20 18.500M8.500 16L20 5.500',
+  shirt: 'M8 4L3 7l2 4.500 2-1V20h10v-9.500l2 1L21 7l-5-3a4 4 0 0 1-8 0z',
+  shoe: 'M3 17.500V8.500c2 1.500 4 1 5-1l5 5.500 5.500 1.500c1.500.4 2.500 1.500 2.500 3zM11 10.700l-1.500 1.500M13.500 13l-1.500 1.500',
+  hanger: 'M9.500 6.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .700-1 1.700l9 6.500c.8.600.4 2-.600 2H3.600c-1 0-1.400-1.400-.6-2l9-6.500',
+  sofa: 'M5 11V8a2.500 2.500 0 0 1 2.500-2.500h9A2.500 2.500 0 0 1 19 8v3M3 13a2 2 0 0 1 4 0v1.500h10V13a2 2 0 0 1 4 0v5H3zM5.500 18v2M18.500 18v2',
+  pot: 'M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM3 12.500h2M19 12.500h2M4.500 10h15M12 7v3M10 7h4',
+  bed: 'M3 19V7M3 16h18v3M21 16v-2.500a3 3 0 0 0-3-3h-7V16M7 13.500a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600z',
+  laptop: 'M6 5.500h12v9.500H6zM3.500 18.500h17L19 15H5z',
+  hammer: 'M13.500 8.500L5 17l2.500 2.500 8.500-8.500M11 6l3-2.500c2 0 4.500 1 6 3.500l-1.500.5L20.500 10 18 12.500z',
+  ski: 'M12 4v16M4 12h16M6.500 6.500l11 11M17.500 6.500l-11 11',
+  tag: 'M4 12.500V4h8.500L20.500 12 12 20.500zM8.500 8.500h.01',
+  box: 'M4 8l8-4 8 4v8.500l-8 4-8-4zM4 8l8 4 8-4M12 12v8.500',
+  recycle: 'M9 5l3-1.500L15 5l2.500 4.500M19.500 7l-2 2.500-3-.5M20 14l-2.500 5H13M15 21.500L13 19l2-2.500M9.500 19H6l-2.500-5L6 9.500M3 9.500h3.200l1 3',
+  flower: 'M12 11a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM12 6c0-4 5-3 3 .5 4-.5 4 4.500 0 4 1 3-3 4-3 .5 0 3.500-4 2.500-3-.5-4 .5-4-4.500 0-4C7 3 12 2 12 6M12 13v8M12 18c2.500 0 4-1 4.500-3',
+  gift: 'M4 11h16v9H4zM3 8h18v3H3zM12 8v12M12 8c-5 0-5-4-2.500-4S12 8 12 8c0 0 0-4 2.500-4S17 8 12 8',
+  party: 'M4 20l4.500-12 7.500 7.500zM14 9c0-3 2-3 2-5.500M15.500 11c2.500 0 2.500-2 5-2M18.500 5h.01M11 4.500h.01M20 14h.01',
+  book: 'M4 5c3-1 6-.5 8 1.500C14 4.500 17 4 20 5v13.500c-3-1-6-.5-8 1.500-2-2-5-2.500-8-1.500zM12 6.500V20',
+  cap: 'M2.500 9.500L12 5l9.500 4.500L12 14zM6.500 11.800V16c3 2.500 8 2.500 11 0v-4.200',
+  chart: 'M4 18l5.500-6 4 3.500L20 7M15 7h5v5',
+  coin: 'M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM14.500 9a2.800 2.800 0 0 0-5 1c0 2.500 5 1.500 5 4a2.800 2.800 0 0 1-5 1M12 6.500v11',
+  brief: 'M4 8h16v11H4zM9 8V5.500h6V8M4 13h16M12 12v2',
+};
+// Egen palett. Fargen følger plassen i listen, ikke firmaets egen farge.
+const MP = ['#2F6F9F', '#C2553D', '#6B5BB5', '#2B8573', '#B5487A', '#A9701A', '#4B7A2E', '#5A6B7B', '#94503A', '#3C5FC0'];
+// [id, navn, symbol eller bokstaver, farge, søkeord]. «*» = ingen ordgrense på den siden.
+const SHOPS = [
+  ['konsert', 'Konsert', 'music', 1, 'KONSERT*'], ['leker', 'Extra Leker', 'gift', 4, 'EXTRA LEKER'], ['kiwi', 'Kiwi', 'Ki', 2, 'KIWI'], ['rema', 'Rema 1000', 'Re', 5, 'REMA*'], ['meny', 'Meny', 'Me', 0, 'MENY'], ['bunnpris', 'Bunnpris', 'Bu', 3, 'BUNNPRIS'],
+  ['obsbygg', 'Obs Bygg', 'hammer', 5, 'OBS BYGG*'], ['obs', 'Obs', 'Ob', 9, 'OBS'], ['mega', 'Coop Mega', 'Cm', 8, 'COOP MEGA', 'MEGA'], ['prix', 'Coop Prix', 'Pr', 3, 'COOP PRIX'], ['extra', 'Coop Extra', 'Ex', 0, 'EXTRA', 'COOP'], ['spar', 'Spar', 'Sp', 5, 'SPAR'], ['joker', 'Joker', 'Jo', 3, 'JOKER'], ['gigaboks', 'Gigaboks', 'Gi', 4, 'GIGABOKS'], ['oda', 'Oda', 'Od', 2, 'ODA'],
+  ['pol', 'Vinmonopolet', 'wine', 4, 'VINMONOPOLET'], ['mcd', "McDonald's", 'burger', 7, 'MCD*', 'MCDONALD*'], ['bk', 'Burger King', 'burger', 9, 'BURGER KING'], ['bedre', 'Bedre Burger', 'burger', 3, 'BEDRE BURGER*'], ['dognvill', 'Døgnvill', 'burger', 1, 'DØGNVILL*', 'D@GNVILL*', 'DOGNVILL*', 'DGNVILL*'], ['shack', 'The Shack', 'burger', 8, 'BURGER HANA', 'THE SHACK', 'HEKKAN*'],
+  ['dominos', "Domino's", 'pizza', 6, 'DOMINO*'], ['pizzab', 'Pizzabakeren', 'pizza', 2, 'PIZZABAKEREN*', 'PIZZA KVADRAT*'], ['bankers', 'Bankers', 'pizza', 1, 'BANKERS'], ['dolly', 'Dolly Dimple’s', 'pizza', 4, 'DOLLY DIM*'], ['peppes', 'Peppes', 'pizza', 0, 'PEPPES'], ['foodora', 'Foodora', 'box', 0, 'FOODORA*'], ['wolt', 'Wolt', 'box', 8, 'WOLT'],
+  ['sabrura', 'Sabrura', 'bowl', 3, 'SABRURA*'], ['celesta', 'Celesta', 'bowl', 4, 'CELESTA*'], ['thai', 'Thai', 'bowl', 6, 'THAI', '*THAI'], ['cantina', 'Cantina', 'taco', 1, 'CANTINA*'], ['foodsted', 'Foodsted', 'taco', 2, 'FOODSTED*'], ['kfc', 'KFC', 'chicken', 6, 'KFC'], ['condi', 'Stavanger Condi', 'bread', 5, 'CONDI*'], ['bakeri', 'Bakeri', 'bread', 8, 'BAKERI*', 'DAMPBAKERI', 'CONDITORI', 'BAKER HANSEN'], ['starbucks', 'Starbucks', 'cup', 8, 'STARBUCKS'], ['espresso', 'Espresso House', 'cup', 4, 'ESPRESSO HOUSE'], ['sis', 'SiS Kafé', 'cup', 0, 'SIS KAFE*'], ['narvesen', 'Narvesen', 'Na', 0, 'NARVESEN*'], ['711', '7-Eleven', '7e', 2, '7-ELEVEN*', '7 ELEVEN*'],
+  ['cola', 'Coca-Cola-automat', 'can', 0, 'COCA*'], ['pub', 'Pub', 'beer', 5, 'PUB', 'STASJOEN*'], ['festival', 'Festival', 'music', 2, 'FESTIVAL*', 'HAVANNA*'], ['camping', 'Camping', 'tent', 6, 'CAMPING'], ['strand', 'Sola Strand', 'wine', 0, 'SOLASTRANDEN*', 'SOLA STRAND*'],
+  ['easypark', 'EasyPark', 'P', 6, 'EASYPARK*'], ['apcoa', 'Apcoa', 'P', 1, 'APCOA*'], ['autosync', 'Autosync', 'road', 7, 'AUTOSYNC*', 'AUTOPASS*'], ['ferde', 'Ferde', 'road', 3, 'FERDE'], ['ryde', 'Ryde', 'scooter', 2, 'RYDE*'], ['voi', 'Voi', 'scooter', 3, 'VOI*'], ['tier', 'Tier', 'scooter', 8, 'TIER'], ['kolumbus', 'Kolumbus', 'bus', 9, 'KOLUMBUS*'], ['vy', 'Vy', 'bus', 1, 'VY'], ['unox', 'Uno-X', 'fuel', 3, 'UNO-X*', 'UNOX*'], ['circlek', 'Circle K', 'fuel', 0, 'CIRCLE K*'], ['shell', 'Shell', 'fuel', 2, 'SHELL'], ['yx', 'YX', 'fuel', 5, 'YX'], ['esso', 'Esso', 'fuel', 6, 'ESSO'], ['elton', 'Elton', 'plug', 4, 'ELTON*'], ['powercharge', 'Powercharge', 'plug', 1, 'POWERCHARGE*'], ['tesla', 'Tesla', 'plug', 7, 'TESLA*'], ['recharge', 'Recharge', 'plug', 2, 'RECHARGE*', 'MER NORWAY*'],
+  ['kia', 'Kia', 'car', 0, 'KIA*'], ['bertel', 'Bertel O. Steen', 'wrench', 7, 'BERTEL O*'], ['autofiks', 'Autofiks', 'wrench', 1, 'AUTOFIKS*'], ['mekonomen', 'Mekonomen', 'wrench', 3, 'MEKONOMEN*'], ['glitra', 'Glitra', 'wash', 0, 'GLITRA*'], ['dekk', 'Alfa Dekk', 'tyre', 7, 'ALFA DEKK*', 'DEKK*'], ['biltema', 'Biltema', 'wrench', 5, 'BILTEMA*'], ['taxi', 'Taxi', 'car', 5, 'TAXI*', 'UBER', 'BOLT'],
+  ['lyse', 'Lyse', 'bolt', 5, 'LYSE*'], ['tibber', 'Tibber', 'bolt', 2, 'TIBBER*'], ['bate', 'Bate', 'block', 3, 'BATE*'], ['eika', 'Sparebank', 'town', 3, '*SPAREBANK*', 'EIKA*'], ['kommune', 'Kommune', 'town', 0, 'KOMMUNE*', 'KULTURHUS*'], ['gjenvinning', 'Gjenvinning', 'recycle', 6, '*GJENVINN*'], ['nito', 'NITO', 'shield', 2, 'NITO*'], ['tryg', 'Tryg', 'shield', 3, 'TRYG', 'TRYG FORSIKRING*'], ['gjensidige', 'Gjensidige', 'shield', 0, 'GJENSIDIGE*'], ['if', 'If', 'shield', 4, 'IF SKADE*'], ['fremtind', 'Fremtind', 'shield', 8, 'FREMTIND*'],
+  ['youtube', 'YouTube', 'screen', 2, 'YOUTUBE*', 'GOOGLE YOUTUBE*'], ['netflix', 'Netflix', 'film', 3, 'NETFLIX*'], ['spotify', 'Spotify', 'music', 4, 'SPOTIFY*'], ['tv2', 'TV 2', 'screen', 5, 'TV 2*', 'TV2*'], ['viaplay', 'Viaplay', 'screen', 3, 'VIAPLAY*'], ['hbo', 'Max', 'film', 5, 'HBO*', 'MAX.COM*'], ['disney', 'Disney+', 'film', 0, 'DISNEY*'], ['f1', 'F1 TV', 'chequer', 7, 'F1*', 'FORMULA*'], ['gone', 'Google One', 'cloud', 6, 'GOOGLE ONE*'], ['gplay', 'Google Play', 'apps', 9, 'GOOGLE*'], ['apple', 'Apple', 'apps', 7, 'APPLE*', 'ITUNES*'], ['chatgpt', 'ChatGPT', 'chat', 3, 'OPENAI*', 'CHATGPT*'], ['claude', 'Claude', 'chat', 9, 'ANTHROPIC*', 'CLAUDE*'], ['microsoft', 'Microsoft', 'laptop', 8, 'MICROSOFT*', 'MSFT*'], ['serverminer', 'Serverminer', 'server', 6, 'SERVERMINER*'], ['pluss', 'PlussMobil', 'phone', 4, 'PLUSSMOBIL*', 'ALLER MEDIA*'], ['telenor', 'Telenor', 'phone', 2, 'TELENOR*'], ['telia', 'Telia', 'phone', 5, 'TELIA*', 'ICE NORGE*'], ['nettavisen', 'Nettavisen', 'news', 7, 'NETTAVISEN*'], ['avis', 'Avis', 'news', 0, 'AFTENBLAD*', 'AFTENPOSTEN*', 'VG*'], ['kort', 'Bankkort', 'card', 7, 'ÅRSPRIS*'],
+  ['ps', 'PlayStation', 'pad', 5, 'PLAYSTATION*', 'SONY*'], ['steam', 'Steam', 'pad', 8, 'STEAM*'], ['wuwa', 'Wuthering Waves', 'pad', 2, 'WUTHERING*', 'KURO*'], ['nintendo', 'Nintendo', 'pad', 3, 'NINTENDO*'], ['xbox', 'Xbox', 'pad', 0, 'XBOX*'], ['tipping', 'Norsk Tipping', 'dice', 2, 'NORSK TIPPING*', 'VINL*TTERI*', 'VINLOTTERI*'], ['odeon', 'Odeon', 'film', 9, 'ODEON*'], ['kino', 'Kino', 'film', 1, 'KINO*', 'CHAINSAW MAN*'], ['golf', 'Golf', 'golf', 6, 'GOLF*'], ['bowling', 'Lucky Bowl', 'ball', 4, 'LUCKY BOWL*', 'BOWLING*'], ['fly', 'Flyplass', 'plane', 0, 'AEROPUERTO*', 'AVOLTA*', 'AVINOR*', 'NORWEGIAN*', 'SAS', 'WIDEROE*', 'WIDERØE*'],
+  ['apotek', 'Apotek 1', 'cross', 9, 'APOTEK*', '*APOTEKET*', 'BOOTS*', 'VITUSAPOTEK*'], ['oye', 'Øyeklinikk', 'eye', 3, '*EYEKLINIKK*', '*ØYEKLINIKK*'], ['helse', 'Helse Stavanger', 'pulse', 0, 'HELSE*', 'HELFO*'], ['tann', 'Tannlege', 'pulse', 3, 'TANN*'], ['frisor', 'Frisør', 'scissors', 2, 'APPEAL*', 'FRIS*'], ['trening', 'Trening', 'pulse', 1, 'SATS', 'EVO*', 'FITNESS*'],
+  ['kid', 'Kid Interiør', 'bed', 2, 'KID', 'KID KVADRAT*'], ['kitchn', "Kitch'n", 'pot', 7, 'KITCH*'], ['tilbords', 'Tilbords', 'pot', 3, 'TILBORDS*'], ['kokken', 'Glad Kokken', 'pot', 1, '*GLADKOKKEN*', 'BAKEREN OG KOKKEN*'], ['nordicnest', 'Nordic Nest', 'sofa', 8, 'NORDICNEST*'], ['ikea', 'IKEA', 'sofa', 1, 'IKEA*'], ['jysk', 'JYSK', 'bed', 4, 'JYSK*'], ['princess', 'Princess', 'bed', 5, 'PRINCESS*'], ['design', 'Designforevig', 'sofa', 3, 'DESIGNFOREVIG*'],
+  ['power', 'Power', 'laptop', 2, 'POWER'], ['elkjop', 'Elkjøp', 'laptop', 5, 'ELKJ*'], ['kjell', 'Kjell & Company', 'plug', 7, 'KJELL*'], ['clas', 'Clas Ohlson', 'hammer', 3, 'CLAS OHL*'], ['proshop', 'Proshop', 'laptop', 1, 'PROSHOP*'], ['teknik', 'Teknikdelar', 'phone', 8, 'TEKNIKDELAR*'], ['komplett', 'Komplett', 'laptop', 0, 'KOMPLETT*'], ['jernia', 'Jernia', 'hammer', 0, 'JERNIA*'], ['normal', 'Normal', 'tag', 2, 'NORMAL*'], ['europris', 'Europris', 'tag', 0, 'EUROPRIS*'], ['cdon', 'CDON', 'box', 4, 'CDON*'], ['finn', 'FINN', 'tag', 3, '*FINN'], ['posten', 'Posten', 'box', 0, 'POST I BUTIKK*', '*POST I BUTIKK*', 'POSTEN*'], ['party', 'Partyland', 'party', 4, 'PARTYLAND*'], ['renseri', 'Renseri', 'hanger', 0, 'RENSERI*'],
+  ['carlings', 'Carlings', 'shirt', 0, 'CARLINGS*'], ['topman', 'Top Man', 'shirt', 7, 'TOP MAN*'], ['nike', 'Nike', 'shoe', 1, 'NIKE*'], ['zalando', 'Zalando', 'shirt', 3, 'ZALANDO*'], ['hm', 'H&M', 'hanger', 2, 'H & M*', 'H&M*'], ['cubus', 'Cubus', 'hanger', 8, 'CUBUS*', 'DRESSMANN*'], ['xxl', 'XXL', 'ski', 5, 'XXL*'], ['anton', 'Anton Sport', 'ski', 3, 'ANTON SPORT*'], ['sport', 'Sport', 'ski', 1, 'SPORTSHOP*', 'SPORT 1*', 'INTERSPORT*'], ['barnas', 'Barnas Hus', 'gift', 5, 'BARNAS HUS*'], ['my1', 'My1ofnorway', 'gift', 7, 'MY1OF*'], ['blomst', 'Blomst', 'flower', 4, 'BLOMST*', 'MESTER GRØNN*'],
+  ['uis', 'Universitetet i Stavanger', 'cap', 2, 'UNIVERSITET*'], ['plagiat', 'Plagiatkontroll', 'book', 1, 'PLAGIAT*'], ['laanekassen', 'Lånekassen', 'cap', 5, '*L*NEKASSE*'], ['klarna', 'Klarna', 'card', 2, 'KLARNA*'], ['riverty', 'Riverty', 'card', 3, 'RIVERTY*'], ['nordnet', 'Nordnet', 'chart', 3, 'NORDNET*'], ['skagen', 'Skagen', 'chart', 1, 'SKAGEN*'], ['krypto', 'Krypto', 'coin', 5, 'CRYPTO*', 'COINBASE*', 'FIRI*'], ['skatt', 'Skatteetaten', 'town', 7, 'SKATTE*', '*SKATTEETATEN*'], ['supermarked', 'Supermarked', 'Su', 1, 'SUPERMERCADO*'],
+].map(([id, name, g, c, ...kw]) => ({ id, name, g, c: MP[c], re: new RegExp(kw.map(k => kwToRegex(k).replace(/\*/g, '.{0,2}')).join('|')) }));
+// Faste poster som banken navngir etter hva de er, ikke hvem
+const CAT_MARK = { 'bolig/laan': ['house', 0], 'bolig/felles': ['block', 3], 'transport/billan': ['car', 1], 'bolig/strom': ['bolt', 5], 'bolig/annet': ['house', 7], 'inntekt/lonn': ['brief', 3] };
+let markMemo = new Map();
+function brandOf(t) {
+  if (markMemo.has(t.id)) return markMemo.get(t.id);
+  const person = isPersonTransfer(t), hay = (niceName(t) + ' | ' + t.desc.replace(/^\d{2}\.\d{2}\s+/, '') + (person ? '' : ' | ' + (t.recv || ''))).toUpperCase(), cat = /lønn/i.test(t.type) && t.amount > 0 ? 'inntekt/lonn' : baseCat(t);
+  let b = SHOPS.find(s => s.re.test(hay)) || null;
+  if (b && (cat === 'bolig/laan' || cat === 'transport/billan')) b = null; // vis hva det er, ikke hvilken bank
+  if (b) b = { ...b, known: true, g: b.id === 'biltema' && cat === 'mat/kafe' ? 'cup' : b.g };
+  else if (CAT_MARK[cat]) b = { id: 'c:' + cat, name: niceName(t), g: CAT_MARK[cat][0], c: MP[CAT_MARK[cat][1]], known: true };
+  else {
+    const n = niceName(t).replace(/^Vipps fra /, ''), w = n.split(/\s+/).filter(x => /^[A-ZÆØÅ]/.test(x));
+    if (person && w.length >= 2 && !/\b(AS|ASA|HF|SA|DA)\b/.test(n)) { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; b = { id: 'k:' + n.toUpperCase(), name: n, g: w[0][0] + w.at(-1)[0], c: MP[h % MP.length], person: true }; }
+    else b = { id: 'k:' + n.toUpperCase(), name: n, g: null, cat };
+  }
+  markMemo.set(t.id, b); return b;
+}
+function badge(t, size = '') {
+  const b = brandOf(t), img = (S.logos || {})[b.id];
+  if (img) return `<span class="mb img ${size}"><img src="${esc(img)}" alt=""></span>`;
+  if (b.g) return `<span class="mb ${size} ${b.person ? 'round' : ''}" style="--m:${b.c}">${G[b.g] ? svg(G[b.g]) : `<b>${esc(b.g)}</b>`}</span>`;
+  const m = mainOf(b.cat); return `<span class="mb soft ${size}" style="--m:${(CATS[m] || CATS.ukat).color}">${svg(P[m] || P.ukat)}</span>`;
+}
+// Eget bilde per butikk: skaleres ned og lagres på telefonen sammen med resten av dataene
+async function setLogo(file) {
+  const id = ui.logoId; if (!id || !file) return;
+  try {
+    const bmp = await createImageBitmap(file), c = document.createElement('canvas'), n = 112; c.width = c.height = n;
+    const x = c.getContext('2d'), k = Math.min(n / bmp.width, n / bmp.height), w = bmp.width * k, h = bmp.height * k;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, n, n); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, (n - w) / 2, (n - h) / 2, w, h);
+    mark(); (S.logos = S.logos || {})[id] = c.toDataURL('image/webp', .86); save(); afterLogo(); toast('Bildet er lagret', true);
+  } catch (e) { toast('Kunne ikke lese bildet'); }
+}
+function afterLogo() { render(); if (ui.sheet === '__logo') openLogo(ui.logoId, ui.logoFrom); }
+function openLogo(id, from) {
+  const t = S.tx.find(x => brandOf(x).id === id); if (!t) return;
+  const b = brandOf(t), n = S.tx.filter(x => brandOf(x).id === id).length, own = (S.logos || {})[id];
+  ui.logoId = id; ui.logoFrom = from || null; ui.sheet = '__logo';
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div><div class="txhead">${badge(t, 'xl')}<div><h2>${esc(b.name)}</h2><div class="muted small">${n} transaksjon${n > 1 ? 'er' : ''}</div></div></div>
+    <div class="stack"><label class="btn primary block" for="fileLogo">${own ? 'Bytt bilde' : 'Velg bilde'}</label>${own ? '<button class="btn block" data-logoreset>Bruk appens merke</button>' : ''}<button class="btn block" ${from ? `data-tx="${esc(from)}"` : 'data-sclose'}>${from ? 'Tilbake' : 'Lukk'}</button></div>`;
+}
+function viewMarks() {
+  const m = new Map(); for (const t of S.tx) { const b = brandOf(t); if (b.person) continue; const o = m.get(b.id) || { b, t, n: 0 }; o.n++; if (t.date > o.t.date) o.t = t; m.set(b.id, o); }
+  const L = [...m.values()].sort((a, b) => b.n - a.n);
+  return `<ul class="markgrid">${L.map(o => `<li><button data-logo="${esc(o.b.id)}">${badge(o.t, 'lg')}<span>${esc(o.b.name)}</span></button></li>`).join('')}</ul>`;
+}
 const FIXED_MAINS = new Set(['bolig', 'finans', 'abonnement']);
 const FIXED_CATS = new Set(['transport/billan', 'transport/bilforsikring', 'transport/bilapp', 'utdanning/semester', 'helse/trening']);
 function fixedCosts() {
@@ -1156,30 +1532,22 @@ function barsSVG(active) {
     const x = AX + i * colW + colW / 2, act = d.m === active;
     return `<g>${act ? `<rect x="${AX + i * colW + 1}" y="2" width="${colW - 2}" height="${H - 4}" rx="6" fill="var(--bg)" opacity=".7"/>` : ''}
       <g opacity="${partialNote(d.m) ? .4 : 1}"><rect x="${x - bw - 1}" y="${y(d.inc)}" width="${bw}" height="${Math.max(top + h - y(d.inc), .5)}" rx="2" fill="var(--good)"/>
-      <rect x="${x + 1}" y="${y(d.exp)}" width="${bw}" height="${Math.max(top + h - y(d.exp), .5)}" rx="2" fill="var(--accent)"/></g>
+      <rect x="${x + 1}" y="${y(d.exp)}" width="${bw}" height="${Math.max(top + h - y(d.exp), .5)}" rx="2" fill="var(--need)"/></g>
       <text x="${x}" y="${H - 7}" text-anchor="middle" ${act ? 'style="fill:var(--ink);font-weight:700"' : ''}>${MONTHS[+d.m.slice(5) - 1].slice(0, 3)}</text>
       <rect class="hit" data-month="${d.m}" x="${AX + i * colW}" y="0" width="${colW}" height="${H}"></rect></g>`;
   }).join('');
   const a = data.find(d => d.m === active);
   return `<svg class="bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Inntekter og utgifter per måned">${grid}${out}</svg>
-    <div class="legend"><span><i style="background:var(--good)"></i>Inn</span><span><i style="background:var(--accent)"></i>Ut</span></div>`;
+    <div class="legend"><span><i style="background:var(--good)"></i>Inn</span><span><i style="background:var(--need)"></i>Ut</span></div>`;
 }
 function periodBar() {
   const months = monthsInData(), p = ui.period, i = months.indexOf(p);
   const prev = p === '12m' ? null : months[i - 1], next = p === '12m' ? null : months[i + 1];
   return `<div class="period">
     <button class="arrow" data-period="${prev || ''}" ${prev ? '' : 'disabled'} aria-label="Forrige måned">‹</button>
-    <button class="label" data-toggle12 aria-label="Bytt mellom måned og siste 12 måneder">${cap(periodLabel(p))}</button>
+    <button class="label" data-monthpick>${cap(periodLabel(p))}</button>
     <button class="arrow" data-period="${next || ''}" ${next ? '' : 'disabled'} aria-label="Neste måned">›</button></div>
     ${partialNote(p) ? `<p class="partial">${partialNote(p)}</p>` : ''}`;
-}
-function todoRow() {
-  const items = [], n = reviewItems().length, age = daysSince(dataSpan().to), rm = completeMonths().at(-1);
-  if (n) items.push(`<button class="todo warn" data-review>Gjennomgå <span class="badge">${n}</span></button>`);
-  if (rm && S.reportSeen !== rm) items.push(`<button class="todo" data-report="${rm}">Månedsrapport ${MONTHS[+rm.slice(5) - 1]}</button>`);
-  if (age != null && age > 30) items.push(`<button class="todo" data-tab="data">Importer nye data</button>`);
-  if (staleWealth().length) items.push(`<button class="todo" data-tab="formue">Oppdater formue</button>`);
-  return items.length ? `<div class="todos">${items.join('')}</div>` : '';
 }
 // Fond endrer seg raskt, bolig og bil sakte. Lån regnes ut fra betalingene.
 function isStale(it) { return !it.auto && !it.track && daysSince(it.updated) > (it.kind === 'fond' || it.kind === 'konto' ? 35 : 180); }
@@ -1210,7 +1578,7 @@ function nextReview() {
   if (it.k === 'match') {
     const m = matchOf(t), p = txById(m.purchaseId);
     q = { utlegg: 'Refundert utlegg fra jobben?', retur: 'Penger tilbake for dette?' }[m.how] || 'Tilbakebetaling for dette kjøpet?';
-    btn = `<ul class="list" style="margin-bottom:12px"><li><div class="row cat" style="align-items:center">${icon(catOf(p))}<span class="name">${esc(niceName(p))}</span><span class="num">${kr(p.amount)}</span><span class="spread" style="margin:0">${shortDate(realDate(p))}</span></div></li></ul>
+    btn = `<ul class="list" style="margin-bottom:12px"><li><div class="row cat" style="align-items:center">${badge(p)}<span class="name">${esc(niceName(p))}</span><span class="num">${kr(p.amount)}</span><span class="spread" style="margin:0">${shortDate(realDate(p))}</span></div></li></ul>
       <button class="btn primary block" data-mconfirm>Stemmer</button><button class="btn block" data-lkin>Velg et annet kjøp</button><button class="btn block" data-mreject>Nei</button>`;
   }
   document.getElementById('sheet').innerHTML = `<div class="grip"></div><div class="section-head"><span class="muted">${R.total - left + 1} av ${R.total}</span><button class="link" data-rvskip>Hopp over</button></div>
@@ -1241,9 +1609,7 @@ function viewOverview() {
     <button data-tab="inntekt"><span>Inn ›</span><strong class="num">${kr(T.inc)}</strong></button>
     <div><span>Ut</span><strong class="num">${kr(T.exp)}</strong></div>
     <div><span>Igjen</span><strong class="num ${net >= 0 ? 'pos' : 'neg'}">${kr(net)}</strong>${T.inc > 0 ? `<em>${rateTxt(net / T.inc)} spart</em>` : ''}</div></div>`;
-  html += todoRow();
-  if (single && !partialNote(p) && !(p === completeMonths().at(-1) && S.reportSeen !== p)) html += `<button class="link" style="margin:-10px 0 8px" data-report="${p}">Se månedsrapport for ${MONTHS[+p.slice(5) - 1]} ›</button>`;
-  const done = single && !partialNote(p);
+  const done = single && !partialNote(p), hasB = Object.values(S.budgets).some(v => +v > 0), goal = !A ? null : hasB ? Object.fromEntries(Object.entries(S.budgets).map(([k, v]) => [k, +v])) : A.byMain;
   if (ui.drill) {
     const M = CATS[ui.drill];
     const items = Object.entries(M.subs).map(([s, name]) => ({ id: ui.drill + '/' + s, label: name, value: T.bySub[ui.drill + '/' + s] || 0 }))
@@ -1261,11 +1627,11 @@ function viewOverview() {
     const items = Object.entries(T.byMain).filter(([, v]) => v > 0.5)
       .map(([m, v]) => ({ id: m, label: CATS[m].name, value: v, color: CATS[m].color })).sort((a, b) => b.value - a.value);
     html += `<div class="donut-wrap">${items.length ? donutSVG(items, 'Utgifter per kategori') : ''}<div class="donut-center"><div class="big num">${kr(T.exp)}</div><div class="cap">brukt${n > 1 ? `<br>${kr(T.exp / n)} per mnd` : A ? `<br>snitt ${kr(A.exp)}` : ''}</div></div></div>`;
-    html += items.length ? listRows(items, T.exp, 'main', A && A.byMain, done) : '<p class="muted">Ingen utgifter i perioden.</p>';
+    html += items.length ? listRows(items, T.exp, 'main', goal, done, hasB ? 'mål' : 'snitt') + (single ? '<button class="more flat" data-tab="budsjett">Endre mål</button>' : '') : '<p class="muted">Ingen utgifter i perioden.</p>';
   }
   const extra = [];
   if (Math.abs(T.transfer) > 0.5 && !ui.drill) extra.push(`<li><button class="row" data-gokind="transfer"><span class="dot" style="background:${CATS.overforing.color}"></span><span class="name">Overføringer</span><span class="num">${kr(T.transfer)}</span></button></li>`);
-  for (const t of T.oneoffs) extra.push(`<li><button class="row" data-tx="${esc(t.id)}"><span class="dot" style="background:${CATS[mainOf(catOf(t))].color}"></span><span class="name">${esc(niceName(t))} <span class="flag">engangs</span></span><span class="num">${kr(-t.amount)}</span></button></li>`);
+  for (const t of T.oneoffs) extra.push(`<li><button class="row mk" data-tx="${esc(t.id)}">${badge(t, 'sm')}<span class="name">${esc(niceName(t))} <span class="flag">engangs</span></span><span class="num">${kr(-t.amount)}</span></button></li>`);
   if (extra.length) html += `<div class="section"><div class="section-head"><h2>Utenfor snittet</h2></div><ul class="list">${extra.join('')}</ul></div>`;
   if (!ui.drill) {
     html += `<div class="section"><div class="section-head"><h2>Måned for måned</h2></div>${barsSVG(p)}</div>`;
@@ -1275,15 +1641,15 @@ function viewOverview() {
 }
 
 // avg: kart id -> snitt per måned. done: måneden er ferdig, så avvik kan vises.
-function listRows(items, total, mode, avg, done) {
+function listRows(items, total, mode, avg, done, word = 'snitt') {
   const top = Math.max(1, ...items.map(x => Math.max(x.value, avg ? avg[x.id] || 0 : 0)));
-  return `${avg ? '<div class="colhead"><span></span><span>Brukt / snitt</span></div>' : ''}<ul class="list">${items.map(x => {
-    const a = avg ? avg[x.id] || 0 : null, over = done && a > 0 && x.value - a >= Math.max(200, a * .1);
+  return `${avg ? `<div class="colhead"><span></span><span>Brukt / ${word}</span></div>` : ''}<ul class="list">${items.map(x => {
+    const a = avg ? avg[x.id] || 0 : null, over = a > 0 && (word === 'mål' ? x.value > a + .5 : done && x.value - a >= Math.max(200, a * .1));
     return `<li><button class="row ${mode === 'main' ? 'cat' : ''}" ${mode === 'main' ? `data-drill="${x.id}"` : `data-showcat="${x.id}"`}>
     ${mode === 'main' ? icon(x.id) : `<span class="dot" style="background:${x.color}"></span>`}
     <span class="name">${esc(x.label)}</span>
-    <span class="num"><b class="${over ? 'over' : ''}">${kr(x.value)}</b>${a != null ? ` <small>/ ${kr(a)}</small>` : ''}</span>
-    <span class="meter"><i style="width:${(Math.max(0, x.value) / top * 100).toFixed(1)}%;background:${x.color}"></i>${a ? `<b class="avgmark" style="left:${(a / top * 100).toFixed(1)}%"></b>` : ''}</span></button></li>`;
+    <span class="num"><b class="${over ? 'over' : ''}">${kr(x.value)}</b>${a ? ` <small>/ ${kr(a)}</small>` : ''}</span>
+    <span class="meter"><i style="width:${(word === 'mål' ? (a ? Math.min(100, Math.max(0, x.value) / a * 100) : 0) : Math.max(0, x.value) / top * 100).toFixed(1)}%;background:${x.color}"></i>${a && word !== 'mål' ? `<b class="avgmark" style="left:${(a / top * 100).toFixed(1)}%"></b>` : ''}</span></button></li>`;
   }).join('')}</ul>`;
 }
 function shadeList(hex, n) {
@@ -1306,6 +1672,7 @@ function filteredTx() {
     if (ui.kind === 'ukat' && cat !== 'ukat/ukat') return false;
     if (ui.kind === 'antatt' && !matchOf(t) && !refundIndex_.has(t.id)) return false;
     if (ui.kind === 'exp' && k !== 'exp') return false;
+    if ((ui.kind === 'need' || ui.kind === 'want') && (k !== 'exp' || bucketOf(cat) !== ui.kind || (ui.bkMonth && !t.date.startsWith(ui.bkMonth)))) return false;
     if (ui.kind === 'inc' && k !== 'inc') return false;
     if (ui.kind === 'transfer' && k !== 'transfer') return false;
     if (ui.kind === 'oneoff' && !t.oneoff) return false;
@@ -1333,23 +1700,25 @@ function catPeriodBar() {
     <div class="top"><b>${esc(name)}</b><button class="close" data-clearcat aria-label="Fjern kategorifilter">Fjern ✕</button></div>
     <div class="period">
       <button class="arrow" data-txperiod="${prev || ''}" ${prev ? '' : 'disabled'} aria-label="Forrige måned">‹</button>
-      <button class="label" data-toggle12 aria-label="Bytt mellom måned og siste 12 måneder">${cap(periodLabel(p))}</button>
+      <button class="label" data-monthpick>${cap(periodLabel(p))}</button>
       <button class="arrow" data-txperiod="${next || ''}" ${next ? '' : 'disabled'} aria-label="Neste måned">›</button></div>
     <div class="sum num">${kr(cur.s)}</div>
     <div class="cmp">${cmp}</div></div>`;
 }
 function viewTx() {
   if (!S.tx.length) return emptyState();
-  const kinds = [['alle', 'Alle'], ['ukat', 'Ukategorisert'], ['antatt', 'Tilbakebetalt'], ...(bigTransfers().length ? [['stor', 'Store overføringer']] : []), ['exp', 'Utgifter'], ['inc', 'Inntekter'], ['transfer', 'Overføringer'], ['oneoff', 'Engangsposter']];
-  let html = `<input class="search" type="search" placeholder="Søk etter butikk, person eller beløp" value="${esc(ui.q)}" data-search aria-label="Søk">
-    <div class="chips" role="group" aria-label="Filter">${kinds.map(([k, l]) => `<button class="chip" data-kind="${k}" aria-pressed="${ui.kind === k}">${l}</button>`).join('')}</div>`;
+  const uk = uncategorizedCount(), rv = reviewItems().length, grid = S.settings.txView !== 'list', dot = c => `<i style="background:${c}"></i>`;
+  const kinds = [['alle', 'Alle'], ...(uk ? [['ukat', 'Ukategorisert']] : []), ['need', dot('var(--need)') + 'Behov'], ['want', dot('var(--want)') + 'Ønsker'], ['inc', 'Inntekter'], ['transfer', 'Overføringer'], ['antatt', 'Tilbakebetalt'], ['oneoff', 'Engangsposter'], ...(bigTransfers().length ? [['stor', 'Store overføringer']] : [])];
+  let html = `<div class="txtop"><input class="search" type="search" placeholder="Søk" value="${esc(ui.q)}" data-search aria-label="Søk etter butikk, person eller beløp"><button data-txview aria-label="${grid ? 'Vis som liste' : 'Vis som ruter'}">${svg(grid ? 'M4 6h16M4 12h16M4 18h16' : 'M4.500 4.500h6v6h-6zM13.500 4.500h6v6h-6zM4.500 13.500h6v6h-6zM13.500 13.500h6v6h-6z')}</button></div>
+    <div class="chips" role="group" aria-label="Filter">${rv ? `<button class="chip rv" data-review>Gjennomgå ${rv}</button>` : ""}${kinds.map(([k, l]) => `<button class="chip" data-kind="${k}" aria-pressed="${ui.kind === k}">${l}</button>`).join('')}</div>`;
   if (ui.cat) html += catPeriodBar();
+  if (ui.bkMonth && (ui.kind === 'need' || ui.kind === 'want')) html += `<div class="filterbar"><div class="top"><b>${BUCKETS[ui.kind].name} i ${periodLabel(ui.bkMonth)}</b><button class="close" data-clearbk>Vis alle måneder</button></div></div>`;
   const list = filteredTx();
   if (!list.length) return html + `<p class="muted" style="margin-top:24px">Ingen transaksjoner passer filteret.</p>`;
-  if ((S.pending || []).length && !ui.cat && !ui.q && ui.kind === 'alle') html += `<div class="day">Venter på bokføring</div><ul class="list wait">${S.pending.map(t => `<li><div class="tx">${icon(autoCategory({ ...t, type: 'Varekjøp', sub: '', recv: '', msg: '' }, S.owner))}<span class="who">${esc(makeName({ ...t, sub: '', msg: '' }))}</span><span class="amt num">${kr(t.amount)}</span><span class="cat">${shortDate(t.date)}</span></div></li>`).join('')}</ul>`;
+  if ((S.pending || []).length && !ui.cat && !ui.q && ui.kind === 'alle') html += `<div class="day">Venter på bokføring</div><ul class="list wait">${S.pending.map(t => `<li><div class="tx">${badge({ ...t, id: 'p:' + t.desc + t.amount + t.date, type: 'Varekjøp', sub: '', recv: '', msg: '', key: '' })}<span class="who">${esc(makeName({ ...t, sub: '', msg: '' }))}</span><span class="amt num">${kr(t.amount)}</span><span class="cat">${shortDate(t.date)}</span></div></li>`).join('')}</ul>`;
   const shown = list.slice(0, ui.limit); let lastDay = '';
   const dayFmt = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  if (!ui.cat) html += `<p class="muted small" style="margin:8px 2px 0">${list.length} ${list.length === 1 ? 'transaksjon' : 'transaksjoner'}</p>`;
+  if (!ui.cat) html += `<p class="muted small" style="margin:8px 2px 0">${list.length} ${list.length === 1 ? 'transaksjon' : 'transaksjoner'}</p>`; 
   const mSum = new Map();
   for (const t of list) {
     const m = t.date.slice(0, 7), o = mSum.get(m) || { inn: 0, ut: 0, n: 0 }, k = kindOf(t);
@@ -1363,14 +1732,16 @@ function viewTx() {
       const o = mSum.get(m);
       html += `<div class="monthhead"><b>${cap(periodLabel(m))}</b><span>${o.ut ? `Ut ${kr(o.ut)}` : ''}${o.ut && o.inn ? ' · ' : ''}${o.inn ? `Inn ${kr(o.inn)}` : ''}</span></div>`;
       lastMonth = m; lastDay = '';
+      if (grid) html += tiles(shown.filter(x => x.date.startsWith(m)));
     }
+    if (grid) continue;
     if (t.date !== lastDay) {
       if (open) html += '</ul>';
       html += `<div class="day">${cap(dayFmt.format(new Date(t.date + 'T12:00')))}</div><ul class="list">`; open = true; lastDay = t.date;
     }
     const cat = catOf(t), uk = cat === 'ukat/ukat';
     html += `<li><button class="tx ${uk ? 'ukat' : ''}" data-tx="${esc(t.id)}">
-      ${icon(cat)}<span class="who">${esc(niceName(t))}</span><span class="amt num ${t.amount > 0 ? 'pos' : ''}">${t.amount > 0 ? '+' : ''}${kr(t.amount)}</span>
+      ${badge(t)}<span class="who">${esc(niceName(t))}</span><span class="amt num ${t.amount > 0 ? 'pos' : ''}">${t.amount > 0 ? '+' : ''}${kr(t.amount)}</span>
       <span class="cat">${esc(CATS[mainOf(cat)]?.subs[cat.split('/')[1]] || catLabel(cat))}${noteOf(t) ? ` · ${esc(noteOf(t))}` : ''}${t.oneoff ? ' <span class="flag">engangs</span>' : ''}${matchOf(t) ? ' <span class="flag">antatt</span>' : ''}${refundIndex_.has(t.id) ? ` <span class="flag">din andel ${kr(-t.amount - refundIndex_.get(t.id))}</span>` : ''}</span></button></li>`;
   }
   if (open) html += '</ul>';
@@ -1425,42 +1796,13 @@ function topPlaces(catId, p, div) {
   const m = new Map();
   for (const t of S.tx) {
     if (!inPeriod(t, p) || t.amount >= 0 || (t.oneoff && div > 1 && !S.settings.oneoffInAvg) || !inCat(t, catId) || kindOf(t) !== 'exp') continue;
-    const n = niceName(t), o = m.get(n) || { n, sum: 0, c: 0 }; o.sum -= t.amount; o.c++; m.set(n, o);
+    const n = niceName(t), o = m.get(n) || { n, t, sum: 0, c: 0 }; o.sum -= t.amount; o.c++; m.set(n, o);
   }
   const top = [...m.values()].sort((a, b) => b.sum - a.sum).slice(0, 5); if (!top.length) return '';
   return `<div class="section"><div class="section-head"><h2>Største steder</h2><span class="muted small">${div > 1 ? 'per måned i snitt' : 'denne måneden'}</span></div>
-    <ul class="list">${top.map(o => `<li><button class="row" data-fixedq="${esc(o.n)}"><span class="dot" style="background:${CATS[mainOf(catId)].color}"></span><span class="name">${esc(o.n)}</span><span class="num">${kr(o.sum / div)}</span><span class="spread">${o.c} kjøp${div > 1 ? ` på ${div} måneder` : ''}</span></button></li>`).join('')}</ul></div>`;
+    <ul class="list">${top.map(o => `<li><button class="row cat" data-fixedq="${esc(o.n)}">${badge(o.t)}<span class="name">${esc(o.n)}</span><span class="num">${kr(o.sum / div)}</span><span class="spread">${o.c} kjøp${div > 1 ? ` på ${div} måneder` : ''}</span></button></li>`).join('')}</ul></div>`;
 }
 
-function openReport(m) {
-  S.reportSeen = S.reportSeen && S.reportSeen > m ? S.reportSeen : m; save();
-  const prior = completeMonths().filter(x => x < m).slice(-6), A = prior.length ? averages(prior) : null;
-  const T = totals(m, { noOneoff: !S.settings.oneoffInAvg }), Tall = totals(m), net = T.inc - T.exp;
-  const cards = [];
-  const rate = T.inc > 0 ? net / T.inc : null, arate = A && A.inc > 0 ? (A.inc - A.exp) / A.inc : null;
-  cards.push(`<div class="rcard"><h3>Månedens tall</h3><div class="rgrid"><div><span>Inn</span><b>${kr(T.inc)}</b></div><div><span>Ut</span><b>${kr(T.exp)}</b></div><div><span>Igjen</span><b class="${net >= 0 ? 'pos' : 'neg'}">${kr(net)}</b></div></div>
-    ${rate != null ? `<p>Sparerate <b>${rateTxt(rate)}</b>${arate != null ? `, mot ${rateTxt(arate)} i snitt de ${prior.length} månedene før` : ''}.</p>` : ''}</div>`);
-  if (A) {
-    const diffs = Object.keys(CATS).filter(k => CATS[k].type === 'exp').map(k => ({ k, v: T.byMain[k] || 0, a: A.byMain[k] || 0 })).map(x => ({ ...x, d: x.v - x.a }));
-    const over = diffs.filter(x => x.d >= Math.max(300, x.a * .15)).sort((a, b) => b.d - a.d).slice(0, 2);
-    const under = diffs.filter(x => -x.d >= Math.max(300, x.a * .15)).sort((a, b) => a.d - b.d).slice(0, 2);
-    if (over.length || under.length) cards.push(`<div class="rcard"><h3>Største avvik fra snittet</h3><ul>${over.map(x => `<li><button class="inline" data-reportcat="${x.k}" data-reportm="${m}">${CATS[x.k].name}</button> <span class="over">${kr(x.d)} over</span> (${kr(x.v)} mot ${kr(x.a)})</li>`).join('')}${under.map(x => `<li><button class="inline" data-reportcat="${x.k}" data-reportm="${m}">${CATS[x.k].name}</button> <span class="under">${kr(-x.d)} under</span> (${kr(x.v)} mot ${kr(x.a)})</li>`).join('')}</ul></div>`);
-  }
-  const deals = detectDeals(), inM = iso => iso && iso.startsWith(m);
-  const news = deals.filter(x => x.state === 'active' && !x.manual && inM(x.tx[0]?.date)), ended = deals.filter(x => x.state === 'ended' && inM(addMonthsISO(x.last, x.every)));
-  const chg = deals.filter(x => x.change && inM(x.change.date));
-  if (news.length || ended.length || chg.length) cards.push(`<div class="rcard"><h3>Avtaler</h3><ul>${news.map(x => `<li>Ny: <b>${esc(x.name)}</b> ${kr(x.price)}</li>`).join('')}${ended.map(x => `<li>Ikke trukket som ventet: <b>${esc(x.name)}</b></li>`).join('')}${chg.map(x => `<li>Ny pris: <b>${esc(x.name)}</b> ${kr(x.change.from)} → ${kr(x.change.to)}</li>`).join('')}</ul></div>`);
-  if (Tall.oneoffs.length) cards.push(`<div class="rcard"><h3>Engangsposter</h3><ul>${Tall.oneoffs.map(t => `<li>${esc(niceName(t))} ${kr(-t.amount)}</li>`).join('')}</ul></div>`);
-  const snaps = S.wealth?.snaps || [];
-  const sb = snaps.filter(x => x.date.slice(0, 7) === m).at(-1), sa = snaps.filter(x => x.date.slice(0, 7) < m).at(-1);
-  if (sa && sb) { const a = sa, b = sb, d = b.net - a.net; cards.push(`<div class="rcard"><h3>Formue</h3><p>Nettoformue ${kr(b.net)}, <span class="${d >= 0 ? 'under' : 'over'}">${d >= 0 ? '+' : '−'}${kr(Math.abs(d))}</span> siden ${shortDate(a.date)}</p></div>`); }
-  const ukM = S.tx.filter(t => t.date.startsWith(m) && catOf(t) === 'ukat/ukat').length;
-  if (ukM) cards.push(`<div class="rcard"><h3>Å gjøre</h3><p>${ukM} transaksjon${ukM > 1 ? 'er' : ''} mangler kategori. <button class="inline" data-goto-ukat>Fiks nå</button></p></div>`);
-  ui.sheet = '__report';
-  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>Månedsrapport ${periodLabel(m)}</h2>${cards.slice(0, 5).join('')}
-    <div class="sheet-actions" style="grid-template-columns:1fr"><button class="btn primary" data-sclose>Ferdig</button></div>`;
-  showSheet();
-}
 
 function viewAvg() {
   if (!S.tx.length) return emptyState();
@@ -1501,18 +1843,6 @@ function viewAvg() {
       .map(([m, v]) => ({ id: m, label: CATS[m].name, value: v, color: CATS[m].color })).sort((a, b) => b.value - a.value);
     html += `<div class="donut-wrap">${donutSVG(items, 'Snittutgifter per kategori')}<div class="donut-center"><div class="big num">${kr(A.exp)}</div><div class="cap">brukt per måned</div></div></div>`;
     html += rows(items, A.exp, 'main');
-  }
-  if (!ui.avgDrill) {
-    const F = fixedCosts(), fsum = F.reduce((a, f) => a + f.perMonth, 0);
-    const freq = e => e === 1 ? 'hver måned' : e === 12 ? 'hvert år' : `hver ${e}. måned`;
-    html += `<div class="section"><div class="section-head"><h2>Faste utgifter</h2><span class="num" style="font-weight:700">${kr(fsum)} / mnd</span></div>
-      <div class="figures" style="grid-template-columns:1fr 1fr">
-        <div><span>Snitt inn</span><strong>${kr(A.inc)}</strong></div>
-        <div><span>Fritt etter faste</span><strong class="${A.inc - fsum >= 0 ? 'pos' : 'neg'}">${kr(A.inc - fsum)}</strong></div></div>
-      ${F.length ? `<ul class="list">${F.map(f => `<li><button class="row" data-fixedq="${esc(f.name)}">
-        <span class="dot" style="background:${CATS[mainOf(f.cat)].color}"></span>
-        <span class="name">${esc(f.name)}</span><span class="num">${kr(f.perMonth)}</span>
-        <span class="spread">${esc(catLabel(f.cat))} · ${freq(f.every)}</span></button></li>`).join('')}</ul>` : '<p class="muted small">Fant ingen faste regninger ennå.</p>'}</div>`;
   }
   return html;
 }
@@ -1627,22 +1957,28 @@ const AGGREGATOR = /GOOGLE PLAY|APPLE|APP STORE|ITUNES|PAYPAL/;
 function daysBetween(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
 function perMonth(x) { return x.price / x.every; }
 
+// Avtaler + andre faste regninger, uten å telle noe to ganger
+function fixedAll() {
+  const deals = detectDeals(), active = deals.filter(x => x.state === 'active'), seen = new Set(deals.flatMap(x => [x.key, x.base]));
+  const bills = fixedCosts().filter(f => !seen.has(f.key));
+  return { active, bills, sum: active.reduce((a, x) => a + perMonth(x), 0) + bills.reduce((a, f) => a + f.perMonth, 0) };
+}
 function viewDeals() {
   if (!S.tx.length && !Object.keys(S.deals).length) return emptyState();
   const all = detectDeals(), active = all.filter(x => x.state === 'active');
   const cand = all.filter(x => x.state === 'candidate'), ended = all.filter(x => x.state === 'ended');
-  const mSum = active.reduce((a, x) => a + perMonth(x), 0);
+  const FA = fixedAll(), mSum = FA.sum, inc = currentAverages().inc;
   const end = dataSpan().to;
-  let html = `<div class="figures" style="grid-template-columns:1fr 1fr">
-    <div><span>Per måned</span><strong>${kr(mSum)}</strong></div>
-    <div><span>Per år</span><strong>${kr(mSum * 12)}</strong></div></div>`;
+  let html = `<div class="networth"><span>Per måned</span><strong>${kr(mSum)}</strong></div><div class="figures" style="grid-template-columns:1fr 1fr">
+    <div><span>Per år</span><strong>${kr(mSum * 12)}</strong></div><div><span>Fritt etter faste</span><strong class="${inc - mSum >= 0 ? 'pos' : 'neg'}">${kr(inc - mSum)}</strong></div></div>`;
+  if (FA.bills.length) html += `<div class="section"><div class="section-head"><h2>Regninger</h2><span class="num">${kr(FA.bills.reduce((a, f) => a + f.perMonth, 0))} / mnd</span></div><ul class="list">${FA.bills.map(f => { const t = S.tx.filter(x => x.key === f.key).at(-1); return `<li><button class="row cat" data-fixedq="${esc(f.name)}">${t ? badge(t) : icon(f.cat)}<span class="name">${esc(f.name)}</span><span class="num">${kr(f.perMonth)}</span><span class="spread">${EVERY[f.every]}</span></button></li>`; }).join('')}</ul></div>`;
   const changes = active.filter(x => x.change);
   if (changes.length) html += `<div class="match" style="border-left-color:var(--warn)">${changes.map(x => `<b>${esc(x.name)}</b> endret pris fra ${kr(x.change.from)} til ${kr(x.change.to)} (${shortDate(x.change.date)}).`).join('<br>')}</div>`;
   const row = x => {
     const sub = x.state === 'active'
       ? `${x.guessed ? 'antatt ' : ''}${EVERY[x.every] || `hver ${x.every}. måned`}${x.next && !x.manual ? (x.next < end ? ` · <span class="warn">uteblitt ${shortDate(x.next)}</span>` : ` · neste ${shortDate(x.next)}`) : ''}`
       : x.state === 'ended' ? `Sist trukket ${longDate(x.last)}` : `Trukket ${x.count === 1 ? 'én gang' : x.count + ' ganger'}, sist ${shortDate(x.last)}`;
-    return `<li><button class="row cat" data-deal="${esc(x.key)}">${icon(x.cat)}
+    return `<li><button class="row cat" data-deal="${esc(x.key)}">${x.tx.length ? badge(x.tx.at(-1)) : icon(x.cat)}
       <span class="name">${esc(x.name)}${x.change ? ' <span class="flag warn">ny pris</span>' : ''}${x.note || x.link ? ' <span class="flag">notat</span>' : ''}</span>
       <span class="num">${kr(x.price)}${x.every > 1 ? `<span class="muted small"> /${x.every === 12 ? 'år' : x.every + ' mnd'}</span>` : ''}</span>
       <span class="spread">${sub}</span></button></li>`;
@@ -1890,7 +2226,7 @@ function incomeMonth(slips) {
   const list = S.tx.filter(t => t.date.startsWith(p) && kindOf(t) === 'inc').sort((a, b) => b.amount - a.amount), sum = list.reduce((a, t) => a + t.amount, 0) + old.reduce((a, x) => a + (slipSum(x).gross ? x.net : 0), 0);
   const by = new Map(); for (const t of list) { const k = catOf(t) + '|' + niceName(t), o = by.get(k) || { n: niceName(t), cat: catOf(t), sum: 0, tx: [] }; o.sum += t.amount; o.tx.push(t); by.set(k, o); }
   let html = incBar(months, p, cap(periodLabel(p))) + `<div class="networth"><span>Inn</span><strong>${kr(sum)}</strong></div>`;
-  html += by.size ? `<ul class="list">${[...by.values()].map(o => `<li><button class="row cat" ${o.tx.length === 1 ? `data-tx="${esc(o.tx[0].id)}"` : `data-fixedq="${esc(o.n)}"`}>${icon(o.cat)}<span class="name">${esc(o.n)}</span><span class="num">${kr(o.sum)}</span><span class="spread">${esc(CATS[mainOf(o.cat)].subs[o.cat.split('/')[1]])}${o.tx.length > 1 ? ` · ${o.tx.length} ganger` : ` · ${shortDate(o.tx[0].date)}`}</span></button></li>`).join('')}</ul>` : mine.length ? '' : '<p class="muted" style="text-align:center">Ingen inntekter</p>';
+  html += by.size ? `<ul class="list">${[...by.values()].map(o => `<li><button class="row cat" ${o.tx.length === 1 ? `data-tx="${esc(o.tx[0].id)}"` : `data-fixedq="${esc(o.n)}"`}>${badge(o.tx[0])}<span class="name">${esc(o.n)}</span><span class="num">${kr(o.sum)}</span><span class="spread">${esc(CATS[mainOf(o.cat)].subs[o.cat.split('/')[1]])}${o.tx.length > 1 ? ` · ${o.tx.length} ganger` : ` · ${shortDate(o.tx[0].date)}`}</span></button></li>`).join('')}</ul>` : mine.length ? '' : '<p class="muted" style="text-align:center">Ingen inntekter</p>';
   html += mine.map(slipCard).join('');
   if (!mine.length && list.some(t => catOf(t) === 'inntekt/lonn')) html += '<label class="btn block" style="margin-top:14px" for="filePdf">Legg til lønnsslipp (PDF)</label>';
   if (S.tx.length) html += `<div class="section"><div class="section-head"><h2>Siste 12 måneder</h2></div>${incomeSVG(p)}</div>`;
@@ -1922,9 +2258,9 @@ function incomeSVG(active) {
   const data = last12().map(m => { let w = 0, o = 0; for (const t of S.tx) if (t.date.startsWith(m) && kindOf(t) === 'inc') { if (catOf(t) === 'inntekt/lonn') w += t.amount; else o += t.amount; } return { m, w, o }; });
   const max = Math.max(1, ...data.map(d => d.w + d.o)), ticks = niceTicks(0, max), top0 = Math.max(max, ticks.at(-1)), W = 340, H = 160, top = 16, bottom = 22, cw = (W - AX) / 12, bw = cw * .56, h = H - top - bottom, y = v => top + h - v / top0 * h;
   return `<svg class="bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Inntekt per måned">${ticks.map(v => `<line x1="${AX}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="${v === 0 ? 1 : .6}"/><text x="${AX - 4}" y="${y(v) + 3}" text-anchor="end">${kShort(v)}</text>`).join('')}
-    ${data.map((d, i) => { const x = AX + i * cw + cw / 2, act = d.m === active; return `<g opacity="${partialNote(d.m) ? .45 : 1}"><rect x="${x - bw / 2}" y="${y(d.w)}" width="${bw}" height="${Math.max(0, top + h - y(d.w))}" rx="2" fill="var(--good)"/><rect x="${x - bw / 2}" y="${y(d.w + d.o)}" width="${bw}" height="${Math.max(0, y(d.w) - y(d.w + d.o) - 1)}" rx="2" fill="var(--accent)"/>
+    ${data.map((d, i) => { const x = AX + i * cw + cw / 2, act = d.m === active; return `<g opacity="${partialNote(d.m) ? .45 : 1}"><rect x="${x - bw / 2}" y="${y(d.w)}" width="${bw}" height="${Math.max(0, top + h - y(d.w))}" rx="2" fill="var(--good)"/><rect x="${x - bw / 2}" y="${y(d.w + d.o)}" width="${bw}" height="${Math.max(0, y(d.w) - y(d.w + d.o) - 1)}" rx="2" fill="var(--need)"/>
       <text class="val" x="${x}" y="${y(d.w + d.o) - 4}" text-anchor="middle">${d.w + d.o ? kShort(d.w + d.o) : ''}</text></g><text x="${x}" y="${H - 7}" text-anchor="middle" ${act ? 'style="fill:var(--ink);font-weight:700"' : ''}>${MONTHS[+d.m.slice(5) - 1].slice(0, 3)}</text><rect class="hit" data-month="${d.m}" x="${AX + i * cw}" y="0" width="${cw}" height="${H}"></rect>`; }).join('')}</svg>
-    <div class="legend"><span><i style="background:var(--good)"></i>Lønn</span><span><i style="background:var(--accent)"></i>Annet</span></div>`;
+    <div class="legend"><span><i style="background:var(--good)"></i>Lønn</span><span><i style="background:var(--need)"></i>Annet</span></div>`;
 }
 
 // ===== Formue =====
@@ -1998,6 +2334,13 @@ function itemValue(it) {
   if (it.kind === 'konto' && it.track) for (const t of trackedSince(it)) v += t.amount;
   return v;
 }
+// Måneder til lånet er nedbetalt med dagens betaling (null = kan ikke beregnes)
+function payoff(it) {
+  const st = loanStatus(it); if (freeNow(it) || !(st.mAmort > 0) || !(st.bal > 0) || !(+it.rate > 0)) return null;
+  const r = +it.rate / 1200, pay = st.mAmort + st.mInt; if (pay <= st.bal * r) return null;
+  const n = Math.ceil(-Math.log(1 - st.bal * r / pay) / Math.log(1 + r)); return n > 600 ? null : n;
+}
+function payoffTxt(n) { const m = addMonths(today().slice(0, 7), n); return n > 120 ? m.slice(0, 4) : periodLabel(m); }
 function wealthTotals() {
   let assets = 0, debts = 0;
   for (const it of S.wealth.items) { const v = itemValue(it); if (WKINDS[it.kind].t === 'debt') debts += v; else assets += v; }
@@ -2055,6 +2398,7 @@ function viewWealth() {
         if (st.after) sub += `<br>Deretter ca. ${kr(st.after)}/mnd`;
       } else {
         sub += ` · ${it.noAmort && it.noAmortUntil ? `<span class="warn">Avdragsfri periode sluttet ${longDate(it.noAmortUntil)}.</span> ` : ''}${kr(st.mAmort)} avdrag/mnd`;
+        const n = payoff(it); if (n) sub += `<br>Nedbetalt ca. ${payoffTxt(n)}`;
       }
     }
     const warn = isStale(it);
@@ -2163,6 +2507,9 @@ function viewData() {
 function viewHelp() {
   const h = (t, p) => `<h2>${t}</h2><p>${p}</p>`;
   return `<div class="help">${h('Snitt', 'Bare hele måneder teller. Engangsposter og overføringer holdes utenfor.')}
+    ${h('Fritt igjen', 'Inntekt i måneden minus det du har brukt og faste regninger som ikke er trukket ennå. Er ikke lønna kommet, brukes et anslag fra de tre siste månedene.')}
+    ${h('Behov, ønsker og sparing', 'Kategoriene er delt i behov og ønsker, og resten er sparing. Prosentene er av månedens inntekt.')}
+    ${h('Verdt å se på', 'Kategorier og kjøp som skiller seg tydelig fra snittet av de siste månedene.')}
     ${h('Sparerate', 'Andelen av inntekten som ble igjen: (inn − ut) delt på inn.')}
     ${h('Tilbakebetalinger', 'Penger fra venner trekkes fra kjøpet de hører til, så bare din andel teller. Det samme gjelder returer og utlegg du får igjen på lønna.')}
     ${h('Faste utgifter', 'Regninger som kommer jevnlig og fortsatt løper. De som kommer sjeldnere enn månedlig, fordeles per måned.')}
@@ -2179,9 +2526,11 @@ function viewSettings() {
   const ph = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   const theme = document.documentElement.dataset.theme || ph;
   return `<div class="card">
-      <label class="setrow">Mørkt tema<input type="checkbox" class="sw" data-darktoggle ${theme === 'dark' ? 'checked' : ''}></label>
+      <div class="setrow">Tema<div class="seg2 th" role="group" aria-label="Tema">${[['auto', 'Auto'], ['light', 'Lyst'], ['dark', 'Mørkt']].map(([k, l]) => `<button data-theme-set="${k}" aria-selected="${(S.settings.theme || 'auto') === k}">${l}</button>`).join('')}</div></div>
+      <label class="setrow" hidden>Mørkt tema<input type="checkbox" class="sw" data-darktoggle ${theme === 'dark' ? 'checked' : ''}></label>
       <label class="setrow">Ta med engangsposter i snittet<input type="checkbox" class="sw" data-setting="oneoffInAvg" ${S.settings.oneoffInAvg ? 'checked' : ''}></label>
     </div>
+  <a class="btn block" style="margin-top:12px" href="./klassisk.html">Bytt til klassisk utseende</a>
   ${(() => {
     const ex = Object.entries(S.namesExact || {}), co = Object.entries(S.names || {}), n = ex.length + co.length;
     if (!n) return '';
@@ -2206,7 +2555,7 @@ function viewSettings() {
 // ===== Kategori-ark =====
 function shortDate(iso) { return new Date(iso + 'T12:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' }); }
 function txHead(t) {
-  return `<div class="txhead">${icon(catOf(t))}<div><h2>${esc(niceName(t))}</h2><div class="amount num ${t.amount > 0 ? 'pos' : ''}">${t.amount > 0 ? '+' : ''}${fmt2(t.amount)}</div>
+  return `<div class="txhead">${ui.review ? badge(t, "xl") : `<button class="mbtn" data-logo="${esc(brandOf(t).id)}" data-from="${esc(t.id)}" aria-label="Bytt merke">${badge(t, "xl")}</button>`}<div><h2>${esc(niceName(t))}</h2><div class="amount num ${t.amount > 0 ? 'pos' : ''}">${t.amount > 0 ? '+' : ''}${fmt2(t.amount)}</div>
     <div class="muted small">${longDate(realDate(t))}${noteOf(t) ? ` · ${esc(noteOf(t))}` : ''}</div></div></div>`;
 }
 function fmt2(n) { return (Number.isInteger(n) ? Math.abs(n).toLocaleString('nb-NO') : Math.abs(n).toLocaleString('nb-NO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })).replace(/\u00a0/g, ' ').replace(/^/, n < 0 ? '−' : '') + ' kr'; }
@@ -2274,7 +2623,7 @@ function lkRowsIn(t, q) {
     .sort((a, b) => a.d - b.d).slice(0, 30);
   if (!rows.length) return `<li class="muted small" style="padding:14px">Ingen kjøp funnet${q ? '' : ' i nærheten av datoen. Prøv å søke på navn eller beløp.'}</li>`;
   return rows.map(({ p }) => { const pd = paid.get(p.id) || 0;
-    return `<li><button class="row" data-lkpick="${esc(p.id)}"><span class="dot" style="background:${CATS[mainOf(catOf(p))]?.color || 'var(--muted)'}"></span>
+    return `<li><button class="row cat" data-lkpick="${esc(p.id)}">${badge(p)}
       <span class="name">${esc(niceName(p))}${t.link === p.id ? ' <span class="flag">valgt nå</span>' : ''}</span><span class="num">${kr(p.amount)}</span>
       <span class="spread">${shortDate(realDate(p))} · ${esc(catLabel(catOf(p)))}${pd ? ` · allerede betalt tilbake ${kr(pd)}` : ''}</span></button></li>`; }).join('');
 }
@@ -2438,7 +2787,7 @@ window.addEventListener('popstate', e => {
 });
 // Hovedfaner: bytte fane legger ikke til steg i historikken. Historikken bygges på nytt
 // for fanen du går til, så tilbake-bevegelsen bare går opp i lagene i den fanen.
-const MAIN_TABS = ['oversikt', 'budsjett', 'avtaler', 'formue'];
+const MAIN_TABS = ['hjem', 'oversikt', 'tx', 'formue'], PARENT = { budsjett: 'oversikt', avtaler: 'hjem', plan: 'hjem', inntekt: 'hjem' };
 function layersFor() {
   const cur = navState(), base = { ...cur, mode: null, drill: null, avgDrill: null, cat: null }, L = [base];
   if (cur.tab === 'oversikt') {
@@ -2457,7 +2806,8 @@ function resetHistory() {
 }
 function switchTab(tab) {
   if (tab === ui.tab) { ui.drill = null; ui.avgDrill = null; } // trykk på aktiv fane = til toppen av fanen
-  nav.rebuilding = true; ui.tab = tab; ui.limit = 60; render(); nav.rebuilding = false;
+  if (tab === 'tx') { ui.bkMonth = null; ui.cat = null; ui.q = ''; ui.kind = 'alle'; }
+  ui.insAll = false; nav.rebuilding = true; ui.tab = tab; ui.limit = 60; render(); nav.rebuilding = false;
   resetHistory(); window.scrollTo(0, 0);
 }
 function restoreNavOnLoad() {
@@ -2594,7 +2944,7 @@ async function restoreBackup(f) {
     if (!Array.isArray(s.tx)) throw new Error('Filen er ikke en sikkerhetskopi fra denne appen.');
     mark();
     if (!confirm(`Erstatte dagens data med ${s.tx.length} transaksjoner fra sikkerhetskopien?`)) return;
-    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {} };
+    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, buckets: s.buckets || {}, plan: s.plan || null };
     migrate(); resetCaches(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet', true);
   } catch (e) { toast(e.message); }
 }
@@ -2607,17 +2957,17 @@ function toast(msg, undo) {
   el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), undo ? 6000 : 3200);
 }
 
-const TITLES = { oversikt: 'Oversikt', snitt: 'Oversikt', tx: 'Transaksjoner', avtaler: 'Avtaler', budsjett: 'Budsjett', formue: 'Formue', data: 'Import og sikkerhetskopi', innst: 'Innstillinger', hjelp: 'Slik regner appen', inntekt: 'Inntekt' };
+const TITLES = { hjem: 'Hjem', plan: 'Behov, ønsker og sparing', merker: 'Butikkmerker', oversikt: 'Innsikt', snitt: 'Innsikt', tx: 'Aktivitet', avtaler: 'Faste utgifter', budsjett: 'Mål per kategori', formue: 'Formue', data: 'Import og sikkerhetskopi', innst: 'Innstillinger', hjelp: 'Slik regner appen', inntekt: 'Inntekt' };
 function menuAlert() {
   if (!S.tx.length) return false;
   const bAge = daysSince(S.lastBackup), age = daysSince(dataSpan().to);
   return bAge == null || bAge > 30 || age > 30;
 }
 function appBar() {
-  const sub = ['data', 'innst', 'tx', 'hjelp', 'inntekt'].includes(ui.tab);
+  const sub = !MAIN_TABS.includes(ui.tab) || (ui.tab === 'tx' && nav.idx > 0);
   const to = S.tx.length ? dataSpan().to : null;
   return `<header class="appbar">${sub ? `<button class="backbtn" data-histback aria-label="Tilbake">‹</button>` : ''}<h1>${TITLES[ui.tab]}</h1>${to && !sub ? `<span class="asof ${daysSince(to) > 30 ? 'warn' : ''}">Data t.o.m. ${shortDate(to)}</span>` : ''}
-    <button class="menubtn" data-menu aria-label="Meny: transaksjoner, import og innstillinger"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>${menuAlert() ? '<i class="mdot"></i>' : ''}</button></header>`;
+    <button class="menubtn" data-menu aria-label="Meny"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>${menuAlert() ? '<i class="mdot"></i>' : ''}</button></header>`;
 }
 function openMenu() {
   ui.sheet = '__menu';
@@ -2625,8 +2975,11 @@ function openMenu() {
   const item = (tab, title, badge) => `<li><button class="go" data-menugo="${tab}">${title}<span class="v">${badge ? `<span class="badge">${badge}</span>` : ''}</span></button></li>`, old = S.tx.length && (bAge == null || bAge > 30 || daysSince(sp.to) > 30);
   document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2 style="margin-bottom:10px">Meny</h2>
     <ul class="acts">
-      ${item('tx', 'Transaksjoner', uncategorizedCount())}
+      ${item('avtaler', 'Faste utgifter')}
+      ${item('inntekt', 'Inntekt og lønn')}
+      ${item('budsjett', 'Mål per kategori')}
       ${item('data', 'Import og sikkerhetskopi', old ? '!' : '')}
+      ${item('merker', 'Butikkmerker')}
       ${item('innst', 'Innstillinger')}
       ${item('hjelp', 'Slik regner appen')}
     </ul>
@@ -2635,10 +2988,10 @@ function openMenu() {
 }
 function render() {
   if (!ui.period || (ui.period !== '12m' && !ui.period.startsWith('r:') && !monthsInData().includes(ui.period))) ui.period = monthsInData().at(-1) || null;
-  const v = { oversikt: viewHome, snitt: viewHome, tx: viewTx, budsjett: viewBudget, formue: viewWealth, avtaler: viewDeals, data: viewData, innst: viewSettings, hjelp: viewHelp, inntekt: viewIncome }[ui.tab];
-  document.getElementById('app').innerHTML = appBar() + v();
-  syncHistory();
-  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === ui.tab ? 'page' : 'false'));
+  const v = { hjem: viewStart, plan: viewPlan, merker: viewMarks, oversikt: viewHome, snitt: viewHome, tx: viewTx, budsjett: viewBudget, formue: viewWealth, avtaler: viewDeals, data: viewData, innst: viewSettings, hjelp: viewHelp, inntekt: viewIncome }[ui.tab];
+  document.getElementById('app').innerHTML = ui.tab === 'hjem' ? v() : (syncHistory(), appBar() + v());
+  syncHistory(); applyThemeColor();
+  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === (PARENT[ui.tab] || ui.tab) ? 'page' : 'false'));
 }
 function go(tab) { ui.tab = tab; ui.limit = 60; render(); window.scrollTo(0, 0); }
 
@@ -2652,9 +3005,24 @@ document.addEventListener('click', e => {
   }
   if ('undo' in d) { if (!undoBuf) return; S = JSON.parse(undoBuf); undoBuf = null; ui.review = null; resetCaches(); save(); if (ui.sheet) closeSheet(); render(); return toast('Angret'); }
   if ('histback' in d) return history.back();
+  if ('free' in d) return openFree();
+  if ('monthpick' in d) return openMonths();
+  if (d.setmonth) { ui.period = d.setmonth; ui.insAll = false; closeSheet(); return render(); }
+  if (d.ins) return openInsight(+d.ins);
+  if ('insall' in d) { ui.insAll = !ui.insAll; return render(); }
+  if (d.inscat) { ui.cat = d.inscat; ui.kind = 'alle'; ui.q = ''; closeSheet(); return go('tx'); }
+  if (d.bucket) { if (d.bucket === 'save') return openFree(); ui.bkMonth = homeMonth(); ui.kind = d.bucket; ui.cat = null; ui.q = ''; return go('tx'); }
+  if ('clearbk' in d) { ui.bkMonth = null; return render(); }
+  if (d.plan) { const [k, v] = d.plan.split(':'), p = plan(); p[k] = Math.max(0, Math.min(100, p[k] + +v)); if (p.need + p.want > 100) return; S.plan = p; save(); return render(); }
+  if (d.flip) { S.buckets = { ...(S.buckets || {}), [d.flip]: bucketOf(d.flip) === 'need' ? 'want' : 'need' }; save(); return render(); }
+  if ('txview' in d) { S.settings.txView = S.settings.txView === 'list' ? 'grid' : 'list'; save(); return render(); }
+  if (d.logo) { openLogo(d.logo, d.from); return showSheet(); }
+  if ('logoreset' in d) { mark(); delete S.logos[ui.logoId]; save(); return afterLogo(); }
+  if (d.themeSet) { if (d.themeSet === 'auto') { delete S.settings.theme; delete document.documentElement.dataset.theme; } else S.settings.theme = document.documentElement.dataset.theme = d.themeSet; save(); return render(); }
+  if (d.tab === 'oversikt' && el.closest('.hero')) { ui.mode = 'month'; ui.drill = null; }
   if (d.tab === 'inntekt') { ui.incYear = null; ui.incPeriod = ui.period.length === 7 ? ui.period : monthsInData().at(-1); }
   if (d.tab) return MAIN_TABS.includes(d.tab) ? switchTab(d.tab) : go(d.tab);
-  if ('period' in d && d.period) { ui.period = d.period; return render(); }
+  if ('period' in d && d.period) { ui.period = d.period; ui.insAll = false; return render(); }
   if (d.deal) return openDealSheet(d.deal);
   if ('dealnew' in d) return openDealSheet(null, true);
   if ('dealsave' in d) return saveDeal();
@@ -2679,8 +3047,6 @@ document.addEventListener('click', e => {
   if (d.delnamex) { delete S.namesExact[d.delnamex]; save(); return render(); }
   if (d.fixedq) { ui.q = d.fixedq; ui.kind = 'alle'; ui.cat = null; return go('tx'); }
   if (d.budperiod) { ui.budPeriod = d.budperiod; return render(); }
-  if (d.report) { if (ui.tab !== 'oversikt') { ui.tab = 'oversikt'; render(); } return openReport(d.report); }
-  if (d.reportcat) { closeSheet(); ui.tab = 'oversikt'; ui.mode = 'month'; ui.period = d.reportm; ui.drill = d.reportcat; render(); return window.scrollTo(0, 0); }
   if (d.mode) { ui.mode = d.mode; ui.drill = null; ui.avgDrill = null; render(); return window.scrollTo(0, 0); }
   if ('oneoffoff' in d) { S.settings.oneoffInAvg = false; save(); toast('Engangsposter holdes nå utenfor snittet'); return render(); }
   if (d.avgn) { S.settings.avgN = d.avgn === 'alle' ? 'alle' : +d.avgn; save(); return render(); }
@@ -2719,7 +3085,7 @@ document.addEventListener('click', e => {
   if ('pasteImport' in d) { const v = document.getElementById('pasteBox').value; if (!v.trim()) return toast('Lim inn innholdet i CSV-filen først'); closeSheet(); ui.tab = 'data'; render(); return importTexts([{ name: 'Innlimt tekst', text: v }]); }
   if ('gotoUkat' in d) { if (ui.sheet) closeSheet(); }
   if ('gotoUkat' in d) { ui.kind = 'ukat'; ui.cat = null; ui.q = ''; return go('tx'); }
-  if (d.kind) { ui.kind = d.kind; ui.limit = 60; return render(); }
+  if (d.kind) { ui.bkMonth = null; ui.kind = d.kind; ui.limit = 60; return render(); }
   if ('clearcat' in d) { ui.cat = null; return render(); }
   if ('more' in d) { ui.limit += 100; return render(); }
   if (d.tx) return openSheet(d.tx);
@@ -2774,6 +3140,7 @@ document.addEventListener('change', e => {
   if (el.dataset.budget) { const v = parseInt(el.value.replace(/\D/g, ''), 10); if (v) S.budgets[el.dataset.budget] = v; else delete S.budgets[el.dataset.budget]; save(); render(); }
   if (el.dataset.setting) { S.settings[el.dataset.setting] = el.checked; save(); render(); }
   if ('darktoggle' in el.dataset) { document.documentElement.dataset.theme = el.checked ? 'dark' : 'light'; S.settings.theme = document.documentElement.dataset.theme; save(); applyThemeColor(); }
+  if (el.id === 'fileLogo' && el.files[0]) { setLogo(el.files[0]); el.value = ''; }
   if (el.id === 'fileCsv' && el.files.length) { importFiles([...el.files]); el.value = ''; }
   if (el.id === 'filePdf' && el.files.length) { importPayslips([...el.files]); el.value = ''; }
   if (el.id === 'fileBackup' && el.files[0]) { restoreBackup(el.files[0]); el.value = ''; }
@@ -2782,7 +3149,7 @@ document.addEventListener('change', e => {
 function applyThemeColor() {
   const dt = document.documentElement.dataset.theme;
   const dark = dt ? dt === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  document.getElementById('themeColor').setAttribute('content', dark ? '#0F1E23' : '#EAF0F1');
+  document.getElementById('themeColor').setAttribute('content', ui.tab === 'hjem' && S.tx.length ? (dark ? '#0A2F38' : '#0D4A57') : dark ? '#121514' : '#F6F5F1');
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThemeColor);
 if (S.settings.theme) document.documentElement.dataset.theme = S.settings.theme;
