@@ -128,6 +128,8 @@ h2{font-size:1.15rem}
 .rcard li{margin:4px 0}
 .rgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:6px}
 .rgrid span{display:block; font-size:.75rem; color:var(--muted)}
+.lkrow{padding:10px 14px !important; align-items:flex-start}
+.lkrow input{margin-top:3px}
 .networth{text-align:center; margin:4px 0 16px}
 .networth span{display:block; color:var(--muted); font-size:.9rem}
 .networth strong{font-size:clamp(2rem,9vw,2.6rem); font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
@@ -505,6 +507,7 @@ function isPersonTransfer(t) { return PERSON_SUB.test(t.sub) || /^overføring$/i
 
 // Faktisk dato: kortkjøp bokføres ofte 1–3 dager etter kjøpet
 function realDate(t) {
+  if (t.dateEdited) return t.date;
   const y = +t.date.slice(0, 4), bm = +t.date.slice(5, 7);
   let m = t.msg.match(/\*\d{4} (\d{2})\.(\d{2}) /) || (t.desc + ' ').match(/^(\d{2})\.(\d{2}) /) || t.msg.match(/^(\d{2})\.(\d{2}) /);
   if (m) { const mm = +m[2]; const yy = mm > bm ? y - 1 : y; return `${yy}-${m[2]}-${m[1]}`; }
@@ -600,14 +603,14 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = '2026-10-02c';
+const APP_VERSION = '2026-10-03b';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function blank() { return { v: 5, tx: [], rules: {}, budgets: {}, names: {}, namesExact: {}, settings: { avgN: 6, oneoffInAvg: false }, owner: '', coverage: [], lastImport: null, lastBackup: null, wealth: { items: [], snaps: [] }, deals: {} }; }
+function blank() { return { v: 5, tx: [], rules: {}, budgets: {}, names: {}, namesExact: {}, settings: { avgN: 6, oneoffInAvg: false }, owner: '', coverage: [], lastImport: null, lastBackup: null, wealth: { items: [], snaps: [] }, deals: {}, trash: [] }; }
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(LS));
@@ -615,8 +618,10 @@ function load() {
   } catch (e) {}
   return blank();
 }
+let txIdx = null;
+function txById(id) { if (!txIdx) txIdx = new Map(S.tx.map(x => [x.id, x])); return txIdx.get(id); }
 function save() {
-  monthsCache = null; matchCache = null; avgCache = null; dealCache = null;
+  monthsCache = null; matchCache = null; avgCache = null; dealCache = null; txIdx = null;
   try { localStorage.setItem(LS, JSON.stringify(S)); }
   catch (e) { toast('Kunne ikke lagre: ' + e.message); }
 }
@@ -651,7 +656,7 @@ function matches() {
   return matchCache;
 }
 function matchOf(t) { return (t.cat || S.rules[t.key]) ? null : matches().get(t.id) || null; }
-function catOf(t) { if (t.cat) return t.cat; if (S.rules[t.key]) return S.rules[t.key]; const m = matches().get(t.id); return m ? m.cat : autoOf(t); }
+function catOf(t) { if (t.link) { const p = txById(t.link); if (p && !p.link) return catOf(p); } if (t.cat) return t.cat; if (S.rules[t.key]) return S.rules[t.key]; const m = matches().get(t.id); return m ? m.cat : autoOf(t); }
 function sourceOf(t) { return t.cat ? (t.link ? 'bekreftet' : 'manuell') : S.rules[t.key] ? 'lært' : matchOf(t) ? 'antatt' : 'auto'; }
 // Innbetalinger fra venner koblet til et kjøp (antatte + bekreftede)
 function refundsFor(p) {
@@ -675,7 +680,7 @@ function mainOf(cat) { return cat.split('/')[0]; }
 function catLabel(cat) { const [m, s] = cat.split('/'); const M = CATS[m]; if (!M) return cat; return m === 'ukat' ? M.name : M.name + ' · ' + (M.subs[s] || s); }
 function kindOf(t, cat = catOf(t)) {
   const ty = CATS[mainOf(cat)]?.type || 'auto';
-  return ty === 'auto' ? (t.amount < 0 ? 'exp' : 'inc') : ty;
+  return ty === 'auto' ? ((t.amount < 0 || (t.amount > 0 && isPersonTransfer(t))) ? 'exp' : 'inc') : ty;
 }
 const CITY_END = /\s+(oslo|bergen|trondheim|stavanger|sandnes|drammen|kristiansand|tromsø|fredrikstad|sarpsborg|skien|ålesund|bodø|haugesund|tønsberg|moss|arendal|hamar|larvik|halden|lillehammer|molde|harstad|gjøvik|porsgrunn|kongsberg|sola|bryne|klepp|randaberg|asker|bærum|lillestrøm|ski|gardermoen|hafrsfjord)$/i;
 function autoName(t) {
@@ -1072,7 +1077,7 @@ function viewTx() {
     const cat = catOf(t), uk = cat === 'ukat/ukat';
     html += `<li><button class="tx ${uk ? 'ukat' : ''}" data-tx="${esc(t.id)}">
       <span class="who">${esc(niceName(t))}</span><span class="amt num ${t.amount > 0 ? 'pos' : ''}">${t.amount > 0 ? '+' : ''}${kr(t.amount)}</span>
-      <span class="cat"><span class="dot" style="background:${CATS[mainOf(cat)]?.color}"></span>${esc(catLabel(cat))}${t.oneoff ? ' <span class="flag">engangs</span>' : ''}${sourceOf(t) !== 'auto' ? ` <span class="flag">${sourceOf(t)}</span>` : ''}${refundIndex_.has(t.id) ? ` <span class="flag">din andel ${kr(-t.amount - refundIndex_.get(t.id))}</span>` : ''}</span></button></li>`;
+      <span class="cat"><span class="dot" style="background:${CATS[mainOf(cat)]?.color}"></span>${esc(catLabel(cat))}${t.oneoff ? ' <span class="flag">engangs</span>' : ''}${sourceOf(t) !== 'auto' ? ` <span class="flag">${sourceOf(t)}</span>` : ''}${t.dateEdited ? ' <span class="flag">dato endret</span>' : ''}${refundIndex_.has(t.id) ? ` <span class="flag">din andel ${kr(-t.amount - refundIndex_.get(t.id))}</span>` : ''}</span></button></li>`;
   }
   if (open) html += '</ul>';
   if (list.length > ui.limit) html += `<button class="more" data-more>Vis flere (${list.length - ui.limit} igjen)</button>`;
@@ -1685,6 +1690,13 @@ function viewSettings() {
       ${co.map(([k, v]) => `<li class="rule"><span><b>${esc(v)}</b><br><span class="small muted">Alle fra «${esc(prettyKey(k))}»</span></span><button data-delname="${esc(k)}" aria-label="Fjern eget navn ${esc(v)}">Fjern</button></li>`).join('')}
     </ul><p class="muted small" style="margin-top:6px">Navn på enkelttransaksjoner endrer du i selve transaksjonen.</p></div>`;
   })()}
+  ${(() => {
+    const tr = [...(S.trash || [])].sort((a, b) => (b.deletedAt || '').localeCompare(a.deletedAt || ''));
+    if (!tr.length) return '';
+    return `<div class="section"><div class="section-head"><h2>Slettede transaksjoner</h2><span class="muted small">${tr.length}</span></div><ul class="list">
+      ${tr.slice(0, 50).map(t => `<li class="rule"><span><b>${esc(niceName(t))}</b> <span class="num">${t.amount > 0 ? '+' : ''}${kr(t.amount)}</span><br><span class="small muted">${longDate(t.date)}</span></span><button data-restoretx="${esc(t.id)}" aria-label="Gjenopprett ${esc(niceName(t))}" style="color:var(--accent)">Gjenopprett</button></li>`).join('')}
+    </ul>${tr.length > 50 ? `<p class="muted small">Viser de 50 nyeste.</p>` : ''}</div>`;
+  })()}
   <div class="section"><div class="section-head"><h2>Lærte regler</h2><span class="muted small">${rules.length}</span></div>
     ${rules.length ? `<ul class="list">${rules.map(([k, c]) => `<li class="rule"><span><b>${esc(k.slice(2))}</b> <span class="muted small">${k[0] === '+' ? 'inn' : 'ut'}</span><br><span class="small muted">${esc(catLabel(c))}</span></span><button data-delrule="${esc(k)}" aria-label="Glem regel for ${esc(k)}">Glem</button></li>`).join('')}</ul>`
       : '<p class="muted small">Når du velger kategori på en transaksjon og lar «Husk» stå på, dukker regelen opp her.</p>'}
@@ -1698,17 +1710,129 @@ function matchBox(t) {
   if (m && m.purchaseId) {
     const p = S.tx.find(x => x.id === m.purchaseId);
     return `<div class="match">${note ? `Melding: «${esc(note)}». ` : 'Ingen melding. '}Antatt tilbakebetaling for <b>${esc(niceName(p))}</b> ${kr(p.amount)} (${shortDate(realDate(p))}), fordi ${m.how === 'melding' ? 'meldingen passer med kategorien og datoen' : 'beløpet kom innen få dager etter et kjøp der det er vanlig å spleise'}.
-      <div class="btns"><button class="btn primary" data-mconfirm>Stemmer</button><button class="btn" data-mreject>Ikke dette kjøpet</button></div></div>`;
+      <div class="btns"><button class="btn primary" data-mconfirm>Stemmer</button><button class="btn" data-mreject>Ikke dette kjøpet</button><button class="btn" data-lkin>Velg selv</button></div></div>`;
   }
   if (m) return `<div class="match">Kategori gjettet fra meldingen «${esc(note)}». Fant ikke et kjøp å koble til.
-      <div class="btns"><button class="btn primary" data-mconfirm>Stemmer</button></div></div>`;
-  if (t.link) { const p = S.tx.find(x => x.id === t.link); if (p) return `<div class="match">Bekreftet tilbakebetaling for <b>${esc(niceName(p))}</b> ${kr(p.amount)}. <div class="btns"><button class="btn" data-sreset>Fjern kobling</button></div></div>`; }
+      <div class="btns"><button class="btn primary" data-mconfirm>Stemmer</button><button class="btn" data-lkin>Koble til kjøp</button></div></div>`;
+  if (t.link) { const p = S.tx.find(x => x.id === t.link); if (p) return `<div class="match">Bekreftet tilbakebetaling for <b>${esc(niceName(p))}</b> ${kr(p.amount)}. <div class="btns"><button class="btn" data-lkin>Bytt kjøp</button><button class="btn" data-sreset>Fjern kobling</button></div></div>`; }
   if (t.amount < 0) {
-    const r = refundsFor(t); if (!r.length) return '';
+    if (isPersonTransfer(t) || kindOf(t) !== 'exp') return '';
+    const r = refundsFor(t);
+    if (!r.length) return `<p class="small muted" style="margin:8px 0 0">Delt utgiften med andre? <button class="inline" data-lkout>Legg til tilbakebetalinger</button></p>`;
     const sum = r.reduce((a, x) => a + x.t.amount, 0);
-    return `<div class="match">Venner har betalt tilbake <b>${kr(sum)}</b>, så din andel er <b>${kr(-t.amount - sum)}</b>:<br>${r.map(x => `${esc(niceName(x.t).replace(/^Vipps fra /, ''))} ${kr(x.t.amount)} <span class="muted small">(${x.confirmed ? 'bekreftet' : 'antatt'})</span>`).join('<br>')}</div>`;
+    return `<div class="match">Venner har betalt tilbake <b>${kr(sum)}</b>, så din andel er <b>${kr(-t.amount - sum)}</b>:<br>${r.map(x => `${esc(niceName(x.t).replace(/^Vipps fra /, ''))} ${kr(x.t.amount)} <span class="muted small">(${x.confirmed ? 'bekreftet' : 'antatt'})</span>`).join('<br>')}
+      <div class="btns"><button class="btn" data-lkout>Endre tilbakebetalinger</button></div></div>`;
   }
+  if (t.amount > 0 && isPersonTransfer(t)) return `<p class="small muted" style="margin:8px 0 0">Er dette en tilbakebetaling for et kjøp? <button class="inline" data-lkin>Koble til kjøp</button></p>`;
   return '';
+}
+// ===== Manuell kobling av innbetalinger fra venner til kjøp =====
+function lkHeader(t) { return `${t.amount > 0 ? '+' : ''}${kr(t.amount)} · ${esc(niceName(t))} · ${shortDate(realDate(t))}`; }
+function openLinkPicker(mode) {
+  const t = S.tx.find(x => x.id === ui.sheet); if (!t) return;
+  ui.lkMode = mode;
+  if (mode === 'out') ui.lkSel = new Set(S.tx.filter(x => x.link === t.id).map(x => x.id));
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div>
+    <h2>${mode === 'in' ? 'Koble til kjøp' : 'Hvem har betalt tilbake?'}</h2>
+    <p class="muted small" style="margin:0 0 6px">${lkHeader(t)}</p>
+    <p class="small" style="margin:6px 0 10px">${mode === 'in' ? 'Velg kjøpet denne betalingen hører til.' : 'Kryss av innbetalingene fra venner og familie som hører til dette kjøpet.'}</p>
+    <input class="search" id="lkSearch" type="search" placeholder="Søk etter navn eller beløp" aria-label="Søk">
+    <ul class="list" id="lkList" style="margin-top:10px"></ul>
+    ${mode === 'out' ? '<p class="readout" id="lkSum" style="margin:10px 2px 0"></p>' : ''}
+    <div class="sheet-actions" ${mode === 'in' ? 'style="grid-template-columns:1fr"' : ''}><button class="btn" data-lkback>Tilbake</button>${mode === 'out' ? '<button class="btn primary" data-lksave>Lagre</button>' : ''}</div>`;
+  lkRefresh();
+}
+function lkRefresh() {
+  const t = S.tx.find(x => x.id === ui.sheet), list = document.getElementById('lkList'); if (!t || !list) return;
+  const q = (document.getElementById('lkSearch')?.value || '').trim().toLowerCase();
+  list.innerHTML = ui.lkMode === 'in' ? lkRowsIn(t, q) : lkRowsOut(t, q);
+  lkSum();
+}
+function lkRowsIn(t, q) {
+  const day = realDate(t), paid = refundIndex();
+  const hit = p => !q || `${niceName(p)} ${Math.round(-p.amount)} ${(-p.amount).toFixed(2).replace('.', ',')}`.toLowerCase().includes(q);
+  const rows = S.tx.filter(p => p.amount < 0 && p.id !== t.id && !isPersonTransfer(p) && kindOf(p) === 'exp' && hit(p))
+    .map(p => ({ p, d: Math.abs(dayDiff(day, realDate(p))) })).filter(o => q || o.d <= 60)
+    .sort((a, b) => a.d - b.d).slice(0, 30);
+  if (!rows.length) return `<li class="muted small" style="padding:14px">Ingen kjøp funnet${q ? '' : ' i nærheten av datoen. Prøv å søke på navn eller beløp.'}</li>`;
+  return rows.map(({ p }) => { const pd = paid.get(p.id) || 0;
+    return `<li><button class="row" data-lkpick="${esc(p.id)}"><span class="dot" style="background:${CATS[mainOf(catOf(p))]?.color || 'var(--muted)'}"></span>
+      <span class="name">${esc(niceName(p))}${t.link === p.id ? ' <span class="flag">valgt nå</span>' : ''}</span><span class="num">${kr(p.amount)}</span>
+      <span class="spread">${shortDate(realDate(p))} · ${esc(catLabel(catOf(p)))}${pd ? ` · allerede betalt tilbake ${kr(pd)}` : ''}</span></button></li>`; }).join('');
+}
+function lkRowsOut(p, q) {
+  const day = realDate(p);
+  const hit = x => !q || `${niceName(x)} ${Math.round(x.amount)} ${noteOf(x)}`.toLowerCase().includes(q);
+  const rows = S.tx.filter(x => x.amount > 0 && isPersonTransfer(x) && (!x.link || x.link === p.id) && hit(x))
+    .map(x => ({ x, d: dayDiff(realDate(x), day) }))
+    .filter(o => q || ui.lkSel.has(o.x.id) || (o.d >= -10 && o.d <= 45))
+    .sort((a, b) => Math.abs(a.d) - Math.abs(b.d)).slice(0, 30);
+  if (!rows.length) return `<li class="muted small" style="padding:14px">Ingen innbetalinger fra personer funnet${q ? '' : ' i nærheten av kjøpsdatoen. Prøv å søke på navn.'}</li>`;
+  return rows.map(({ x, d }) => { const note = noteOf(x);
+    return `<li><label class="check lkrow"><input type="checkbox" data-lkchk value="${esc(x.id)}" ${ui.lkSel.has(x.id) ? 'checked' : ''}><span><b>${esc(niceName(x).replace(/^Vipps fra /, ''))}</b> ${kr(x.amount)}<br>
+      <span class="muted small">${shortDate(realDate(x))}${note ? ` · «${esc(note)}»` : ''} · ${d >= 0 ? `${d} dager etter kjøpet` : `${-d} dager før kjøpet`}</span></span></label></li>`; }).join('');
+}
+function lkSum() {
+  const el = document.getElementById('lkSum'); if (!el || ui.lkMode !== 'out') return;
+  const p = S.tx.find(x => x.id === ui.sheet); if (!p) return;
+  const sum = [...ui.lkSel].reduce((a, id) => a + (txById(id)?.amount || 0), 0), cost = -p.amount;
+  el.innerHTML = ui.lkSel.size ? `Valgt: <b>${kr(sum)}</b> av ${kr(cost)}. Din andel: <b class="${sum > cost ? 'neg' : ''}">${kr(cost - sum)}</b>${sum > cost ? ' (mer enn kjøpet kostet)' : ''}` : 'Ingen valgt ennå.';
+}
+function saveLinks() {
+  const p = S.tx.find(x => x.id === ui.sheet); if (!p) return;
+  const cat = catOf(p); let sum = 0;
+  for (const x of S.tx) {
+    if (ui.lkSel.has(x.id)) { x.link = p.id; x.cat = cat; delete x.noMatch; sum += x.amount; }
+    else if (x.link === p.id) { delete x.link; delete x.cat; }
+  }
+  save(); closeSheet(); render();
+  toast(ui.lkSel.size ? `Lagret. Betalt tilbake ${kr(sum)}, din andel er ${kr(-p.amount - sum)}.` : 'Koblingene er fjernet.');
+}
+// ===== Rediger og slett transaksjon =====
+function openEditTx(id) {
+  const t = S.tx.find(x => x.id === id); if (!t) return;
+  const linked = S.tx.filter(x => x.link === id).length;
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>Rediger transaksjon</h2>
+    <p class="muted small" style="margin:0 0 6px">${esc(niceName(t))} · ${t.amount > 0 ? '+' : ''}${kr(t.amount)}</p>
+    <div class="form"><label>Dato<input id="etDate" type="date" value="${esc(t.date)}"></label></div>
+    ${t.dateEdited ? `<p class="small muted" style="margin:0 0 8px">Dato i banken: ${longDate(t.origDate)}. <button class="inline" data-etreset>Tilbakestill</button></p>` : ''}
+    <p class="muted small" style="margin:0 0 10px">Brukes når en transaksjon hører til en annen måned enn banken bokførte den, for eksempel en regning du betalte tidlig eller sent. Beløp og kategori endres ikke.</p>
+    <button class="btn primary block" data-etsave>Lagre dato</button>
+    <div class="section" style="margin-top:20px"><button class="btn block danger" data-etdelete>Slett transaksjonen</button>
+    <p class="muted small" style="margin-top:8px">Den fjernes fra alle tall og kommer ikke tilbake når du importerer samme periode på nytt. ${linked ? `<b>${linked} Vipps-innbetaling${linked > 1 ? 'er' : ''} koblet til denne mister koblingen.</b> ` : ''}Du kan gjenopprette den under Meny → Innstillinger → Slettede transaksjoner.</p></div>
+    <div class="sheet-actions" style="grid-template-columns:1fr"><button class="btn" data-rnback>Tilbake</button></div>`;
+}
+function saveTxDate() {
+  const t = S.tx.find(x => x.id === ui.sheet); if (!t) return;
+  const v = document.getElementById('etDate').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || +v.slice(0, 4) < 2000 || isNaN(Date.parse(v))) return toast('Velg en gyldig dato');
+  if (v === t.date) return renderSheet();
+  if (!t.dateEdited) t.origDate = t.date;
+  t.date = v;
+  if (v === t.origDate) { delete t.dateEdited; delete t.origDate; } else t.dateEdited = true;
+  const sp = dataSpan(), outside = sp.from && (v < sp.from || v > sp.to);
+  save(); closeSheet(); render();
+  toast(`Dato endret til ${longDate(v)}.${outside ? ' Datoen ligger utenfor perioden CSV-filene dekker, så måneden regnes som ufullstendig.' : ''}`);
+}
+function resetTxDate() {
+  const t = S.tx.find(x => x.id === ui.sheet); if (!t || !t.dateEdited) return;
+  t.date = t.origDate; delete t.dateEdited; delete t.origDate;
+  save(); closeSheet(); render(); toast('Datoen er tilbakestilt til bankens dato.');
+}
+function deleteTx(id) {
+  const t = S.tx.find(x => x.id === id); if (!t) return;
+  if (!confirm(`Slette «${niceName(t)}» ${kr(t.amount)} (${longDate(t.date)})?\n\nDen kommer ikke tilbake ved ny import, men kan gjenopprettes under Innstillinger.`)) return;
+  for (const x of S.tx) if (x.link === id) { delete x.link; delete x.cat; }
+  S.trash = S.trash || [];
+  S.trash.push({ ...t, deletedAt: new Date().toISOString() });
+  S.tx = S.tx.filter(x => x.id !== id);
+  save(); closeSheet(); render(); toast('Transaksjonen er slettet.');
+}
+function restoreTx(id) {
+  const i = (S.trash || []).findIndex(x => x.id === id); if (i < 0) return;
+  const [t] = S.trash.splice(i, 1); delete t.deletedAt;
+  if (S.tx.some(x => x.id === id)) return save();
+  S.tx.push(t); save(); render(); toast('Transaksjonen er gjenopprettet.');
 }
 function isBig(t) { return isPersonTransfer(t) && t.amount <= -5000 && !t.cat && !S.rules[t.key]; }
 function bigBox(t) {
@@ -1719,6 +1843,7 @@ function bigBox(t) {
 function openSheet(id) {
   const t = S.tx.find(x => x.id === id); if (!t) return;
   ui.sheet = id; const cur = catOf(t); ui.sheetMain = mainOf(cur); ui.sheetCat = cur;
+  ui.sheetRemember = !isPersonTransfer(t); ui.sheetOneoff = !!(t.oneoff || isBig(t));
   renderSheet(); showSheet();
 }
 function n2() { renderSheet(); render(); }
@@ -1840,16 +1965,16 @@ function renderSheet() {
   document.getElementById('sheet').innerHTML = `<div class="grip"></div>
     <h2>${esc(niceName(t))}</h2>
     <div class="amount num ${t.amount > 0 ? 'pos' : ''}">${t.amount > 0 ? '+' : ''}${kr(t.amount)}</div>
-    <div class="muted small">${d} · ${esc(t.type)}${t.sub ? ' / ' + esc(t.sub) : ''}</div>
+    <div class="muted small">${d} · ${esc(t.type)}${t.sub ? ' / ' + esc(t.sub) : ''}${t.dateEdited ? ' · <span class="warn">dato endret</span>' : ''}</div>
     ${t.msg ? `<div class="details">${esc(t.msg)}</div>` : ''}
-    <div class="small muted">Nå: ${esc(catLabel(catOf(t)))} (${sourceOf(t)}) · <button class="inline" data-rename>Gi nytt navn</button></div>
+    <div class="small muted">Nå: ${esc(catLabel(catOf(t)))} (${sourceOf(t)}) · <button class="inline" data-rename>Gi nytt navn</button> · <button class="inline" data-edittx>Endre dato eller slett</button></div>
     ${bigBox(t)}${matchBox(t)}
     <div class="maincats" role="group" aria-label="Hovedkategori">${Object.entries(CATS).filter(([k]) => k !== 'ukat').map(([k, c]) =>
       `<button data-smain="${k}" aria-pressed="${k === ui.sheetMain}"><span class="dot" style="background:${c.color}"></span>${esc(c.name)}</button>`).join('')}</div>
     ${M && ui.sheetMain !== 'ukat' ? `<div class="subcats" role="group" aria-label="Underkategori">${Object.entries(M.subs).map(([s, n]) =>
       `<button class="chip" data-ssub="${ui.sheetMain}/${s}" aria-pressed="${ui.sheetCat === ui.sheetMain + '/' + s}">${esc(n)}</button>`).join('')}</div>` : ''}
-    <label class="check"><input type="checkbox" id="remember" ${isPersonTransfer(t) ? '' : 'checked'}><span>Husk for alle fra «${esc(t.key.slice(2))}»${same ? ` <span class="muted small">(${same} til)</span>` : ''}${isPersonTransfer(t) ? '<br><span class="muted small">Av som standard for personer, siden venner betaler for ulike ting.</span>' : ''}</span></label>
-    <label class="check"><input type="checkbox" id="oneoff" ${t.oneoff || isBig(t) ? 'checked' : ''}><span>Engangspost <span class="muted small">(vises i måneden, men holdes utenfor snittet)</span></span></label>
+    <label class="check"><input type="checkbox" id="remember" ${ui.sheetRemember ? 'checked' : ''}><span>Husk for alle fra «${esc(t.key.slice(2))}»${same ? ` <span class="muted small">(${same} til)</span>` : ''}${isPersonTransfer(t) ? '<br><span class="muted small">Av som standard for personer, siden venner betaler for ulike ting.</span>' : ''}</span></label>
+    <label class="check"><input type="checkbox" id="oneoff" ${ui.sheetOneoff ? 'checked' : ''}><span>Engangspost <span class="muted small">(vises i måneden, men holdes utenfor snittet)</span></span></label>
     <div class="sheet-actions">
       ${t.cat ? `<button class="btn" data-sreset>Automatisk</button>` : `<button class="btn" data-sclose>Avbryt</button>`}
       <button class="btn primary" data-ssave ${ui.sheetCat && ui.sheetCat !== 'ukat/ukat' && ui.sheetCat.startsWith(ui.sheetMain + '/') ? '' : 'disabled'}>Lagre kategori</button>
@@ -1857,8 +1982,9 @@ function renderSheet() {
 }
 function saveSheet() {
   const t = S.tx.find(x => x.id === ui.sheet); if (!t) return;
-  const remember = document.getElementById('remember').checked;
-  t.oneoff = document.getElementById('oneoff').checked || undefined;
+  const rEl = document.getElementById('remember'), oEl = document.getElementById('oneoff');
+  const remember = rEl ? rEl.checked : ui.sheetRemember;
+  t.oneoff = (oEl ? oEl.checked : ui.sheetOneoff) || undefined;
   const cat = ui.sheetCat;
   if (remember) {
     S.rules[t.key] = cat; delete t.cat;
@@ -1889,7 +2015,7 @@ async function importTexts(items) {
       const { tx, skipped, reserved, coverage } = parseBankCSV(f.text);
       if (coverage.from && coverage.to) addCoverage(coverage.from, coverage.to);
       if (coverage.balance) setAccountBalance(coverage.account, coverage.balance);
-      const { added, dupes } = mergeTx(S.tx, tx);
+      const { added, dupes } = mergeTx(S.tx.concat(S.trash || []), tx);
       if (!S.owner) S.owner = detectOwner(tx);
       for (const t of added) t.key = merchantKey(t);
       S.tx.push(...added); S.lastImport = new Date().toISOString();
@@ -1920,7 +2046,7 @@ async function restoreBackup(f) {
     const s = JSON.parse(await f.text());
     if (!Array.isArray(s.tx)) throw new Error('Filen er ikke en sikkerhetskopi fra denne appen.');
     if (!confirm(`Erstatte dagens data med ${s.tx.length} transaksjoner fra sikkerhetskopien?`)) return;
-    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {} };
+    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [] };
     migrate();
     autoMemo.clear(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet');
   } catch (e) { toast(e.message); }
@@ -2016,6 +2142,15 @@ document.addEventListener('click', e => {
   if ('drill' in d) { ui.drill = d.drill || null; render(); return window.scrollTo(0, 0); }
   if (d.showcat) { ui.cat = d.showcat; ui.kind = 'alle'; ui.q = ''; return go('tx'); }
   if ('gotoPending' in d) { ui.kind = 'antatt'; ui.cat = null; ui.q = ''; return go('tx'); }
+  if ('lkin' in d) return openLinkPicker('in');
+  if ('lkout' in d) return openLinkPicker('out');
+  if ('lkback' in d) return renderSheet();
+  if ('lksave' in d) return saveLinks();
+  if (d.lkpick) {
+    const t = S.tx.find(x => x.id === ui.sheet), pur = txById(d.lkpick); if (!t || !pur) return;
+    t.link = pur.id; t.cat = catOf(pur); delete t.noMatch; save(); closeSheet(); render();
+    return toast(`Koblet til ${niceName(pur)}. Din andel er ${kr(-pur.amount - (refundIndex().get(pur.id) || 0))}.`);
+  }
   if ('mconfirm' in d) { const t = S.tx.find(x => x.id === ui.sheet), m = matchOf(t); if (m) { t.cat = m.cat; if (m.purchaseId) t.link = m.purchaseId; save(); toast('Bekreftet'); } closeSheet(); return render(); }
   if ('mreject' in d) { const t = S.tx.find(x => x.id === ui.sheet), m = matchOf(t); if (m) { t.rejected = [...(t.rejected || []), m.purchaseId]; save(); const n = matchOf(t); toast(n?.purchaseId ? 'Fant et annet mulig kjøp' : 'Koblingen er fjernet'); } return n2(); }
   if ('paste' in d) return openPaste();
@@ -2030,6 +2165,11 @@ document.addEventListener('click', e => {
   if (d.ssub) { ui.sheetCat = d.ssub; return renderSheet(); }
   if ('ssave' in d) return saveSheet();
   if ('sclose' in d) return closeSheet();
+  if ('edittx' in d) return openEditTx(ui.sheet);
+  if ('etsave' in d) return saveTxDate();
+  if ('etreset' in d) return resetTxDate();
+  if ('etdelete' in d) return deleteTx(ui.sheet);
+  if (d.restoretx) return restoreTx(d.restoretx);
   if ('sreset' in d) { const t = S.tx.find(x => x.id === ui.sheet); if (t) { delete t.cat; delete t.link; save(); } closeSheet(); return render(); }
   if ('export' in d) return exportBackup();
   if ('wipe' in d) { if (confirm('Slette alle transaksjoner, regler og budsjett på denne enheten?')) { S = blank(); autoMemo.clear(); save(); render(); toast('Alle data er slettet'); } return; }
@@ -2043,6 +2183,7 @@ document.addEventListener('click', e => {
 document.getElementById('overlay').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.sheet) closeSheet(); });
 document.addEventListener('input', e => {
+  if (e.target.id === 'lkSearch') return lkRefresh();
   if (e.target.id === 'wRate') return wealthHint();
   if (e.target.matches('[data-search]')) {
     ui.q = e.target.value; ui.limit = 60; const pos = e.target.selectionStart; render();
@@ -2051,6 +2192,9 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target;
+  if (el.id === 'remember') { ui.sheetRemember = el.checked; return; }
+  if (el.id === 'oneoff') { ui.sheetOneoff = el.checked; return; }
+  if ('lkchk' in el.dataset) { if (el.checked) ui.lkSel.add(el.value); else ui.lkSel.delete(el.value); return lkSum(); }
   if (el.id === 'wKind') { const r = document.getElementById('wTrackRow'); if (r) r.hidden = el.value !== 'konto'; return wealthHint(); }
   if (el.dataset.budget) { const v = parseInt(el.value.replace(/\D/g, ''), 10); if (v) S.budgets[el.dataset.budget] = v; else delete S.budgets[el.dataset.budget]; save(); render(); }
   if (el.dataset.setting) { S.settings[el.dataset.setting] = el.checked; save(); render(); }
