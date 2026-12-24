@@ -1,10 +1,10 @@
 // Budsjett service worker: appen virker uten nett.
 // Selve appen hentes fra nett når mulig (så oppdateringer kommer med), ellers fra lagret kopi.
-const CACHE = 'budsjett-v5';
+const CACHE = 'budsjett-v6';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE).then(() => c.add('./klassisk.html').catch(() => {}))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
@@ -16,11 +16,11 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') {
     // Nett først for selve appen, lagret kopi hvis offline
     // cache: 'no-store' hopper over nettleserens mellomlager, så en ny versjon fra GitHub kommer med en gang
-    // Klassisk versjon lagres for seg, så den aldri havner på plassen til hovedappen
-    const page = new URL(req.url).pathname.endsWith('/klassisk.html') ? './klassisk.html' : './index.html';
+    // Bare selve appen lagres som forside, ikke eventuelle andre sider
+    const u = new URL(req.url).pathname, main = u.endsWith('/') || u.endsWith('/index.html');
     e.respondWith(fetch(req, { cache: 'no-store' }).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(page, copy)); } return res;
-    }).catch(() => caches.match(page).then(r => r || caches.match('./index.html'))));
+      if (res.ok && main) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); } return res;
+    }).catch(() => caches.match('./index.html')));
     return;
   }
   // Ikoner, manifest og skrifttyper: lagret kopi først, oppdateres i bakgrunnen
