@@ -1047,7 +1047,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = '2026-12-24g';
+const APP_VERSION = '2026-12-24h';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1366,7 +1366,7 @@ function viewPlan() {
 const BOARD = [['bolig', 'Bolig'], ['mat', 'Mat'], ['transport', 'Transport'], ['klaer', 'Klær'], ['annet', 'Annet'], ['gjeld', 'Gjeld']];
 function boardCol(cat) {
   const m = mainOf(cat);
-  if (m === 'finans' || cat === 'transport/billan') return 'gjeld';
+  if (m === 'finans') return 'gjeld'; // usikret gjeld. Boliglån og billån følger boligen og bilen
   return m === 'bolig' || m === 'mat' || m === 'transport' ? m : cat === 'shopping/klaer' ? 'klaer' : 'annet';
 }
 // Bare 1000 og 500, alltid rundet opp
@@ -1412,7 +1412,7 @@ function boardLines() {
   L.push(r >= .25 ? ['glad', 'Her er det orden. Jeg tok med meg tavla for ingenting.', 'smart'] : r >= .12 ? ['glad', `Du sitter igjen med ${kr(left)} i måneden. Godkjent. Jeg er nesten litt skuffet.`, 'smart']
     : r >= .04 ? ['skeptisk:skuldre', `${kr(left)} til overs. Det går rundt, men jeg ville ikke skrytt av det.`, 'begrenset'] : r >= 0 ? ['skeptisk:oppgitt', 'Du går i null. Én tannlegetime, så må jeg hente de røde sedlene.', 'hmm'] : ['trist:streng', `Her går det jo ikke rundt! ${kr(lon)} i røde sedler. Hver eneste måned.`, r < -.2 ? 'liten' : 'raad']);
   if (r < 0) L.push(['trist:streng', 'Røde lapper er ikke penger du har. Det er penger du skylder noen.', 'raad']);
-  const ute = g('mat/restaurant', 'mat/takeaway', 'mat/kafe', 'mat/bar', 'mat/alkohol'), bil = T.F.sum.transport + (s['transport/billan'] || 0), abo = g('abonnement/strommetjenester', 'abonnement/apper', 'abonnement/programvare', 'abonnement/nyheter');
+  const ute = g('mat/restaurant', 'mat/takeaway', 'mat/kafe', 'mat/bar', 'mat/alkohol'), bil = T.F.sum.transport, abo = g('abonnement/strommetjenester', 'abonnement/apper', 'abonnement/programvare', 'abonnement/nyheter');
   const shop = g('shopping/elektronikk', 'shopping/klaer', 'shopping/interior', 'shopping/sport', 'shopping/diverse', 'shopping/bygg'), spill = s['fritid/spill'] || 0, tip = s['fritid/tipping'] || 0, dyr = g('finans/kreditt', 'finans/forbrukslan', 'finans/faktura'), P = [];
   P.push([bil / (T.inc * .15), ['skeptisk:oppgitt', `Bilen koster ${k(bil)} i måneden${T.F.once > 500 ? ', med engangskjøp' : ''}. Den har det bedre enn sparekontoen din.`, 'hmm']]);
   P.push([ute / 1200, [ute > 3000 ? 'trist:streng' : 'skeptisk:streng', `${k(ute)} i måneden på mat og drikke utenom dagligvarer. Du har et kjøkken. Du betaler til og med lån på det.`]]);
@@ -3214,7 +3214,7 @@ function viewHelp() {
     ${h('Avtaler', 'Finnes automatisk når noe trekkes minst to ganger. En avtale flyttes til Avsluttet når trekket uteblir.')}
     ${h('Kommende store trekk', 'Regnet ut fra forrige trekk. Setter du av beløpet hver måned, har du pengene når regningen kommer.')}
     ${h('Bil', 'Verdien synker litt hver dag, regnet fra dagen du sist bekreftet den. Prosenten virker på det som er over laveste verdi, så fallet blir mindre med årene. Hvert halvår spør appen om den fortsatt stemmer.')}
-    ${h('Tavla', 'Snitt per måned for de seks siste hele månedene. Alt rundes opp til nærmeste 500. Røde sedler er penger du bruker utover inntekten. Du kan også dra røde sedler fra Lån for å teste en ny utgift, eller levere dem tilbake dit. Alt som ikke passer i de andre postene, ligger under Annet. Billån ligger under Gjeld. Flytter du sedler, endres bare tavla.')}
+    ${h('Tavla', 'Snitt per måned for de seks siste hele månedene. Alt rundes opp til nærmeste 500. Røde sedler er penger du bruker utover inntekten. Du kan også dra røde sedler fra Lån for å teste en ny utgift, eller levere dem tilbake dit. Alt som ikke passer i de andre postene, ligger under Annet. Boliglån ligger under Bolig og billån under Transport. Gjeld er studielån, kreditt og annen usikret gjeld. Flytter du sedler, endres bare tavla.')}
     ${h('Lån', 'Saldoen du la inn, minus avdrag på betalinger etterpå. Oppgir ikke banken avdraget, regnes det som betaling minus renter.')}
     ${h('Buffer', 'Hvor mange måneder pengene på brukskontoen varer med vanlig forbruk.')}
     ${h('Lønnsslipp', 'PDF-en leses på telefonen, og kan ha én slipp eller mange. Bare tallene lagres, og de må gå opp før slippen legges inn.')}
