@@ -600,7 +600,7 @@ function msgCompat(a, b) {
   const [sh, lo] = A.length <= B.length ? [A, B] : [B, A];
   return sh.every((w, i) => w === lo[i]) || sh.slice().sort().join(' ') === lo.slice().sort().join(' ');
 }
-const EDIT_FIELDS = ['cat', 'oneoff', 'link', 'alias', 'dateEdited', 'origDate', 'logo'];
+const EDIT_FIELDS = ['cat', 'oneoff', 'link', 'alias', 'dateEdited', 'origDate', 'logo', 'memo'];
 function findDupes(list = S.tx) {
   const groups = new Map();
   for (const t of list) { const k = dupKey(t); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
@@ -811,7 +811,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = '2026-12-24b';
+const APP_VERSION = '2026-12-24c';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';

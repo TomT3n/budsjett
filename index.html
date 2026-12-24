@@ -479,6 +479,10 @@ main .acts{background:var(--surface)}
 .hub button[aria-selected="true"],.seg2 button[aria-selected="true"]{background:var(--sel)}
 .setrow:has(.step),.setrow:has(.bdot),.setrow:has(.seg2){min-height:62px} .setrow .seg2{margin-bottom:0}
 .form label[hidden]{display:none}
+.memobox{display:block; width:100%; min-height:48px; max-height:160px; padding:12px 14px; margin:0 0 12px; border:1px solid var(--line); border-radius:14px; background:var(--bg); color:var(--ink); font:inherit; line-height:1.4; resize:none; field-sizing:content; transition:border-color .18s}
+.memobox:focus{outline:0; border-color:var(--accent)}
+.tile .memo{font-size:.76rem; line-height:1.3; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tx .cat .memo{color:var(--ink); overflow:hidden; text-overflow:ellipsis} .txhead .memo{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -791,7 +795,7 @@ function msgCompat(a, b) {
   const [sh, lo] = A.length <= B.length ? [A, B] : [B, A];
   return sh.every((w, i) => w === lo[i]) || sh.slice().sort().join(' ') === lo.slice().sort().join(' ');
 }
-const EDIT_FIELDS = ['cat', 'oneoff', 'link', 'alias', 'dateEdited', 'origDate', 'logo'];
+const EDIT_FIELDS = ['cat', 'oneoff', 'link', 'alias', 'dateEdited', 'origDate', 'logo', 'memo'];
 function findDupes(list = S.tx) {
   const groups = new Map();
   for (const t of list) { const k = dupKey(t); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
@@ -1002,7 +1006,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = 'prøve-7';
+const APP_VERSION = 'prøve-8';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1434,7 +1438,7 @@ function openInsight(i) {
 // ===== Transaksjoner som ruter =====
 function tile(t) {
   const cat = catOf(t), k = kindOf(t, cat), uk = cat === 'ukat/ukat', dot = k === 'exp' ? `<i style="background:${BUCKETS[bucketOf(cat)].c}"></i>` : '';
-  return `<li><button class="tile ${uk ? 'uk' : ''} ${t.amount > 0 ? 'in' : ''}" data-tx="${esc(t.id)}"><span class="r1">${badge(t)}<span class="d">${dot}${shortDate(t.date).replace('.', '')}</span></span><span class="who">${esc(niceName(t))}</span><strong class="num">${t.amount > 0 ? '+' : ''}${kr(t.amount)}</strong></button></li>`;
+  return `<li><button class="tile ${uk ? 'uk' : ''} ${t.amount > 0 ? 'in' : ''}" data-tx="${esc(t.id)}"><span class="r1">${badge(t)}<span class="d">${dot}${shortDate(t.date).replace('.', '')}</span></span><span class="who">${esc(niceName(t))}</span>${t.memo ? `<span class="memo">${esc(t.memo)}</span>` : ''}<strong class="num">${t.amount > 0 ? '+' : ''}${kr(t.amount)}</strong></button></li>`;
 }
 function tiles(list) { return `<ul class="tiles">${list.map(tile).join('')}</ul>`; }
 
@@ -2079,7 +2083,7 @@ function filteredTx() {
     if (ui.kind === 'transfer' && k !== 'transfer') return false;
     if (ui.kind === 'oneoff' && !t.oneoff) return false;
     if (ui.kind === 'stor' && !bigIds.has(t.id)) return false;
-    if (q && !(niceName(t) + ' ' + t.desc + ' ' + t.msg + ' ' + catLabel(cat) + ' ' + t.amount).toLowerCase().includes(q)) return false;
+    if (q && !(niceName(t) + ' ' + t.desc + ' ' + t.msg + ' ' + (t.memo || '') + ' ' + catLabel(cat) + ' ' + t.amount).toLowerCase().includes(q)) return false;
     return true;
   }).sort((a, b) => b.date.localeCompare(a.date) || a.amount - b.amount);
 }
@@ -2144,7 +2148,7 @@ function viewTx() {
     const cat = catOf(t), uk = cat === 'ukat/ukat';
     html += `<li><button class="tx ${uk ? 'ukat' : ''}" data-tx="${esc(t.id)}">
       ${badge(t)}<span class="who">${esc(niceName(t))}</span><span class="amt num ${t.amount > 0 ? 'pos' : ''}">${t.amount > 0 ? '+' : ''}${kr(t.amount)}</span>
-      <span class="cat">${esc(CATS[mainOf(cat)]?.subs[cat.split('/')[1]] || catLabel(cat))}${noteOf(t) ? ` · ${esc(noteOf(t))}` : ''}${t.oneoff ? ' <span class="flag">engangs</span>' : ''}${matchOf(t) ? ' <span class="flag">antatt</span>' : ''}${refundIndex_.has(t.id) ? ` <span class="flag">din andel ${kr(-t.amount - refundIndex_.get(t.id))}</span>` : ''}</span></button></li>`;
+      <span class="cat">${esc(CATS[mainOf(cat)]?.subs[cat.split('/')[1]] || catLabel(cat))}${t.memo ? ` · <span class="memo">${esc(t.memo)}</span>` : noteOf(t) ? ` · ${esc(noteOf(t))}` : ''}${t.oneoff ? ' <span class="flag">engangs</span>' : ''}${matchOf(t) ? ' <span class="flag">antatt</span>' : ''}${refundIndex_.has(t.id) ? ` <span class="flag">din andel ${kr(-t.amount - refundIndex_.get(t.id))}</span>` : ''}</span></button></li>`;
   }
   if (open) html += '</ul>';
   if (list.length > ui.limit) html += `<button class="more" data-more>Vis flere (${list.length - ui.limit} igjen)</button>`;
@@ -2930,7 +2934,7 @@ function viewHelp() {
 function shortDate(iso) { return new Date(iso + 'T12:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' }); }
 function txHead(t) {
   return `<div class="txhead">${ui.review ? badge(t, "xl") : `<button class="mbtn" data-mk="${esc(t.id)}" aria-label="Navn og logo">${badge(t, "xl")}</button>`}<div><h2>${esc(niceName(t))}</h2><div class="amount num ${t.amount > 0 ? 'pos' : ''}">${t.amount > 0 ? '+' : ''}${fmt2(t.amount)}</div>
-    <div class="muted small">${longDate(realDate(t))}${noteOf(t) ? ` · ${esc(noteOf(t))}` : ''}</div></div></div>`;
+    <div class="muted small">${longDate(realDate(t))}${noteOf(t) ? ` · ${esc(noteOf(t))}` : ''}</div>${ui.review && t.memo ? `<div class="small memo">${esc(t.memo)}</div>` : ''}</div></div>`;
 }
 function fmt2(n) { return (Number.isInteger(n) ? Math.abs(n).toLocaleString('nb-NO') : Math.abs(n).toLocaleString('nb-NO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })).replace(/\u00a0/g, ' ').replace(/^/, n < 0 ? '−' : '') + ' kr'; }
 // Alt banken oppga om transaksjonen
@@ -3003,7 +3007,7 @@ function lkRowsIn(t, q) {
 }
 function lkRowsOut(p, q) {
   const day = realDate(p);
-  const hit = x => !q || `${niceName(x)} ${Math.round(x.amount)} ${noteOf(x)}`.toLowerCase().includes(q);
+  const hit = x => !q || `${niceName(x)} ${Math.round(x.amount)} ${noteOf(x)} ${x.memo || ''}`.toLowerCase().includes(q);
   const rows = S.tx.filter(x => x.amount > 0 && isPersonTransfer(x) && (!x.link || x.link === p.id) && hit(x))
     .map(x => ({ x, d: dayDiff(realDate(x), day) }))
     .filter(o => q || ui.lkSel.has(o.x.id) || (o.d >= -10 && o.d <= 45))
@@ -3112,7 +3116,17 @@ function openPaste() {
     y0 = null;
   });
 })();
+// Kommentaren lagres mens du skriver
+let memoTimer = null, memoDirty = false;
+function setMemo(id, v) {
+  const t = txById(id); if (!t) return; v = v.replace(/\s*\n\s*/g, ' ');
+  if (v.trim()) t.memo = v.trim(); else delete t.memo;
+  memoDirty = true; clearTimeout(memoTimer); memoTimer = setTimeout(flushMemo, 400);
+}
+function flushMemo() { if (memoTimer) { clearTimeout(memoTimer); memoTimer = null; save(); } }
+window.addEventListener('pagehide', flushMemo); document.addEventListener('visibilitychange', () => { if (document.hidden) flushMemo(); });
 function hideSheet() {
+  flushMemo(); if (memoDirty) { memoDirty = false; setTimeout(render); }
   document.getElementById('sheet').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); ui.sheet = null; ui.sheetOpening = false; applyThemeColor();
 }
 function showSheet() {
@@ -3199,7 +3213,7 @@ function renderSheet() {
   if (ui.review) return nextReview();
   const t = S.tx.find(x => x.id === ui.sheet); if (!t) return;
   const nl = S.tx.filter(x => x.link === t.id).length, cat = catOf(t), back = t.amount < 0 ? (kindOf(t) === 'exp' || nl ? 'lkout' : '') : 'lkin';
-  document.getElementById('sheet').innerHTML = `<div class="grip"></div>${txHead(t)}${bigBox(t)}${matchBox(t)}
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div>${txHead(t)}<textarea class="memobox" id="memo" rows="1" maxlength="300" enterkeyhint="done" placeholder="Legg til kommentar" aria-label="Kommentar">${esc(t.memo || '')}</textarea>${bigBox(t)}${matchBox(t)}
     <ul class="acts">
       <li><button data-pick class="go">Kategori<span class="v">${esc(catLabel(cat))}</span></button></li>
       <li><button data-rename class="go">Navn<span class="v">${esc(niceName(t))}</span></button></li>
@@ -3507,8 +3521,10 @@ document.addEventListener('input', e => {
     const s = document.querySelector('[data-search]'); s.focus(); s.setSelectionRange(pos, pos);
   }
 });
+document.addEventListener('keydown', e => { if (e.target.id === 'memo' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 document.addEventListener('input', e => {
   const el = e.target;
+  if (el.id === 'memo') return setMemo(ui.sheet, el.value);
   if (el.id === 'mkQ') { ui.mkQ = el.value; filterMarks(); }
   if (el.id === 'cropZ' && ui.crop) cropZoom(ui.crop.min * Math.pow(ui.crop.max / ui.crop.min, el.value / 100));
   if (el.id === 'cropC' && ui.crop) { ui.crop.bg = el.value; cropDraw(); }
