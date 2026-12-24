@@ -524,6 +524,8 @@ body.onboard{background:#F4B72E; padding:0; overflow:hidden} body.onboard nav.ta
 .adv{display:block; flex:none; height:min(37vmin,168px); width:auto; margin-left:-4px; filter:drop-shadow(1.500px 0 0 #fff) drop-shadow(-1.500px 0 0 #fff) drop-shadow(0 -1.500px 0 #fff) drop-shadow(0 3px 6px rgba(0,0,0,.4))}
 .score .coin{width:20px; height:20px} .score .coin.on{fill:#E0A320} .score .coin circle+circle{fill:#fff}
 .tvgo .adv{height:98px; align-self:flex-end; filter:none; margin:0} .advpick{display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:end; padding:16px 16px 0; overflow:hidden; margin-bottom:14px} .advpick .adv{height:150px; filter:none} .advpick .pig{width:120px} .advpick>div{align-self:center; display:grid; gap:10px; padding-bottom:16px}
+.insrow{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; border-radius:16px; background:var(--surface)} .ins .insrow button{background:none}
+.ins .insok{width:56px; height:100%; min-height:56px; padding:0; display:grid; place-items:center; align-self:stretch} .insok svg{width:32px; height:32px; padding:5px; border-radius:50%; border:1.500px solid var(--line); fill:none; stroke:var(--muted); stroke-width:2.200; stroke-linecap:round; stroke-linejoin:round; transition:background-color .15s,stroke .15s} .insok:active svg,.insok:disabled svg{background:var(--good); border-color:var(--good); stroke:#fff}
 </style>
 </head>
 <body>
@@ -1047,7 +1049,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = '2026-12-24h';
+const APP_VERSION = '2026-12-24i';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1711,16 +1713,26 @@ function insights(m) {
   }
   return out.sort((a, b) => b.w - a.w);
 }
+// Sjekkede punkter skjules. En kategori kommer tilbake hvis den har økt tydelig siden sist.
+function insKey(m, x) { return x.deal ? `d:${x.deal}:${m}` : x.cat ? `c:${x.cat}:${m}` : `t:${x.tx[0]?.id}`; }
+function insSeen(m, x) { const v = (S.seen || {})[insKey(m, x)]; return v != null && !(x.cat && x.k === 'bad' && x.w > v + 300); }
+function checkInsight(i, row) {
+  const x = ui.ins[i]; if (!x) return;
+  const done = () => { mark(); (S.seen = S.seen || {})[insKey(ui.insM, x)] = Math.round(x.w); save(); render(); toast('Sjekket', true); };
+  if (!row || calm.matches) return done();
+  const h = row.offsetHeight; row.style.overflow = 'hidden';
+  row.animate([{ height: h + 'px', opacity: 1, transform: 'none' }, { height: h + 'px', opacity: 0, transform: 'translateX(28px)', offset: .5 }, { height: '0px', opacity: 0, transform: 'translateX(28px)', marginBottom: '-8px' }], { duration: 300, easing: EASE, fill: 'forwards' }).onfinish = done;
+}
 function insightCards(m) {
-  const L = ui.ins = insights(m); if (!L.length) return '';
+  ui.insM = m; const L = ui.ins = insights(m).filter(x => !insSeen(m, x)); if (!L.length) return '';
   const n = ui.insAll ? L.length : 3;
-  return `<div class="section"><div class="section-head"><h2>Verdt å se på</h2></div><div class="ins">${L.slice(0, n).map((x, i) => `<button data-ins="${i}"><i class="${x.k}"></i><span><b>${esc(x.title)}</b>${esc(x.text)}</span></button>`).join('')}</div>
+  return `<div class="section"><div class="section-head"><h2>Verdt å se på</h2></div><div class="ins">${L.slice(0, n).map((x, i) => `<div class="insrow"><button data-ins="${i}"><i class="${x.k}"></i><span><b>${esc(x.title)}</b>${esc(x.text)}</span></button><button class="insok" data-insok="${i}" aria-label="Marker som sjekket: ${esc(x.title)}"><svg viewBox="0 0 24 24"><path d="M6 12.500l4 4 8-9"/></svg></button></div>`).join('')}</div>
     ${L.length > 3 ? `<button class="more flat" data-insall>${ui.insAll ? 'Vis færre' : `Vis ${L.length - 3} til`}</button>` : ''}</div>`;
 }
 function openInsight(i) {
   const x = ui.ins[i]; if (!x) return; ui.sheet = '__ins';
   document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2 class="insh"><i class="${x.k}"></i>${esc(x.title)}</h2><p class="muted" style="margin:4px 0 14px">${esc(x.text)}</p>
-    ${x.tx.length ? tiles(x.tx.slice(0, 9)) : ''}<div class="stack" style="margin-top:14px">${x.cat ? `<button class="btn primary block" data-inscat="${x.cat}">${x.tx.length > 9 ? `Vis alle ${x.tx.length}` : 'Åpne i Aktivitet'}</button>` : ''}${x.deal ? `<button class="btn primary block" data-deal="${esc(x.deal)}">Åpne avtalen</button>` : ''}</div>`;
+    ${x.tx.length ? tiles(x.tx.slice(0, 9)) : ''}<div class="stack" style="margin-top:14px">${x.cat ? `<button class="btn primary block" data-inscat="${x.cat}">${x.tx.length > 9 ? `Vis alle ${x.tx.length}` : 'Åpne i Aktivitet'}</button>` : ''}${x.deal ? `<button class="btn primary block" data-deal="${esc(x.deal)}">Åpne avtalen</button>` : ''}<button class="btn block" data-insok="${i}">Sjekket</button></div>`;
   showSheet();
 }
 
@@ -3207,7 +3219,7 @@ function viewHelp() {
   return `<div class="help">${h('Snitt', 'Bare hele måneder teller. Engangsposter og overføringer holdes utenfor.')}
     ${h('Fritt igjen', 'Inntekt i måneden minus det du har brukt og faste regninger som ikke er trukket ennå. Er ikke lønna kommet, brukes et anslag fra de tre siste månedene.')}
     ${h('Nødvendig og valgfritt', 'Kategoriene er delt i det du må betale og det du i teorien kan kutte. Resten er sparing. Prosentene er av månedens inntekt.')}
-    ${h('Verdt å se på', 'Kategorier og kjøp som skiller seg tydelig fra snittet av de siste månedene.')}
+    ${h('Verdt å se på', 'Kategorier og kjøp som skiller seg tydelig fra snittet av de siste månedene. Haken skjuler punktet. En kategori kommer tilbake hvis den øker mye mer.')}
     ${h('Sparerate', 'Andelen av inntekten som ble igjen: (inn − ut) delt på inn.')}
     ${h('Tilbakebetalinger', 'Penger fra venner trekkes fra kjøpet de hører til, så bare din andel teller. Det samme gjelder returer og utlegg du får igjen på lønna.')}
     ${h('Faste utgifter', 'Regninger som kommer jevnlig og fortsatt løper. De som kommer sjeldnere enn månedlig, fordeles per måned.')}
@@ -3626,7 +3638,7 @@ async function restoreBackup(f) {
     mark();
     if (!confirm(`Erstatte dagens data med ${s.tx.length} transaksjoner fra sikkerhetskopien?`)) return;
     const kl = keepLogos();
-    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, logoV: s.logoV, nameShop: s.nameShop || {}, buckets: s.buckets || {}, plan: s.plan || null };
+    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, seen: s.seen, logoV: s.logoV, nameShop: s.nameShop || {}, buckets: s.buckets || {}, plan: s.plan || null };
     migrate(); resetCaches(); kl(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet', true);
   } catch (e) { toast(e.message); }
 }
@@ -3689,6 +3701,7 @@ document.addEventListener('click', e => {
   if ('free' in d) return openFree();
   if ('monthpick' in d) return openMonths();
   if (d.setmonth) { ui.period = d.setmonth; ui.insAll = false; closeSheet(); return render(); }
+  if (d.insok) { if (ui.sheet) { closeSheet(); return checkInsight(+d.insok); } if (el.disabled) return; el.disabled = true; return checkInsight(+d.insok, el.closest('.insrow')); }
   if (d.ins) return openInsight(+d.ins);
   if ('insall' in d) { ui.insAll = !ui.insAll; return render(); }
   if (d.inscat) { ui.cat = d.inscat; ui.kind = 'alle'; ui.q = ''; closeSheet(); return go('tx'); }
