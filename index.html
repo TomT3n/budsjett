@@ -503,7 +503,6 @@ body.onboard{background:#F4B72E; padding:0; overflow:hidden} body.onboard nav.ta
 .note.own{background:#fff} .note img{display:block; width:100%; height:100%; object-fit:fill}
 .note.red::after{content:''; position:absolute; inset:0; background:#F0281E; mix-blend-mode:multiply; opacity:.8} .note.red{box-shadow:0 1px 2px rgba(0,0,0,.55),0 0 0 1px #A3120B}
 .note.ghost{position:fixed; left:0; top:0; z-index:50; pointer-events:none; box-shadow:0 14px 26px rgba(0,0,0,.55); margin:0!important}
-.tv.enter .note{animation:dropp .42s cubic-bezier(.2,.9,.3,1.1) backwards; animation-delay:calc(var(--i)*30ms + 200ms)} .tv.enter .tvcol:nth-child(n+4) .note{animation-delay:calc(var(--i)*30ms + 420ms)} .tv.enter .tvcol:nth-child(n+7) .note{animation-delay:calc(var(--i)*30ms + 700ms)} @keyframes dropp{from{opacity:0; transform:translateY(-34px) rotate(-9deg)}}
 .tvbar{position:absolute; left:max(12px,env(safe-area-inset-left,0px)); bottom:10px; display:flex; align-items:center; gap:7px} .tvx{flex:none; width:44px; height:44px; border:0; border-radius:50%; background:rgba(42,32,17,.13); color:#2A2011; font-size:1.1rem; display:grid; place-items:center} .tvx .ic{width:22px; height:22px}
 .tvonce{min-height:44px; padding:0 14px; border:0; border-radius:22px; background:rgba(42,32,17,.13); color:#2A2011; font-size:.86rem; font-weight:600; text-decoration:line-through; opacity:.75} .tvonce[aria-pressed="true"]{text-decoration:none; opacity:1; background:#fff}
 .tvper{margin-left:4px; font-size:.8rem; font-weight:600; color:#4A3A14; white-space:nowrap}
@@ -514,6 +513,14 @@ body.onboard{background:#F4B72E; padding:0; overflow:hidden} body.onboard nav.ta
 .notepick{display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:16px} .notepick+.notepick{margin-top:14px} .notepick .btn{grid-column:1 / 3} .notepick .note{aspect-ratio:2.2; height:auto; --nh:76px; margin:0!important}
 .pig{display:block} .pig .hd{transform-origin:80px 115px; animation:nikk 5s ease-in-out infinite} .pig.trist .hd{animation:rist 4.5s ease-in-out infinite}
 @keyframes nikk{0%,80%,100%{transform:none} 86%{transform:translateY(3px) rotate(1.500deg)} 92%{transform:translateY(-1px)}} @keyframes rist{0%,72%,100%{transform:none} 78%,90%{transform:rotate(-3deg)} 84%,96%{transform:rotate(3deg)}}
+.tv .bubble{animation:popp .3s cubic-bezier(.2,.9,.3,1.25)} 
+.bubble{transform-origin:100% 80%}
+.note.off{visibility:hidden} .tvcol.now{z-index:2} .tvcol.now h3{color:#FFD25E} .ph0 .tvcol,.ph1 .tvcol,.ph2 .tvcol{cursor:default}
+.tvstart{position:absolute; left:50%; top:39%; transform:translate(-50%,-50%) rotate(-2deg); min-width:210px; padding:14px 34px 16px; border:0; border-radius:20px; background:#FFD25E; color:#2A2011; font:400 2.7rem/1 Tusj,cursive; box-shadow:0 7px 0 #B97F0C,0 16px 34px rgba(0,0,0,.5); animation:popp .34s cubic-bezier(.2,.9,.3,1.25); transition:transform .12s,box-shadow .12s} .tvstart:active{transform:translate(-50%,calc(-50% + 5px)) rotate(-2deg); box-shadow:0 2px 0 #B97F0C,0 8px 20px rgba(0,0,0,.5)}
+@keyframes popp{from{opacity:0; scale:.7}}
+.tvskip{min-height:44px; padding:0 16px; border:0; border-radius:22px; background:#fff; color:#2A2011; font-size:.86rem; font-weight:600}
+.score{display:flex; gap:4px; margin-top:7px} .score svg{width:25px; height:19px; fill:#D9D6CC} .score svg ellipse+ellipse{fill:#fff} .score .on{fill:#F08CA5} .score .on ellipse+ellipse{fill:#8E3B52}
+.lan{position:absolute; left:5px; right:5px; bottom:5px; padding:5px 5px 6px; border:2px dashed rgba(255,120,110,.75); border-radius:7px} .lan>b{display:block; font:400 1.02rem/1 Tusj,cursive; color:#FF8C82; margin-bottom:4px} .lan .note+.note{margin-top:5px}
 </style>
 </head>
 <body>
@@ -1037,7 +1044,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = '2026-12-24c';
+const APP_VERSION = '2026-12-24e';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1362,21 +1369,45 @@ function boardCol(cat) {
 // Bare 1000 og 500, alltid rundet opp
 const up500 = v => v < 1 ? 0 : Math.ceil(v / 500 - 1e-6) * 500;
 function toNotes(v) { const r = []; v = up500(v); while (v >= 1000) { r.push(1000); v -= 1000; } if (v > 0) r.push(500); return r; }
-const noteSum = a => a.reduce((x, y) => x + y, 0);
+const noteSum = a => a.reduce((x, y) => x + y.d, 0), noteSort = a => a.sort((x, y) => (x.red ? 1 : 0) - (y.red ? 1 : 0) || y.d - x.d);
 function boardFacts() {
   const ms = completeMonths().slice(-6), n = ms.length || 1, cols = Object.fromEntries(BOARD.map(([k]) => [k, {}])), sub = {}, incs = {}; let inc = 0, once = 0;
   for (const t of S.tx) if (ms.includes(t.date.slice(0, 7)) && !(ui.tvPlain && t.oneoff)) { const c = catOf(t); if (kindOf(t, c) === 'inc') incs[c] = (incs[c] || 0) + t.amount / n; }
   for (const m of ms) { const t = totals(m, { noOneoff: !!ui.tvPlain }); inc += t.inc / n; if (!ui.tvPlain) once += ((t.byMain.transport || 0) - (totals(m, { noOneoff: true }).byMain.transport || 0)) / n; for (const [c, v] of Object.entries(t.bySub)) { sub[c] = (sub[c] || 0) + v / n; const o = cols[boardCol(c)]; o[c] = (o[c] || 0) + v / n; } }
   return { ms, inc, once, sub, cols: { ...cols, inntekt: incs }, sum: { inntekt: inc, ...Object.fromEntries(BOARD.map(([k]) => [k, Math.max(0, Object.values(cols[k]).reduce((a, b) => a + b, 0))])) } };
 }
-function boardReset() { const F = boardFacts(); ui.tv = { F, inc: up500(F.inc), cols: Object.fromEntries(BOARD.map(([k]) => [k, toNotes(F.sum[k])])), moved: 0, say: 0, open: null }; }
-function boardLeft() { const T = ui.tv; return T.inc - BOARD.reduce((a, [k]) => a + noteSum(T.cols[k]), 0); }
+// Pengene fordeles i rekkefølge til inntekten er brukt opp. Resten av utgiftene dekkes av røde sedler.
+function boardReset(dealt) {
+  const F = boardFacts(), inc = up500(F.inc), cols = {}; let pot = inc;
+  for (const [k] of BOARD) { cols[k] = []; for (const d of toNotes(F.sum[k])) { if (pot >= d) { cols[k].push({ d }); pot -= d; } else if (pot > 0) { cols[k].push({ d: 500 }, { d: 500, red: true }); pot = 0; } else cols[k].push({ d, red: true }); } noteSort(cols[k]); }
+  cols.over = toNotes(pot).map(d => ({ d }));
+  const deal = []; for (const k of DEAL) cols[k].forEach((o, i) => { o.n = deal.length; deal.push({ k, i, d: o.d, red: o.red }); });
+  const pile = noteSort(deal.filter(x => !x.red).map(x => ({ d: x.d }))); for (const x of deal) if (!x.red) for (let i = pile.length - 1; i >= 0; i--) if (pile[i].n == null && pile[i].d === x.d) { pile[i].n = x.n = deal.indexOf(x); x.src = i; break; }
+  ui.tv = { F, inc, cols, pile, deal, done: dealt ? deal.length : 0, moved: 0, say: 0, open: null, now: null }; ui.tv.net0 = boardNet();
+}
+const DEAL = ['bolig', 'mat', 'transport', 'klaer', 'annet', 'gjeld', 'over'];
+function boardLoan() { return Object.values(ui.tv.cols).flat().reduce((a, x) => a + (x.red ? x.d : 0), 0); }
+function boardNet() { return noteSum(ui.tv.cols.over) - boardLoan(); }
+function boardScore() { const r = ui.tv.inc > 0 ? boardNet() / ui.tv.inc : -1; return r >= .25 ? 6 : r >= .15 ? 5 : r >= .08 ? 4 : r >= .03 ? 3 : r >= 0 ? 2 : 1; }
+// Kort dom over én post mens pengene deles ut
+function postLine(k) {
+  const T = ui.tv, s = T.F.sub, v = T.F.sum[k], p = T.inc > 0 ? v / T.inc : 1, c = T.cols[k], reds = c.filter(x => x.red).length;
+  if (reds) return c.length > reds || k === 'bolig' ? ['trist', 'Stopp en halv. Nå er pengene dine brukt opp. Resten er lån.'] : ['trist', 'Mer på lån. Jeg liker ikke rødfargen i ansiktet ditt.'];
+  const ute = ['mat/restaurant', 'mat/takeaway', 'mat/kafe', 'mat/bar', 'mat/alkohol'].reduce((a, x) => a + (s[x] || 0), 0);
+  if (k === 'bolig') return p <= .2 ? ['glad', 'Så billig? Har du tak?'] : p <= .35 ? ['glad', 'Et sted må du bo. Dette er til å leve med.'] : ['trist', 'Boligen spiser opp lønna di før du får smake.'];
+  if (k === 'mat') return ute > v * .45 ? ['trist', 'Halve matbudsjettet er laget av noen andre.'] : ute > v * .25 ? ['skeptisk', `${Math.round(ute / v * 100)} prosent av maten er kjøpt ferdig laget.`] : p <= .16 ? ['glad', 'Mat må du ha. Dette er helt greit.'] : ['skeptisk', 'Hvor mange er det som bor hos deg?'];
+  if (k === 'transport') return T.F.once > v * .35 ? ['skeptisk', 'Mye av dette er ett stort kjøp. Det teller likevel.'] : p <= .08 ? ['glad', 'Rimelig. Går du overalt?'] : p <= .16 ? ['skeptisk', 'Bilen har fast plass ved matbordet, ser jeg.'] : ['trist', 'Du jobber for bilen. Den jobber ikke for deg.'];
+  if (k === 'klaer') return p <= .02 ? ['glad', 'Nesten ingenting på klær. Det ser man.'] : p <= .06 ? ['skeptisk', 'Skapet er vel fullt snart?'] : ['trist', 'Du har bare to bein. Hvor mange bukser er det?'];
+  if (k === 'annet') return p <= .06 ? ['glad', 'Annet er lite. Det liker jeg.'] : p <= .15 ? ['skeptisk', 'Annet. Her gjemmer alt det rare seg.'] : ['trist', '«Annet» er stedet der penger går for å bli glemt.'];
+  return v < 1 ? ['glad', 'Ingen gjeld? Da er jeg jo arbeidsledig.'] : p <= .1 ? ['skeptisk', 'Den dyreste gjelden først. Alltid.'] : ['trist', 'Du betaler for ting du kjøpte for lenge siden.'];
+}
 // Grisen kommenterer tallene på tavla. [humør, tekst]
 function boardLines() {
-  const T = ui.tv, s = T.F.sub, left = boardLeft(), r = T.inc > 0 ? left / T.inc : -1, k = v => kr(Math.round(v / 10) * 10), g = (...c) => c.reduce((a, x) => a + (s[x] || 0), 0), L = [];
-  if (T.moved) L.push(left < 0 ? ['trist', 'Du flytter sedler, men det er fortsatt røde lapper på tavla.'] : ['glad', `Slik ja. ${kr(left)} til sparing. Nå gjenstår det bare å gjøre det på ordentlig.`]);
+  const T = ui.tv, s = T.F.sub, left = boardNet(), lon = boardLoan(), spar = noteSum(T.cols.over), r = T.inc > 0 ? left / T.inc : -1, k = v => kr(Math.round(v / 10) * 10), g = (...c) => c.reduce((a, x) => a + (s[x] || 0), 0), L = [];
+  if (T.moved && left !== T.net0) L.push(left > T.net0 ? ['glad', `Slik ja. ${kr(left - T.net0)} bedre hver måned. Nå gjenstår det bare å gjøre det på ordentlig.`] : [left < 0 ? 'trist' : 'skeptisk', `Den endringen koster deg ${kr(T.net0 - left)} i måneden. ${left < 0 ? 'Da går det ikke rundt.' : `Da er det ${kr(left)} igjen.`}`]);
+  if (lon && spar) L.push(['skeptisk', `Du låner ${kr(lon)} mens ${kr(spar)} ligger i sparing. Bruk dine egne penger først.`]);
   L.push(r >= .25 ? ['glad', 'Her er det orden. Jeg tok med meg tavla for ingenting.'] : r >= .12 ? ['glad', `Du sitter igjen med ${kr(left)} i måneden. Godkjent. Jeg er nesten litt skuffet.`]
-    : r >= .04 ? ['skeptisk', `${kr(left)} til overs. Det går rundt, men jeg ville ikke skrytt av det.`] : r >= 0 ? ['skeptisk', 'Du går i null. Én tannlegetime, så må jeg hente de røde sedlene.'] : ['trist', `Her går det jo ikke rundt! ${kr(-left)} i røde sedler. Hver eneste måned.`]);
+    : r >= .04 ? ['skeptisk', `${kr(left)} til overs. Det går rundt, men jeg ville ikke skrytt av det.`] : r >= 0 ? ['skeptisk', 'Du går i null. Én tannlegetime, så må jeg hente de røde sedlene.'] : ['trist', `Her går det jo ikke rundt! ${kr(lon)} i røde sedler. Hver eneste måned.`]);
   if (r < 0) L.push(['trist', 'Røde lapper er ikke penger du har. Det er penger du skylder noen.']);
   const ute = g('mat/restaurant', 'mat/takeaway', 'mat/kafe', 'mat/bar', 'mat/alkohol'), bil = T.F.sum.transport + (s['transport/billan'] || 0), abo = g('abonnement/strommetjenester', 'abonnement/apper', 'abonnement/programvare', 'abonnement/nyheter');
   const shop = g('shopping/elektronikk', 'shopping/klaer', 'shopping/interior', 'shopping/sport', 'shopping/diverse', 'shopping/bygg'), spill = s['fritid/spill'] || 0, tip = s['fritid/tipping'] || 0, dyr = g('finans/kreditt', 'finans/forbrukslan', 'finans/faktura'), P = [];
@@ -1389,7 +1420,7 @@ function boardLines() {
   P.push([dyr / 300, ['trist', `${k(dyr)} i måneden på delbetaling og dyr kreditt. Den betaler du ned først.`]]);
   if (left > 0) P.push([.9, ['glad', `Fortsetter du slik, blir det ${kr(left * 12)} på et år. Pass på at de havner et sted.`]]);
   L.push(...P.filter(x => x[0] >= .75).sort((a, b) => b[0] - a[0]).map(x => x[1]));
-  if (!T.moved) L.push(['skeptisk', 'Ta tak i en seddel og flytt den. På tavla er det gratis.']);
+  if (!T.moved) L.push(['skeptisk', 'Planlegger du noe nytt? Dra en rød seddel fra Lån til posten det gjelder.']);
   return L;
 }
 function pig(m) {
@@ -1406,42 +1437,81 @@ function pig(m) {
 }
 
 const NOTE_TXT = { 1000: 'TUSEN KRONER', 500: 'FEM HUNDRE KRONER' };
-function noteHtml(d, i, step, red) { const own = S.notes?.[d]; return `<i class="note n${d} ${red ? 'red' : ''} ${own ? 'own' : ''}" data-note="${i}" style="${i ? `margin-top:calc(${step}px - var(--nh));` : ''}--r:${((i * 37 + d / 100) % 5 - 2) * .55}deg;--i:${i}">${own ? `<img src="${esc(own)}" alt="">` : `<b>${d}</b><u>${NOTE_TXT[d]}</u><s>${d}</s>`}</i>`; }
+function noteHtml(d, i, step, red, off) { const own = S.notes?.[d]; return `<i class="note n${d} ${red ? 'red' : ''} ${own ? 'own' : ''} ${off ? 'off' : ''}" data-note="${i}" style="${i ? `margin-top:calc(${step}px - var(--nh));` : ''}--r:${((i * 37 + d / 100) % 5 - 2) * .55}deg;--i:${i}">${own ? `<img src="${esc(own)}" alt="">` : `<b>${d}</b><u>${NOTE_TXT[d]}</u><s>${d}</s>`}</i>`; }
 function boardSize() { return [Math.max(innerWidth, innerHeight), Math.min(innerWidth, innerHeight)]; }
 function viewBoard() {
   if (!completeMonths().length) return `<div class="appbar"><button class="backbtn" data-histback aria-label="Tilbake">‹</button><h1>Tavla</h1></div>${emptyState()}`;
-  const enter = lastView?.v !== 'tavle'; if (enter || !ui.tv) boardReset();
-  const T = ui.tv, ms = T.F.ms, left = boardLeft(), L = boardLines(), [mood, say] = L[T.say % L.length], mon = m => MONTHS[+m.slice(5) - 1].slice(0, 3).toLowerCase(), [W, H] = boardSize(), room = H * .74 - 62, nh = Math.min(58, (W - 60) / 8 / 2.2);
-  let used = 0;
-  const col = (k, l, list) => {
-    const step = Math.max(3, Math.min(nh * .4, (room - nh) / Math.max(1, list.length - 1)));
-    const notes = list.map((d, i) => { used += d; return noteHtml(d, i, step, used > T.inc); }).join('');
-    return `<div class="tvcol c-${k}" data-col="${k}" role="button" tabindex="0" aria-label="${l}, ${kr(noteSum(list))}"><h3>${l}</h3><em class="num">${list.length ? kr(noteSum(list)) : ''}</em><div class="hang">${notes}</div></div>`;
+  if (lastView?.v !== 'tavle' || !ui.tv) { boardReset(false); boardStart(); }
+  const T = ui.tv, ms = T.F.ms, L = boardLines(), ph = ui.tvPhase, [mood, say] = ph === 3 ? L[T.say % L.length] : ph === 2 && T.now ? T.now : ['skeptisk', ph === 1 ? 'Da ser vi hva du har drevet med.' : ''], mon = m => MONTHS[+m.slice(5) - 1].slice(0, 3).toLowerCase(), [W, H] = boardSize(), room = H * .74 - 62, nh = Math.min(58, (W - 60) / 8 / 2.2);
+  const col = (k, l, list, extra = '') => {
+    const step = Math.max(2.5, Math.min(nh * .4, (room - nh) / Math.max(1, list.length - 1))), inn = k === 'inntekt';
+    const seen = inn ? list : list.filter(o => ph === 3 || o.n < T.done), notes = list.map((o, i) => noteHtml(o.d, i, step, o.red, inn ? o.n < T.done : !seen.includes(o))).join('');
+    return `<div class="tvcol c-${k}" data-col="${k}" role="button" tabindex="0" aria-label="${l}, ${kr(inn ? T.inc : noteSum(seen))}"><h3>${l}</h3><em class="num">${inn ? kr(T.inc) : ph > 1 && seen.length ? kr(noteSum(seen)) : ''}</em><div class="hang">${notes}</div>${extra}</div>`;
   };
-  const incCol = col('inntekt', 'Inntekt', toNotes(T.inc)); used = 0;
-  const out = Object.fromEntries(BOARD.map(([k, l]) => [k, col(k, l, T.cols[k])])); used = 0; out.over = col('over', 'Sparing', left > 0 ? toNotes(left) : []);
+  const lan = ph === 3 ? `<div class="lan" data-col="lan"><b>Lån</b>${noteHtml(1000, 0, 0, true).replace('data-note="0"', 'data-note="1000"')}${noteHtml(500, 0, 0, true).replace('data-note="0"', 'data-note="500"')}</div>` : '';
+  const incCol = col('inntekt', 'Inntekt', ph === 3 ? [] : T.pile, lan), out = Object.fromEntries([...BOARD, ['over', 'Sparing']].map(([k, l]) => [k, col(k, l, T.cols[k])]));
   const slip = T.open && [['inntekt', 'Inntekt'], ...BOARD].find(x => x[0] === T.open);
-  return `<div class="tv ${enter ? 'enter' : ''}" style="--nh:${nh.toFixed(1)}px"><div class="tvboard"><div class="tvcols">${incCol}${['bolig', 'mat', 'transport', 'klaer', 'over', 'annet', 'gjeld'].map(k => out[k]).join('')}</div></div>
+  return `<div class="tv ph${ph}" style="--nh:${nh.toFixed(1)}px"><div class="tvboard"><div class="tvcols">${incCol}${['bolig', 'mat', 'transport', 'klaer', 'over', 'annet', 'gjeld'].map(k => out[k]).join('')}</div></div>
     <div class="tvbar"><button class="tvx" data-histback aria-label="Lukk">✕</button><button class="tvx" data-tvmute aria-label="${S.settings.tvMute ? 'Slå på lyd' : 'Slå av lyd'}">${svg(S.settings.tvMute ? 'M4 9.500h3.500L12 5.500v13l-4.500-4H4zM16 10l4.500 4.500M20.500 10L16 14.500' : 'M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11')}</button>${T.moved ? '<button class="tvx" data-tvreset aria-label="Nullstill">↺</button>' : ''}
-      <button class="tvonce" data-tvplain="${ui.tvPlain ? '' : '1'}" aria-pressed="${!ui.tvPlain}">Engangskjøp</button>
+      ${ph === 2 ? '<button class="tvskip" data-tvskip>Hopp over</button>' : `<button class="tvonce" data-tvplain="${ui.tvPlain ? '' : '1'}" aria-pressed="${!ui.tvPlain}">Engangskjøp</button>`}
       <span class="tvper">Snitt ${ms.length > 1 ? `${mon(ms[0])}–` : ''}${mon(ms.at(-1))}</span></div>
-    <button class="tvsay" data-tvsay aria-label="Neste kommentar"><span class="bubble" aria-live="polite">${esc(say)}</span>${pig(mood)}</button>
+    <button class="tvsay" data-tvsay aria-label="Neste kommentar">${sayHtml(mood, say, ph === 3 && T.say % L.length === 0)}</button>
+    ${ph === 1 ? '<button class="tvstart" data-tvstart>Start</button>' : ''}
     ${slip ? `<button class="tvslip" data-tvclose aria-label="Lukk"><span class="paper"><b>${slip[1]}</b>${boardRows(slip[0])}</span></button>` : ''}</div>`;
 }
+function sayHtml(mood, say, score) {
+  const n = boardScore(), snout = on => `<svg viewBox="0 0 24 18" class="${on ? 'on' : ''}"><ellipse cx="12" cy="9" rx="11" ry="8"/><ellipse cx="8.500" cy="9" rx="1.700" ry="3"/><ellipse cx="15.500" cy="9" rx="1.700" ry="3"/></svg>`;
+  return `${say ? `<span class="bubble" aria-live="polite">${esc(say)}${score ? `<span class="score" role="img" aria-label="${n} av 6 tryner">${[1, 2, 3, 4, 5, 6].map(i => snout(i <= n)).join('')}</span>` : ''}</span>` : ''}${pig(mood)}`;
+}
+// Deler ut sedlene én etter én fra Inntekt. Lyden følger hver seddel.
+async function boardDeal() {
+  const T = ui.tv, run = T.run = {}, live = () => ui.tab === 'tavle' && ui.tv === T && T.run === run && ui.tvPhase === 2;
+  const wait = ms => new Promise(ok => { const t = setTimeout(ok, ms); T.next = () => { clearTimeout(t); ok(); }; }), at = e => { let x = 0, y = 0; for (const tv = document.querySelector('.tv'); e && e !== tv; e = e.offsetParent) { x += e.offsetLeft + (e.offsetParent?.clientLeft || 0); y += e.offsetTop + (e.offsetParent?.clientTop || 0); } return [x, y]; };
+  if (calm.matches) return boardDone();
+  ui.tvPhase = 2; T.now = ['skeptisk', '']; render(); await wait(350);
+  for (const k of DEAL) {
+    const L = T.deal.filter(x => x.k === k); if (k === 'over' && !L.length) continue; const gap = Math.max(42, Math.min(110, 1150 / Math.max(1, L.length)));
+    if (!live()) return; T.now = ['skeptisk', '']; const sayEl = document.querySelector('.tvsay'); if (sayEl) sayEl.innerHTML = sayHtml('skeptisk', '');
+    document.querySelectorAll('.tvcol.now').forEach(e => e.classList.remove('now')); document.querySelector(`.tvcol.c-${k}`)?.classList.add('now');
+    let sum = 0;
+    for (const x of L) {
+      if (!live()) return;
+      const c = document.querySelector(`.tvcol.c-${k}`), el = c?.querySelectorAll('.note')[x.i], from = x.red ? null : document.querySelectorAll('.c-inntekt .note')[x.src]; if (!el) return;
+      const [x1, y1] = at(el), [x0, y0] = at(from || document.querySelector('.c-inntekt .hang')); T.done++; sum += x.d; const r = getComputedStyle(el).getPropertyValue('--r');
+      from?.classList.add('off'); el.classList.remove('off'); el.animate([{ transform: `translate(${x0 - x1}px,${y0 - y1}px) rotate(-6deg)` }, { transform: `translate(${(x0 - x1) * .45}px,${(y0 - y1) * .45 - 26}px) rotate(5deg) scale(1.08)`, offset: .5 }, { transform: `rotate(${r})` }], { duration: 260, easing: 'cubic-bezier(.3,.1,.3,1)' });
+      boardSound('flick', .235); const em = c.querySelector('em'), v = sum; setTimeout(() => { em.textContent = kr(v); }, 240); await wait(gap);
+    }
+    await wait(L.length ? 320 : 120); if (!live()) return;
+    if (k !== 'over') { T.now = postLine(k); const s = document.querySelector('.tvsay'); if (s) s.innerHTML = sayHtml(...T.now); await wait(1100 + T.now[1].length * 17); }
+  }
+  if (live()) boardDone();
+}
+function boardDone() { const T = ui.tv; T.run = null; T.done = T.deal.length; T.now = null; T.say = 0; ui.tvPhase = 3; render(); boardSay(true); }
 function boardRows(k) {
   const name = c => { const [m, s] = c.split('/'), l = CATS[m]?.subs[s] || catLabel(c); return /^annet$/i.test(l) ? catLabel(c) : l; };
   const o = Object.entries(ui.tv.F.cols[k]).filter(([, v]) => Math.abs(v) >= 1).sort((a, b) => b[1] - a[1]);
   return `<span class="rows">${o.map(([c, v]) => `<span><i>${esc(name(c))}</i><i class="num">${kr(v)}</i></span>`).join('') || '<span><i>Ingenting. Imponerende.</i></span>'}</span><span class="tot"><i>Sum</i><i class="num">${kr(ui.tv.F.sum[k])}</i></span>`;
 }
 function moveNote(from, idx, to) {
-  const T = ui.tv; if (from === to || !to || from === 'inntekt' || to === 'inntekt') return;
-  const d = from === 'over' ? toNotes(boardLeft())[idx] : T.cols[from].splice(idx, 1)[0]; if (!d) return;
-  if (to !== 'over') T.cols[to] = [...T.cols[to], d].sort((a, b) => b - a);
+  const T = ui.tv, back = to === 'inntekt' || to === 'lan'; if (from === to || !to || from === 'inntekt' || (from === 'lan' && back)) return;
+  const o = from === 'lan' ? { d: idx, red: true } : T.cols[from][idx]; if (!o || (back && !o.red)) return; // bare lån kan leveres tilbake
+  if (from !== 'lan') T.cols[from].splice(idx, 1); if (!back) noteSort(T.cols[to]), T.cols[to].push(o), noteSort(T.cols[to]);
   T.moved++; T.say = 0; boardSound('flick'); render();
 }
 
 // Liggende skjerm. Får vi ikke lov til å snu telefonen, tegnes tavla på tvers i stedet.
-let boardOn = false, boardFull = false;
+let boardOn = false, boardFull = false, tvWait = 0, tvSized = 0;
+// Ingenting vises eller spilles før skjermen har sluttet å bevege seg
+function boardStart() {
+  ui.tvPhase = 0; clearInterval(tvWait); clearTimeout(tvWait); const t0 = Date.now(); let imgs = !S.notes;
+  if (!imgs) Promise.all(Object.values(S.notes).map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); })).then(() => { imgs = true; });
+  tvWait = setInterval(() => {
+    if (ui.tab !== 'tavle') return clearInterval(tvWait);
+    const now = Date.now(), age = now - t0, still = now - Math.max(tvSized, t0) > 450, wide = innerWidth > innerHeight;
+    if (document.hidden || !(age > 3000 || (imgs && still && age > (wide ? 800 : 1500)))) return;
+    clearInterval(tvWait); ui.tvPhase = 1; render();
+  }, 60);
+}
 async function boardEnter() {
   boardOn = true; const el = document.documentElement;
   try { if (el.requestFullscreen && !document.fullscreenElement) { await el.requestFullscreen({ navigationUI: 'hide' }); boardFull = true; } } catch (e) {}
@@ -1449,49 +1519,54 @@ async function boardEnter() {
   if (ui.tab !== 'tavle') boardLeave();
 }
 function boardLeave() {
-  boardOn = false; try { speechSynthesis.cancel(); } catch (e) {}
+  boardOn = false; clearInterval(tvWait); clearTimeout(tvWait);
   try { screen.orientation.unlock(); } catch (e) {}
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); boardFull = false;
 }
 // Tilbake-bevegelsen lukker først fullskjerm. Da skal tavla lukkes også.
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && boardFull && ui.tab === 'tavle') { boardFull = false; history.back(); } });
-window.addEventListener('resize', () => { if (ui.tab === 'tavle') render(); });
+window.addEventListener('resize', () => { if (ui.tab === 'tavle') { tvSized = Date.now(); render(); } });
 
-// Lyd lages i appen. Grisen leses opp av telefonens egen norske stemme, om den finnes.
+// All lyd lages i appen, uten opptak og uten stemmer
 let actx = null;
-function boardSound(kind) {
-  if (S.settings.tvMute) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); const t0 = actx.currentTime + .01;
-    const noise = (t, len, f, vol) => { const b = actx.createBuffer(1, actx.sampleRate * len, actx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2); const s = actx.createBufferSource(), q = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = .8; g.gain.value = vol; s.connect(q).connect(g).connect(actx.destination); s.start(t); };
-    const tone = (t, len, f0, f1, type, vol) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + len); };
-    if (kind === 'flick') noise(t0, .07, 2600, .5);
-    if (kind === 'deal') for (let i = 0; i < 14; i++) noise(t0 + .15 + i * .045, .06, 1800 + i * 90, .35);
-    if (kind === 'grynt') for (const [d, f] of [[0, 150], [.17, 120]]) { tone(t0 + d, .14, f, f * .7, 'sawtooth', .16); noise(t0 + d, .14, 500, .5); }
-    if (kind === 'glad') [523, 659, 784, 1047].forEach((f, i) => tone(t0 + i * .08, .28, f, f, 'triangle', .14));
-    if (kind === 'trist') [311, 294, 277, 247].forEach((f, i) => tone(t0 + i * .3, i === 3 ? .9 : .28, f, i === 3 ? f * .92 : f, 'sawtooth', .07));
-  } catch (e) {}
+function playSound(ctx, kind, t0) {
+  const out = ctx.createGain(); out.gain.value = 2.4; out.connect(ctx.destination);
+  const noise = (t, len, f, vol, to = out, q0 = .8) => { const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2); const s = ctx.createBufferSource(), q = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = q0; g.gain.value = vol; s.connect(q).connect(g).connect(to); s.start(t); };
+  const tone = (t, len, f0, f1, type, vol) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len); };
+  // Ett grynt: ru tone gjennom et trangt tryne. p = tonehøyder gjennom gryntet
+  const oink = (t, len, p, vol = .5, rough = 27) => {
+    const o = ctx.createOscillator(), am = ctx.createOscillator(), ag = ctx.createGain(), e = ctx.createGain(), mix = ctx.createGain(); o.type = 'sawtooth';
+    p.forEach((f, i) => i ? o.frequency.linearRampToValueAtTime(f, t + len * i / (p.length - 1)) : o.frequency.setValueAtTime(f, t));
+    am.type = 'square'; am.frequency.value = rough; const depth = ctx.createGain(); depth.gain.value = .38; ag.gain.value = .62; am.connect(depth).connect(ag.gain);
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(1, t + Math.min(.03, len * .2)); e.gain.setValueAtTime(1, t + len * .55); e.gain.exponentialRampToValueAtTime(.001, t + len);
+    o.connect(ag).connect(e); for (const [f, q, v] of [[420, 4, 1.5], [980, 6, 1], [2300, 5, .3]]) { const b = ctx.createBiquadFilter(), g = ctx.createGain(); b.type = 'bandpass'; b.frequency.setValueAtTime(f * .8, t); b.frequency.linearRampToValueAtTime(f * 1.15, t + len * .5); b.Q.value = q; g.gain.value = v; e.connect(b).connect(g).connect(mix); }
+    mix.gain.value = vol; mix.connect(out); o.start(t); o.stop(t + len); am.start(t); am.stop(t + len); noise(t, len, 750, vol * .45, out, 1.5);
+  };
+  if (kind === 'flick') { const v = Math.random(); noise(t0, .05, 1900 + v * 900, .2 + v * .05); noise(t0 + .012, .035, 5200, .07); }
+  if (kind === 'off') oink(t0, .17, [120, 96], .2);
+  if (kind === 'glad') { oink(t0, .13, [150, 190]); oink(t0 + .19, .13, [165, 215]); oink(t0 + .42, .3, [170, 260, 225], .55); [523, 659, 784, 1047].forEach((f, i) => tone(t0 + .85 + i * .08, .3, f, f, 'triangle', .16)); }
+  if (kind === 'skeptisk') { oink(t0, .62, [92, 86, 98, 128], .5, 22); oink(t0 + .8, .16, [118, 96], .5); }
+  if (kind === 'trist') { oink(t0, .2, [130, 105]); oink(t0 + .27, .7, [122, 96, 70], .5, 19); [311, 294, 277, 247].forEach((f, i) => tone(t0 + 1.15 + i * .28, i === 3 ? .95 : .27, f, i === 3 ? f * .9 : f, 'sawtooth', .075)); }
 }
-function boardSpeak(delay = 0) {
-  if (S.settings.tvMute || ui.tab !== 'tavle' || !ui.tv) return; const L = boardLines(), [mood, say] = L[ui.tv.say % L.length], from = ui.tv;
-  setTimeout(() => boardSound('grynt'), delay);
-  setTimeout(() => { try { if (ui.tab !== 'tavle' || ui.tv !== from || S.settings.tvMute) return; const y = window.speechSynthesis, v = y?.getVoices().find(v => /^(nb|no)([-_]|$)/i.test(v.lang)); if (!v) return; y.cancel(); const u = new SpeechSynthesisUtterance(say.replace(/(\d)[\s\u00a0\u202f](?=\d{3})/g, '$1').replace(/[\s\u00a0\u202f]kr\b/g, ' kroner')); u.voice = v; u.lang = v.lang; u.pitch = .75; u.rate = 1; y.speak(u); } catch (e) {} }, delay + 420);
+function boardSound(kind, delay = 0) {
+  if (S.settings.tvMute || !kind) return;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); playSound(actx, kind, actx.currentTime + .005 + delay); } catch (e) {}
 }
-try { window.speechSynthesis?.getVoices(); } catch (e) {}
+function boardSay(full) { if (ui.tab !== 'tavle' || !ui.tv) return; const L = boardLines(); boardSound(full ? L[ui.tv.say % L.length][0] : 'off'); }
 
 // Dra sedler mellom kolonnene, trykk på en kolonne for å se hva som ligger der
 (function dragNotes() {
   const app = document.getElementById('app'); let g = null;
   const at = (x, y) => document.elementFromPoint(x, y)?.closest('.tv [data-col]');
-  const place = (x, y) => { const rot = matchMedia('(orientation:portrait)').matches ? 90 : 0; g.ghost.style.transform = `translate3d(${x - g.w / 2}px,${y - g.h / 2}px,0) rotate(${rot - 4}deg) scale(1.15)`; const c = at(x, y); if (c !== g.c && !c?.matches('.c-inntekt')) { g.c?.classList.remove('over'); c?.classList.add('over'); g.c = c; } g.to = c?.dataset.col; if (!c || g.to === 'inntekt') { g.c?.classList.remove('over'); g.c = null; } };
+  const place = (x, y) => { const rot = matchMedia('(orientation:portrait)').matches ? 90 : 0; g.ghost.style.transform = `translate3d(${x - g.w / 2}px,${y - g.h / 2}px,0) rotate(${rot - 4}deg) scale(1.15)`; const c = at(x, y); const ok = c && (!/inntekt|lan/.test(c.dataset.col) || (g.el.matches('.red') && g.from !== 'lan')); if (!ok) { g.c?.classList.remove('over'); g.c = null; g.to = null; return; } if (c !== g.c) { g.c?.classList.remove('over'); c?.classList.add('over'); g.c = c; } g.to = c?.dataset.col; };
   const lift = () => { g.w = g.el.offsetWidth; g.h = g.el.offsetHeight; g.ghost = g.el.cloneNode(true); g.ghost.className += ' ghost'; g.ghost.style.cssText = `width:${g.w}px;height:${g.h}px;--nh:${g.h}px`; document.body.appendChild(g.ghost); g.el.style.visibility = 'hidden'; navigator.vibrate?.(10); };
   const end = drop => { if (!g) return; const o = g; g = null; document.querySelectorAll('.tv .over').forEach(e => e.classList.remove('over')); if (!o.ghost) return; o.ghost.remove(); o.el.style.visibility = ''; ui.tvDrop = Date.now(); if (drop) moveNote(o.from, o.i, o.to); };
-  app.addEventListener('pointerdown', e => { const n = e.target.closest('.tv .note'); end(); if (n && e.isPrimary && !n.closest('.c-inntekt')) g = { el: n, i: +n.dataset.note, from: n.closest('[data-col]').dataset.col, x: e.clientX, y: e.clientY }; });
+  app.addEventListener('pointerdown', e => { const n = ui.tvPhase === 3 && e.target.closest('.tv .note'); end(); if (n && e.isPrimary) g = { el: n, i: +n.dataset.note, from: n.closest('[data-col]').dataset.col, x: e.clientX, y: e.clientY }; });
   window.addEventListener('pointermove', e => { if (!g) return; if (!g.ghost) { if (Math.hypot(e.clientX - g.x, e.clientY - g.y) < 7) return; lift(); } place(e.clientX, e.clientY); });
   window.addEventListener('pointerup', () => end(true)); window.addEventListener('pointercancel', () => end());
   app.addEventListener('contextmenu', e => { if (e.target.closest('.tv')) e.preventDefault(); });
   const open = c => { if (c.dataset.col === 'over') return; ui.tv.open = c.dataset.col; boardSound('flick'); render(); };
-  app.addEventListener('click', e => { const c = e.target.closest('.tv .tvcol'); if (c && Date.now() - (ui.tvDrop || 0) > 350) open(c); });
+  app.addEventListener('click', e => { if (ui.tab === 'tavle' && ui.tvPhase === 2 && !e.target.closest('.tvbar')) return ui.tv.next?.(); const c = e.target.closest('.tv .tvcol'); if (c && ui.tvPhase === 3 && !e.target.closest('.lan') && Date.now() - (ui.tvDrop || 0) > 350) open(c); });
   app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('.tvcol')) open(e.target); });
 })();
 
@@ -3115,7 +3190,7 @@ function viewHelp() {
     ${h('Avtaler', 'Finnes automatisk når noe trekkes minst to ganger. En avtale flyttes til Avsluttet når trekket uteblir.')}
     ${h('Kommende store trekk', 'Regnet ut fra forrige trekk. Setter du av beløpet hver måned, har du pengene når regningen kommer.')}
     ${h('Bil', 'Verdien synker litt hver dag, regnet fra dagen du sist bekreftet den. Prosenten virker på det som er over laveste verdi, så fallet blir mindre med årene. Hvert halvår spør appen om den fortsatt stemmer.')}
-    ${h('Tavla', 'Snitt per måned for de seks siste hele månedene. Alt rundes opp til nærmeste 500. Røde sedler er penger du bruker utover inntekten. Alt som ikke passer i de andre postene, ligger under Annet. Billån ligger under Gjeld. Flytter du sedler, endres bare tavla.')}
+    ${h('Tavla', 'Snitt per måned for de seks siste hele månedene. Alt rundes opp til nærmeste 500. Røde sedler er penger du bruker utover inntekten. Du kan også dra røde sedler fra Lån for å teste en ny utgift, eller levere dem tilbake dit. Alt som ikke passer i de andre postene, ligger under Annet. Billån ligger under Gjeld. Flytter du sedler, endres bare tavla.')}
     ${h('Lån', 'Saldoen du la inn, minus avdrag på betalinger etterpå. Oppgir ikke banken avdraget, regnes det som betaling minus renter.')}
     ${h('Buffer', 'Hvor mange måneder pengene på brukskontoen varer med vanlig forbruk.')}
     ${h('Lønnsslipp', 'PDF-en leses på telefonen, og kan ha én slipp eller mange. Bare tallene lagres, og de må gå opp før slippen legges inn.')}
@@ -3577,12 +3652,14 @@ document.addEventListener('click', e => {
   }
   if ('undo' in d) { if (!undoBuf) return; S = JSON.parse(undoBuf); undoBuf = null; ui.review = null; resetCaches(); save(); if (ui.sheet) closeSheet(); render(); return toast('Angret'); }
   if ('histback' in d) return history.back();
-  if ('tvsay' in d) { ui.tv.say++; render(); return boardSpeak(); }
-  if ('tvreset' in d) { boardReset(); boardSound('deal'); return render(); }
-  if ('tvplain' in d) { ui.tvPlain = !!d.tvplain; boardReset(); boardSound('deal'); render(); return boardSpeak(700); }
+  if ('tvsay' in d) { if (ui.tvPhase === 2) return ui.tv.next?.(); if (ui.tvPhase < 3) return; ui.tv.say++; render(); return boardSay(); }
+  if ('tvreset' in d) { boardReset(true); boardSound('flick'); return render(); }
+  if ('tvstart' in d) return boardDeal();
+  if ('tvskip' in d) return boardDone();
+  if ('tvplain' in d) { ui.tvPlain = !!d.tvplain; boardReset(ui.tvPhase === 3); render(); return ui.tvPhase === 3 ? boardSay() : undefined; }
   if ('tvclose' in d) { ui.tv.open = null; return render(); }
-  if ('tvmute' in d) { S.settings.tvMute = !S.settings.tvMute; if (S.settings.tvMute) try { speechSynthesis.cancel(); } catch (e) {} save(); render(); return boardSound('flick'); }
-  if (d.tab === 'tavle') { boardEnter(); go('tavle'); boardSound('deal'); setTimeout(() => { if (ui.tab === 'tavle' && ui.tv) boardSound(boardLeft() < 0 ? 'trist' : boardLeft() / ui.tv.inc >= .12 ? 'glad' : ''); }, 1300); return boardSpeak(boardLeft() < 0 ? 3200 : 2000); }
+  if ('tvmute' in d) { S.settings.tvMute = !S.settings.tvMute; if (S.settings.tvMute && actx) { actx.close(); actx = null; } save(); render(); return boardSound('flick'); }
+  if (d.tab === 'tavle') { try { actx = actx || new AudioContext(); actx.resume(); } catch (e) {} boardEnter(); return go('tavle'); }
   if (d.notedel) { mark(); delete S.notes[d.notedel]; save(); render(); return toast('Appens seddel brukes', true); }
   if ('free' in d) return openFree();
   if ('monthpick' in d) return openMonths();
