@@ -521,6 +521,9 @@ body.onboard{background:#F4B72E; padding:0; overflow:hidden} body.onboard nav.ta
 .tvskip{min-height:44px; padding:0 16px; border:0; border-radius:22px; background:#fff; color:#2A2011; font-size:.86rem; font-weight:600}
 .score{display:flex; gap:4px; margin-top:7px} .score svg{width:25px; height:19px; fill:#D9D6CC} .score svg ellipse+ellipse{fill:#fff} .score .on{fill:#F08CA5} .score .on ellipse+ellipse{fill:#8E3B52}
 .lan{position:absolute; left:5px; right:5px; bottom:5px; padding:5px 5px 6px; border:2px dashed rgba(255,120,110,.75); border-radius:7px} .lan>b{display:block; font:400 1.02rem/1 Tusj,cursive; color:#FF8C82; margin-bottom:4px} .lan .note+.note{margin-top:5px}
+.adv{display:block; flex:none; height:min(37vmin,168px); width:auto; margin-left:-4px; filter:drop-shadow(1.500px 0 0 #fff) drop-shadow(-1.500px 0 0 #fff) drop-shadow(0 -1.500px 0 #fff) drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+.score .coin{width:20px; height:20px} .score .coin.on{fill:#E0A320} .score .coin circle+circle{fill:#fff}
+.tvgo .adv{height:98px; align-self:flex-end; filter:none; margin:0} .advpick{display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:end; padding:16px 16px 0; overflow:hidden; margin-bottom:14px} .advpick .adv{height:150px; filter:none} .advpick .pig{width:120px} .advpick>div{align-self:center; display:grid; gap:10px; padding-bottom:16px}
 </style>
 </head>
 <body>
@@ -1044,7 +1047,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = '2026-12-24e';
+const APP_VERSION = '2026-12-24f';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1321,7 +1324,7 @@ function viewSettings() {
       <label class="setrow">Ta med engangsposter i snittet<input type="checkbox" class="sw" data-setting="oneoffInAvg" ${S.settings.oneoffInAvg ? 'checked' : ''}></label>
     </div>
     <ul class="acts">${go('kopi', 'Sikkerhetskopi', S.lastBackup ? `<span class="${old ? 'w' : ''}">${ago(bAge)}</span>` : old ? '<span class="w">Aldri tatt</span>' : '')}</ul>
-    <ul class="acts">${go('merker', 'Logoer', Object.keys(S.imgs || {}).length || '')}${go('sedler', 'Sedler på tavla')}${go('navn', 'Egne navn', n || '')}${go('regler', 'Lærte kategorier', Object.keys(S.rules).length || '')}${go('slettet', 'Slettede transaksjoner', (S.trash || []).length || '')}</ul>
+    <ul class="acts">${go('merker', 'Logoer', Object.keys(S.imgs || {}).length || '')}${go('sedler', 'Sedler og rådgiver')}${go('navn', 'Egne navn', n || '')}${go('regler', 'Lærte kategorier', Object.keys(S.rules).length || '')}${go('slettet', 'Slettede transaksjoner', (S.trash || []).length || '')}</ul>
     <ul class="acts">${go('hjelp', 'Slik regner appen')}</ul>
     <p class="muted small" style="text-align:center;margin-top:16px">Versjon ${APP_VERSION}</p>`;
 }
@@ -1392,37 +1395,39 @@ function boardScore() { const r = ui.tv.inc > 0 ? boardNet() / ui.tv.inc : -1; r
 // Kort dom over én post mens pengene deles ut
 function postLine(k) {
   const T = ui.tv, s = T.F.sub, v = T.F.sum[k], p = T.inc > 0 ? v / T.inc : 1, c = T.cols[k], reds = c.filter(x => x.red).length;
-  if (reds) return c.length > reds || k === 'bolig' ? ['trist', 'Stopp en halv. Nå er pengene dine brukt opp. Resten er lån.'] : ['trist', 'Mer på lån. Jeg liker ikke rødfargen i ansiktet ditt.'];
+  if (reds) return c.length > reds || k === 'bolig' ? ['trist:sjokk', 'Stopp en halv. Nå er pengene dine brukt opp. Resten er lån.'] : ['trist:oppgitt', 'Mer på lån. Jeg liker ikke rødfargen i ansiktet ditt.'];
   const ute = ['mat/restaurant', 'mat/takeaway', 'mat/kafe', 'mat/bar', 'mat/alkohol'].reduce((a, x) => a + (s[x] || 0), 0);
-  if (k === 'bolig') return p <= .2 ? ['glad', 'Så billig? Har du tak?'] : p <= .35 ? ['glad', 'Et sted må du bo. Dette er til å leve med.'] : ['trist', 'Boligen spiser opp lønna di før du får smake.'];
-  if (k === 'mat') return ute > v * .45 ? ['trist', 'Halve matbudsjettet er laget av noen andre.'] : ute > v * .25 ? ['skeptisk', `${Math.round(ute / v * 100)} prosent av maten er kjøpt ferdig laget.`] : p <= .16 ? ['glad', 'Mat må du ha. Dette er helt greit.'] : ['skeptisk', 'Hvor mange er det som bor hos deg?'];
-  if (k === 'transport') return T.F.once > v * .35 ? ['skeptisk', 'Mye av dette er ett stort kjøp. Det teller likevel.'] : p <= .08 ? ['glad', 'Rimelig. Går du overalt?'] : p <= .16 ? ['skeptisk', 'Bilen har fast plass ved matbordet, ser jeg.'] : ['trist', 'Du jobber for bilen. Den jobber ikke for deg.'];
-  if (k === 'klaer') return p <= .02 ? ['glad', 'Nesten ingenting på klær. Det ser man.'] : p <= .06 ? ['skeptisk', 'Skapet er vel fullt snart?'] : ['trist', 'Du har bare to bein. Hvor mange bukser er det?'];
-  if (k === 'annet') return p <= .06 ? ['glad', 'Annet er lite. Det liker jeg.'] : p <= .15 ? ['skeptisk', 'Annet. Her gjemmer alt det rare seg.'] : ['trist', '«Annet» er stedet der penger går for å bli glemt.'];
-  return v < 1 ? ['glad', 'Ingen gjeld? Da er jeg jo arbeidsledig.'] : p <= .1 ? ['skeptisk', 'Den dyreste gjelden først. Alltid.'] : ['trist', 'Du betaler for ting du kjøpte for lenge siden.'];
+  if (k === 'bolig') return p <= .2 ? ['glad:sjokk', 'Så billig? Har du tak?'] : p <= .35 ? ['glad', 'Et sted må du bo. Dette er til å leve med.'] : ['trist:trist', 'Boligen spiser opp lønna di før du får smake.'];
+  if (k === 'mat') return ute > v * .45 ? ['trist:oppgitt', 'Halve matbudsjettet er laget av noen andre.'] : ute > v * .25 ? ['skeptisk:tenker', `${Math.round(ute / v * 100)} prosent av maten er kjøpt ferdig laget.`] : p <= .16 ? ['glad', 'Mat må du ha. Dette er helt greit.'] : ['skeptisk:sjokk', 'Hvor mange er det som bor hos deg?'];
+  if (k === 'transport') return T.F.once > v * .35 ? ['skeptisk:tenker', 'Mye av dette er ett stort kjøp. Det teller likevel.'] : p <= .08 ? ['glad', 'Rimelig. Går du overalt?'] : p <= .16 ? ['skeptisk:skuldre', 'Bilen har fast plass ved matbordet, ser jeg.'] : ['trist:oppgitt', 'Du jobber for bilen. Den jobber ikke for deg.'];
+  if (k === 'klaer') return p <= .02 ? ['glad:skuldre', 'Nesten ingenting på klær. Det ser man.'] : p <= .06 ? ['skeptisk:tenker', 'Skapet er vel fullt snart?'] : ['trist:streng', 'Du har bare to bein. Hvor mange bukser er det?'];
+  if (k === 'annet') return p <= .06 ? ['glad', 'Annet er lite. Det liker jeg.'] : p <= .15 ? ['skeptisk:tenker', 'Annet. Her gjemmer alt det rare seg.'] : ['trist:trist', '«Annet» er stedet der penger går for å bli glemt.'];
+  return v < 1 ? ['glad', 'Ingen gjeld? Da er jeg jo arbeidsledig.'] : p <= .1 ? ['skeptisk:streng', 'Den dyreste gjelden først. Alltid.'] : ['trist:trist', 'Du betaler for ting du kjøpte for lenge siden.'];
 }
 // Grisen kommenterer tallene på tavla. [humør, tekst]
 function boardLines() {
   const T = ui.tv, s = T.F.sub, left = boardNet(), lon = boardLoan(), spar = noteSum(T.cols.over), r = T.inc > 0 ? left / T.inc : -1, k = v => kr(Math.round(v / 10) * 10), g = (...c) => c.reduce((a, x) => a + (s[x] || 0), 0), L = [];
-  if (T.moved && left !== T.net0) L.push(left > T.net0 ? ['glad', `Slik ja. ${kr(left - T.net0)} bedre hver måned. Nå gjenstår det bare å gjøre det på ordentlig.`] : [left < 0 ? 'trist' : 'skeptisk', `Den endringen koster deg ${kr(T.net0 - left)} i måneden. ${left < 0 ? 'Da går det ikke rundt.' : `Da er det ${kr(left)} igjen.`}`]);
-  if (lon && spar) L.push(['skeptisk', `Du låner ${kr(lon)} mens ${kr(spar)} ligger i sparing. Bruk dine egne penger først.`]);
+  if (T.moved && left !== T.net0) L.push(left > T.net0 ? ['glad', `Slik ja. ${kr(left - T.net0)} bedre hver måned. Nå gjenstår det bare å gjøre det på ordentlig.`] : [left < 0 ? 'trist:sjokk' : 'skeptisk:tenker', `Den endringen koster deg ${kr(T.net0 - left)} i måneden. ${left < 0 ? 'Da går det ikke rundt.' : `Da er det ${kr(left)} igjen.`}`]);
+  if (lon && spar) L.push(['skeptisk:oppgitt', `Du låner ${kr(lon)} mens ${kr(spar)} ligger i sparing. Bruk dine egne penger først.`]);
   L.push(r >= .25 ? ['glad', 'Her er det orden. Jeg tok med meg tavla for ingenting.'] : r >= .12 ? ['glad', `Du sitter igjen med ${kr(left)} i måneden. Godkjent. Jeg er nesten litt skuffet.`]
-    : r >= .04 ? ['skeptisk', `${kr(left)} til overs. Det går rundt, men jeg ville ikke skrytt av det.`] : r >= 0 ? ['skeptisk', 'Du går i null. Én tannlegetime, så må jeg hente de røde sedlene.'] : ['trist', `Her går det jo ikke rundt! ${kr(lon)} i røde sedler. Hver eneste måned.`]);
-  if (r < 0) L.push(['trist', 'Røde lapper er ikke penger du har. Det er penger du skylder noen.']);
+    : r >= .04 ? ['skeptisk:skuldre', `${kr(left)} til overs. Det går rundt, men jeg ville ikke skrytt av det.`] : r >= 0 ? ['skeptisk:oppgitt', 'Du går i null. Én tannlegetime, så må jeg hente de røde sedlene.'] : ['trist:streng', `Her går det jo ikke rundt! ${kr(lon)} i røde sedler. Hver eneste måned.`]);
+  if (r < 0) L.push(['trist:streng', 'Røde lapper er ikke penger du har. Det er penger du skylder noen.']);
   const ute = g('mat/restaurant', 'mat/takeaway', 'mat/kafe', 'mat/bar', 'mat/alkohol'), bil = T.F.sum.transport + (s['transport/billan'] || 0), abo = g('abonnement/strommetjenester', 'abonnement/apper', 'abonnement/programvare', 'abonnement/nyheter');
   const shop = g('shopping/elektronikk', 'shopping/klaer', 'shopping/interior', 'shopping/sport', 'shopping/diverse', 'shopping/bygg'), spill = s['fritid/spill'] || 0, tip = s['fritid/tipping'] || 0, dyr = g('finans/kreditt', 'finans/forbrukslan', 'finans/faktura'), P = [];
-  P.push([bil / (T.inc * .15), ['skeptisk', `Bilen koster ${k(bil)} i måneden${T.F.once > 500 ? ', med engangskjøp' : ''}. Den har det bedre enn sparekontoen din.`]]);
-  P.push([ute / 1200, [ute > 3000 ? 'trist' : 'skeptisk', `${k(ute)} i måneden på kafé, restaurant og uteliv. Du har et kjøkken. Du betaler til og med lån på det.`]]);
-  P.push([shop / 1500, ['skeptisk', `Shopping for ${k(shop)} i måneden. Hvor mye av det husker du?`]]);
-  P.push([spill / 400, ['skeptisk', `${k(spill)} i måneden på spill. Får du i det minste rundet dem?`]]);
-  P.push([abo / 250, ['skeptisk', `Abonnementer for ${k(abo)} i måneden. Når brukte du alle sammen sist?`]]);
-  P.push([tip > 0 ? 1 : 0, ['trist', `${k(tip)} i måneden på tipping. Det er ikke en pensjonsplan.`]]);
-  P.push([dyr / 300, ['trist', `${k(dyr)} i måneden på delbetaling og dyr kreditt. Den betaler du ned først.`]]);
+  P.push([bil / (T.inc * .15), ['skeptisk:oppgitt', `Bilen koster ${k(bil)} i måneden${T.F.once > 500 ? ', med engangskjøp' : ''}. Den har det bedre enn sparekontoen din.`]]);
+  P.push([ute / 1200, [ute > 3000 ? 'trist:streng' : 'skeptisk:streng', `${k(ute)} i måneden på mat og drikke utenom dagligvarer. Du har et kjøkken. Du betaler til og med lån på det.`]]);
+  P.push([shop / 1500, ['skeptisk:tenker', `Shopping for ${k(shop)} i måneden. Hvor mye av det husker du?`]]);
+  P.push([spill / 400, ['skeptisk:skuldre', `${k(spill)} i måneden på spill. Får du i det minste rundet dem?`]]);
+  P.push([abo / 250, ['skeptisk:tenker', `Abonnementer for ${k(abo)} i måneden. Når brukte du alle sammen sist?`]]);
+  P.push([tip > 0 ? 1 : 0, ['trist:trist', `${k(tip)} i måneden på tipping. Det er ikke en pensjonsplan.`]]);
+  P.push([dyr / 300, ['trist:streng', `${k(dyr)} i måneden på delbetaling og dyr kreditt. Den betaler du ned først.`]]);
   if (left > 0) P.push([.9, ['glad', `Fortsetter du slik, blir det ${kr(left * 12)} på et år. Pass på at de havner et sted.`]]);
   L.push(...P.filter(x => x[0] >= .75).sort((a, b) => b[0] - a[0]).map(x => x[1]));
-  if (!T.moved) L.push(['skeptisk', 'Planlegger du noe nytt? Dra en rød seddel fra Lån til posten det gjelder.']);
+  if (!T.moved) L.push(['skeptisk:tenker', 'Planlegger du noe nytt? Dra en rød seddel fra Lån til posten det gjelder.']);
   return L;
 }
+// «humør:uttrykk». Grisen kan tre humør, en egen rådgiver kan ha sju uttrykk.
+function adviser(m) { const [mood, face] = m.split(':'), a = S.adviser, im = a && (a[face] || a[mood === 'skeptisk' ? 'tenker' : mood] || Object.values(a)[0]); return im ? `<img class="adv" src="${esc(im)}" alt="">` : pig(mood); }
 function pig(m) {
   const lid = m === 'glad' ? 0 : m === 'skeptisk' ? 5 : 3, brow = { glad: 'M50 47q9-7 18-2M92 45q9-5 18 2', skeptisk: 'M50 50q9-2 18 2M92 44q9-8 18-4', trist: 'M50 51q8-6 17-9M93 42q9 3 17 9' }[m], mouth = { glad: 'M62 97q18 13 36 0', skeptisk: 'M66 100q13-1 27-5', trist: 'M65 104q15-10 30 0' }[m];
   return `<svg viewBox="0 0 160 172" class="pig ${m}" role="img" aria-label="Sparegris i dress, ${m === 'glad' ? 'fornøyd' : m}">
@@ -1442,7 +1447,7 @@ function boardSize() { return [Math.max(innerWidth, innerHeight), Math.min(inner
 function viewBoard() {
   if (!completeMonths().length) return `<div class="appbar"><button class="backbtn" data-histback aria-label="Tilbake">‹</button><h1>Tavla</h1></div>${emptyState()}`;
   if (lastView?.v !== 'tavle' || !ui.tv) { boardReset(false); boardStart(); }
-  const T = ui.tv, ms = T.F.ms, L = boardLines(), ph = ui.tvPhase, [mood, say] = ph === 3 ? L[T.say % L.length] : ph === 2 && T.now ? T.now : ['skeptisk', ph === 1 ? 'Da ser vi hva du har drevet med.' : ''], mon = m => MONTHS[+m.slice(5) - 1].slice(0, 3).toLowerCase(), [W, H] = boardSize(), room = H * .74 - 62, nh = Math.min(58, (W - 60) / 8 / 2.2);
+  const T = ui.tv, ms = T.F.ms, L = boardLines(), ph = ui.tvPhase, [mood, say] = ph === 3 ? L[T.say % L.length] : ph === 2 && T.now ? T.now : ['skeptisk:tenker', ph === 1 ? 'Da ser vi hva du har drevet med.' : ''], mon = m => MONTHS[+m.slice(5) - 1].slice(0, 3).toLowerCase(), [W, H] = boardSize(), room = H * .74 - 62, nh = Math.min(58, (W - 60) / 8 / 2.2);
   const col = (k, l, list, extra = '') => {
     const step = Math.max(2.5, Math.min(nh * .4, (room - nh) / Math.max(1, list.length - 1))), inn = k === 'inntekt';
     const seen = inn ? list : list.filter(o => ph === 3 || o.n < T.done), notes = list.map((o, i) => noteHtml(o.d, i, step, o.red, inn ? o.n < T.done : !seen.includes(o))).join('');
@@ -1460,18 +1465,18 @@ function viewBoard() {
     ${slip ? `<button class="tvslip" data-tvclose aria-label="Lukk"><span class="paper"><b>${slip[1]}</b>${boardRows(slip[0])}</span></button>` : ''}</div>`;
 }
 function sayHtml(mood, say, score) {
-  const n = boardScore(), snout = on => `<svg viewBox="0 0 24 18" class="${on ? 'on' : ''}"><ellipse cx="12" cy="9" rx="11" ry="8"/><ellipse cx="8.500" cy="9" rx="1.700" ry="3"/><ellipse cx="15.500" cy="9" rx="1.700" ry="3"/></svg>`;
-  return `${say ? `<span class="bubble" aria-live="polite">${esc(say)}${score ? `<span class="score" role="img" aria-label="${n} av 6 tryner">${[1, 2, 3, 4, 5, 6].map(i => snout(i <= n)).join('')}</span>` : ''}</span>` : ''}${pig(mood)}`;
+  const n = boardScore(), snout = on => S.adviser ? `<svg viewBox="0 0 20 20" class="coin ${on ? 'on' : ''}"><circle cx="10" cy="10" r="9"/><circle cx="10" cy="10" r="3"/></svg>` : `<svg viewBox="0 0 24 18" class="${on ? 'on' : ''}"><ellipse cx="12" cy="9" rx="11" ry="8"/><ellipse cx="8.500" cy="9" rx="1.700" ry="3"/><ellipse cx="15.500" cy="9" rx="1.700" ry="3"/></svg>`;
+  return `${say ? `<span class="bubble" aria-live="polite">${esc(say)}${score ? `<span class="score" role="img" aria-label="${n} av 6">${[1, 2, 3, 4, 5, 6].map(i => snout(i <= n)).join('')}</span>` : ''}</span>` : ''}${adviser(mood)}`;
 }
 // Deler ut sedlene én etter én fra Inntekt. Lyden følger hver seddel.
 async function boardDeal() {
   const T = ui.tv, run = T.run = {}, live = () => ui.tab === 'tavle' && ui.tv === T && T.run === run && ui.tvPhase === 2;
   const wait = ms => new Promise(ok => { const t = setTimeout(ok, ms); T.next = () => { clearTimeout(t); ok(); }; }), at = e => { let x = 0, y = 0; for (const tv = document.querySelector('.tv'); e && e !== tv; e = e.offsetParent) { x += e.offsetLeft + (e.offsetParent?.clientLeft || 0); y += e.offsetTop + (e.offsetParent?.clientTop || 0); } return [x, y]; };
   if (calm.matches) return boardDone();
-  ui.tvPhase = 2; T.now = ['skeptisk', '']; render(); await wait(350);
+  ui.tvPhase = 2; T.now = ['skeptisk:tenker', '']; render(); await wait(350);
   for (const k of DEAL) {
     const L = T.deal.filter(x => x.k === k); if (k === 'over' && !L.length) continue; const gap = Math.max(42, Math.min(110, 1150 / Math.max(1, L.length)));
-    if (!live()) return; T.now = ['skeptisk', '']; const sayEl = document.querySelector('.tvsay'); if (sayEl) sayEl.innerHTML = sayHtml('skeptisk', '');
+    if (!live()) return; T.now = ['skeptisk:tenker', '']; const sayEl = document.querySelector('.tvsay'); if (sayEl) sayEl.innerHTML = sayHtml('skeptisk:tenker', '');
     document.querySelectorAll('.tvcol.now').forEach(e => e.classList.remove('now')); document.querySelector(`.tvcol.c-${k}`)?.classList.add('now');
     let sum = 0;
     for (const x of L) {
@@ -1503,8 +1508,8 @@ function moveNote(from, idx, to) {
 let boardOn = false, boardFull = false, tvWait = 0, tvSized = 0;
 // Ingenting vises eller spilles før skjermen har sluttet å bevege seg
 function boardStart() {
-  ui.tvPhase = 0; clearInterval(tvWait); clearTimeout(tvWait); const t0 = Date.now(); let imgs = !S.notes;
-  if (!imgs) Promise.all(Object.values(S.notes).map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); })).then(() => { imgs = true; });
+  ui.tvPhase = 0; clearInterval(tvWait); clearTimeout(tvWait); const t0 = Date.now(); const pics = [...Object.values(S.notes || {}), ...Object.values(S.adviser || {})]; let imgs = !pics.length;
+  if (!imgs) Promise.all(pics.map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); })).then(() => { imgs = true; });
   tvWait = setInterval(() => {
     if (ui.tab !== 'tavle') return clearInterval(tvWait);
     const now = Date.now(), age = now - t0, still = now - Math.max(tvSized, t0) > 450, wide = innerWidth > innerHeight;
@@ -1529,7 +1534,7 @@ window.addEventListener('resize', () => { if (ui.tab === 'tavle') { tvSized = Da
 
 // All lyd lages i appen, uten opptak og uten stemmer
 let actx = null;
-function playSound(ctx, kind, t0) {
+function playSound(ctx, kind, t0, plain) {
   const out = ctx.createGain(); out.gain.value = 2.4; out.connect(ctx.destination);
   const noise = (t, len, f, vol, to = out, q0 = .8) => { const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2); const s = ctx.createBufferSource(), q = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = q0; g.gain.value = vol; s.connect(q).connect(g).connect(to); s.start(t); };
   const tone = (t, len, f0, f1, type, vol) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len); };
@@ -1544,13 +1549,15 @@ function playSound(ctx, kind, t0) {
   };
   if (kind === 'flick') { const v = Math.random(); noise(t0, .05, 1900 + v * 900, .2 + v * .05); noise(t0 + .012, .035, 5200, .07); }
   if (kind === 'off') oink(t0, .17, [120, 96], .2);
-  if (kind === 'glad') { oink(t0, .13, [150, 190]); oink(t0 + .19, .13, [165, 215]); oink(t0 + .42, .3, [170, 260, 225], .55); [523, 659, 784, 1047].forEach((f, i) => tone(t0 + .85 + i * .08, .3, f, f, 'triangle', .16)); }
+  if (kind === 'glad' && !plain) { oink(t0, .13, [150, 190]); oink(t0 + .19, .13, [165, 215]); oink(t0 + .42, .3, [170, 260, 225], .55); [523, 659, 784, 1047].forEach((f, i) => tone(t0 + .85 + i * .08, .3, f, f, 'triangle', .16)); }
   if (kind === 'skeptisk') { oink(t0, .62, [92, 86, 98, 128], .5, 22); oink(t0 + .8, .16, [118, 96], .5); }
-  if (kind === 'trist') { oink(t0, .2, [130, 105]); oink(t0 + .27, .7, [122, 96, 70], .5, 19); [311, 294, 277, 247].forEach((f, i) => tone(t0 + 1.15 + i * .28, i === 3 ? .95 : .27, f, i === 3 ? f * .9 : f, 'sawtooth', .075)); }
+  if (plain && kind === 'glad') [523, 659, 784, 1047].forEach((f, i) => tone(t0 + i * .08, .3, f, f, 'triangle', .14));
+  if (plain && kind === 'trist') [311, 294, 277, 247].forEach((f, i) => tone(t0 + i * .28, i === 3 ? .95 : .27, f, i === 3 ? f * .9 : f, 'sawtooth', .065));
+  if (kind === 'trist' && !plain) { oink(t0, .2, [130, 105]); oink(t0 + .27, .7, [122, 96, 70], .5, 19); [311, 294, 277, 247].forEach((f, i) => tone(t0 + 1.15 + i * .28, i === 3 ? .95 : .27, f, i === 3 ? f * .9 : f, 'sawtooth', .075)); }
 }
 function boardSound(kind, delay = 0) {
-  if (S.settings.tvMute || !kind) return;
-  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); playSound(actx, kind, actx.currentTime + .005 + delay); } catch (e) {}
+  if (S.settings.tvMute || !kind) return; kind = kind.split(':')[0]; if (S.adviser && /off|skeptisk/.test(kind)) return; // en rådgiver grynter ikke
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); playSound(actx, kind, actx.currentTime + .005 + delay, !!S.adviser); } catch (e) {}
 }
 function boardSay(full) { if (ui.tab !== 'tavle' || !ui.tv) return; const L = boardLines(); boardSound(full ? L[ui.tv.say % L.length][0] : 'off'); }
 
@@ -1572,7 +1579,12 @@ function boardSay(full) { if (ui.tab !== 'tavle' || !ui.tv) return; const L = bo
 
 // Egne seddelbilder: ligger bare på telefonen og i sikkerhetskopien
 function viewNotes() {
-  return [1000, 500].map(d => `<div class="card notepick" style="--nh:92px">${noteHtml(d, 0, 0, false)}${noteHtml(d, 0, 0, true)}<label class="btn block" for="fileNote${d}">Velg bilde</label><input type="file" id="fileNote${d}" data-notefile="${d}" class="vh" accept="image/*" tabindex="-1">${S.notes?.[d] ? `<button class="btn block" data-notedel="${d}">Appens seddel</button>` : ''}</div>`).join('');
+  return `<div class="card advpick">${adviser('skeptisk:tenker')}<div><b>Rådgiver</b><label class="btn block" for="fileAdv">Hent fra fil</label><input type="file" id="fileAdv" class="vh" accept=".json,application/json,*/*" tabindex="-1">${S.adviser ? '<button class="btn block" data-advdel>Bruk grisen</button>' : ''}</div></div>` + [1000, 500].map(d => `<div class="card notepick" style="--nh:92px">${noteHtml(d, 0, 0, false)}${noteHtml(d, 0, 0, true)}<label class="btn block" for="fileNote${d}">Velg bilde</label><input type="file" id="fileNote${d}" data-notefile="${d}" class="vh" accept="image/*" tabindex="-1">${S.notes?.[d] ? `<button class="btn block" data-notedel="${d}">Appens seddel</button>` : ''}</div>`).join('');
+}
+async function setAdviser(f) {
+  let j; try { j = JSON.parse(await f.text()); } catch (e) { return toast('Kunne ikke lese filen'); }
+  const a = Object.fromEntries(Object.entries(j.faces || {}).filter(([k, v]) => /^[a-z]+$/.test(k) && /^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/.test(v))); if (!Object.keys(a).length) return toast('Filen inneholder ingen rådgiver');
+  mark(); S.adviser = a; if (!save()) { S = JSON.parse(undoBuf); resetCaches(); save(); return toast('Ikke plass til bildene'); } render(); toast('Rådgiveren er på plass', true);
 }
 async function setNote(d, file) {
   let c; try { c = await readImage(file); } catch (e) { return toast('Kunne ikke lese bildet'); }
@@ -1730,7 +1742,7 @@ function viewStart() {
   const D = detectDeals().filter(x => x.state === 'active'), fx = fixedAll().sum, nx = D.filter(x => x.next && x.next >= to).sort((a, b) => a.next.localeCompare(b.next)).slice(0, 3);
   html += `<div class="section"><div class="section-head"><h2>Faste utgifter</h2><button class="link" data-tab="avtaler">Se alle</button></div>
     <button class="card fixcard" data-tab="avtaler"><span class="muted">Per måned</span><strong class="num">${kr(fx)}</strong>${nx.length ? `<ul>${nx.map(x => `<li>${x.tx.length ? badge(x.tx.at(-1), 'sm') : ''}<span>${esc(x.name)}</span><em>${shortDate(x.next)}</em><b class="num">${kr(x.price)}</b></li>`).join('')}</ul>` : ''}</button></div>`;
-  if (completeMonths().length) html += `<button class="tvgo" data-tab="tavle">${pig('skeptisk')}<b>Tåler du<br>tavla?</b>${noteHtml(500, 0, 0)}${noteHtml(1000, 0, 0)}</button>`;
+  if (completeMonths().length) html += `<button class="tvgo" data-tab="tavle">${adviser('skeptisk:tenker')}<b>Tåler du<br>tavla?</b>${noteHtml(500, 0, 0)}${noteHtml(1000, 0, 0)}</button>`;
   return html + '</div>';
 }
 function bucketBars(F) {
@@ -2143,7 +2155,7 @@ async function importLogos(f) {
   render(); toast(`${Object.keys(s.imgs).length} bilder hentet`, true);
 }
 // Logoer på telefonen skal aldri forsvinne når data byttes ut
-function keepLogos() { const o = { notes: S.notes, logos: S.logos, imgs: S.imgs, v: S.logoV, one: S.tx.filter(t => t.logo).map(t => [t.id, t.logo]) }; return () => { migrateLogos(); if (o.notes) S.notes = { ...o.notes, ...(S.notes || {}) }; if (o.v !== 2) return; S.logos = { ...o.logos, ...S.logos }; S.imgs = { ...o.imgs, ...S.imgs }; const m = new Map(S.tx.map(t => [t.id, t])); for (const [id, l] of o.one) { const t = m.get(id); if (t && !t.logo) t.logo = l; } }; }
+function keepLogos() { const o = { notes: S.notes, adviser: S.adviser, logos: S.logos, imgs: S.imgs, v: S.logoV, one: S.tx.filter(t => t.logo).map(t => [t.id, t.logo]) }; return () => { migrateLogos(); if (o.adviser && !S.adviser) S.adviser = o.adviser; if (o.notes) S.notes = { ...o.notes, ...(S.notes || {}) }; if (o.v !== 2) return; S.logos = { ...o.logos, ...S.logos }; S.imgs = { ...o.imgs, ...S.imgs }; const m = new Map(S.tx.map(t => [t.id, t])); for (const [id, l] of o.one) { const t = m.get(id); if (t && !t.logo) t.logo = l; } }; }
 const FIXED_MAINS = new Set(['bolig', 'finans', 'abonnement']);
 const FIXED_CATS = new Set(['transport/billan', 'transport/bilforsikring', 'transport/bilapp', 'utdanning/semester', 'helse/trening']);
 function fixedCosts() {
@@ -3602,7 +3614,7 @@ async function restoreBackup(f) {
     mark();
     if (!confirm(`Erstatte dagens data med ${s.tx.length} transaksjoner fra sikkerhetskopien?`)) return;
     const kl = keepLogos();
-    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, logoV: s.logoV, nameShop: s.nameShop || {}, buckets: s.buckets || {}, plan: s.plan || null };
+    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, logoV: s.logoV, nameShop: s.nameShop || {}, buckets: s.buckets || {}, plan: s.plan || null };
     migrate(); resetCaches(); kl(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet', true);
   } catch (e) { toast(e.message); }
 }
@@ -3615,7 +3627,7 @@ function toast(msg, undo) {
   el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), undo ? 6000 : 3200);
 }
 
-const TITLES = { hjem: 'Hjem', plan: 'Nødvendig og valgfritt', merker: 'Logoer', navn: 'Egne navn', regler: 'Lærte kategorier', slettet: 'Slettede transaksjoner', tavle: 'Tavla', sedler: 'Sedler på tavla', kopi: 'Sikkerhetskopi', oversikt: 'Innsikt', snitt: 'Innsikt', tx: 'Aktivitet', avtaler: 'Innsikt', budsjett: 'Innsikt', formue: 'Formue', data: 'Importer', innst: 'Innstillinger', hjelp: 'Slik regner appen', inntekt: 'Innsikt' };
+const TITLES = { hjem: 'Hjem', plan: 'Nødvendig og valgfritt', merker: 'Logoer', navn: 'Egne navn', regler: 'Lærte kategorier', slettet: 'Slettede transaksjoner', tavle: 'Tavla', sedler: 'Sedler og rådgiver', kopi: 'Sikkerhetskopi', oversikt: 'Innsikt', snitt: 'Innsikt', tx: 'Aktivitet', avtaler: 'Innsikt', budsjett: 'Innsikt', formue: 'Formue', data: 'Importer', innst: 'Innstillinger', hjelp: 'Slik regner appen', inntekt: 'Innsikt' };
 function menuAlert() {
   if (!S.tx.length) return false;
   const bAge = daysSince(S.lastBackup);
@@ -3660,6 +3672,7 @@ document.addEventListener('click', e => {
   if ('tvclose' in d) { ui.tv.open = null; return render(); }
   if ('tvmute' in d) { S.settings.tvMute = !S.settings.tvMute; if (S.settings.tvMute && actx) { actx.close(); actx = null; } save(); render(); return boardSound('flick'); }
   if (d.tab === 'tavle') { try { actx = actx || new AudioContext(); actx.resume(); } catch (e) {} boardEnter(); return go('tavle'); }
+  if ('advdel' in d) { mark(); delete S.adviser; save(); render(); return toast('Grisen er tilbake', true); }
   if (d.notedel) { mark(); delete S.notes[d.notedel]; save(); render(); return toast('Appens seddel brukes', true); }
   if ('free' in d) return openFree();
   if ('monthpick' in d) return openMonths();
@@ -3817,6 +3830,7 @@ document.addEventListener('change', e => {
   if (el.dataset.setting) { S.settings[el.dataset.setting] = el.checked; save(); render(); }
   if ('darktoggle' in el.dataset) { document.documentElement.dataset.theme = el.checked ? 'dark' : 'light'; S.settings.theme = document.documentElement.dataset.theme; save(); applyThemeColor(); }
   if (el.name === 'rnScope' && ui.ed) { ui.ed.scope = el.value; const i = document.getElementById('rnName'); if (i) i.disabled = el.value === 'vipps'; return; }
+  if (el.id === 'fileAdv' && el.files[0]) { setAdviser(el.files[0]); el.value = ''; }
   if (el.dataset.notefile && el.files[0]) { setNote(el.dataset.notefile, el.files[0]); el.value = ''; }
   if (el.id === 'fileMarks' && el.files[0]) { importLogos(el.files[0]); el.value = ''; }
   if (el.id === 'fileLogo' && el.files[0]) { setLogo(el.files[0]); el.value = ''; }
