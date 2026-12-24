@@ -1,7 +1,7 @@
 // Budsjett service worker: appen virker uten nett.
 // Selve appen hentes fra nett når mulig (så oppdateringer kommer med), ellers fra lagret kopi.
-const CACHE = 'budsjett-v6';
-const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const CACHE = 'budsjett-v7';
+const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-mono-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
