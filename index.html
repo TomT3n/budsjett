@@ -1066,7 +1066,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = '2026-12-25e';
+const APP_VERSION = '2026-12-25f';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -3563,9 +3563,9 @@ function lkHeader(t) { return `${t.amount > 0 ? '+' : ''}${kr(t.amount)} · ${es
 function openLinkPicker(mode) {
   const t = S.tx.find(x => x.id === ui.sheet); if (!t) return;
   ui.lkMode = mode;
-  if (mode === 'out') ui.lkSel = new Set(S.tx.filter(x => x.link === t.id).map(x => x.id));
+  if (mode === 'out') ui.lkSel = new Set(refundsFor(t).map(x => x.t.id)), ui.lkGuess = new Set(refundsFor(t).filter(x => !x.confirmed).map(x => x.t.id));
   document.getElementById('sheet').innerHTML = `<div class="grip"></div>
-    <h2>${mode === 'in' ? 'Koble til kjøp' : 'Hvem har betalt tilbake?'}</h2>
+    <h2>${mode === 'in' ? 'Koble til kjøp' : 'Hva fikk du tilbake?'}</h2>
     <p class="muted small" style="margin:0 0 6px">${lkHeader(t)}</p>
     <input class="search" id="lkSearch" type="search" placeholder="Søk etter navn eller beløp" aria-label="Søk">
     <ul class="list" id="lkList" style="margin-top:10px"></ul>
@@ -3580,25 +3580,32 @@ function lkRefresh() {
   lkSum();
 }
 function lkRowsIn(t, q) {
-  const day = realDate(t), paid = refundIndex();
+  const day = realDate(t), paid = refundIndex(), fits = p => (Math.abs(t.amount + p.amount) < .01 ? 2 : 0) + (sameParty(p, t) ? 2 : 0);
   const hit = p => !q || `${niceName(p)} ${Math.round(-p.amount)} ${(-p.amount).toFixed(2).replace('.', ',')}`.toLowerCase().includes(q);
   const rows = S.tx.filter(p => p.amount < 0 && p.id !== t.id && (kindOf(p) === 'exp' || isPersonTransfer(p)) && hit(p))
-    .map(p => ({ p, d: Math.abs(dayDiff(day, realDate(p))) })).filter(o => q || o.d <= 60)
-    .sort((a, b) => a.d - b.d).slice(0, 30);
+    .map(p => ({ p, d: Math.abs(dayDiff(day, realDate(p))) })).filter(o => q || t.link === o.p.id || o.d <= 60 || o.d <= 120 && fits(o.p))
+    .sort((a, b) => (t.link === b.p.id) - (t.link === a.p.id) || fits(b.p) - fits(a.p) || a.d - b.d).slice(0, 30);
   if (!rows.length) return `<li class="muted small" style="padding:14px">Ingen kjøp funnet${q ? '' : ' i nærheten av datoen. Prøv å søke på navn eller beløp.'}</li>`;
   return rows.map(({ p }) => { const pd = paid.get(p.id) || 0;
     return `<li><button class="row cat" data-lkpick="${esc(p.id)}">${badge(p)}
       <span class="name">${esc(niceName(p))}${t.link === p.id ? ' <span class="flag">valgt nå</span>' : ''}</span><span class="num">${kr(p.amount)}</span>
       <span class="spread">${shortDate(realDate(p))} · ${esc(catLabel(catOf(p)))}${pd ? ` · allerede betalt tilbake ${kr(pd)}` : ''}</span></button></li>`; }).join('');
 }
+// Vanlig lønn kan ikke være en tilbakebetaling, men små utbetalinger fra jobben kan være utlegg
+let payMid = null;
+function isSalary(t) {
+  if (!/lønn/i.test(t.type)) return false;
+  if (!payMid || payMid[0] !== S.tx.length) { const a = S.tx.filter(x => x.amount > 0 && /lønn/i.test(x.type)).map(x => x.amount).sort((x, y) => x - y); payMid = [S.tx.length, a[a.length >> 1] || 0]; }
+  return t.amount > payMid[1] * .2;
+}
 function lkRowsOut(p, q) {
-  const day = realDate(p);
+  const day = realDate(p), fits = x => (Math.abs(x.amount + p.amount) < .01 ? 2 : 0) + (sameParty(x, p) ? 2 : 0);
   const hit = x => !q || `${niceName(x)} ${Math.round(x.amount)} ${noteOf(x)} ${x.memo || ''}`.toLowerCase().includes(q);
-  const rows = S.tx.filter(x => x.amount > 0 && isPersonTransfer(x) && (!x.link || x.link === p.id) && hit(x))
+  const rows = S.tx.filter(x => x.amount > 0 && !isSalary(x) && (!x.link || x.link === p.id) && hit(x))
     .map(x => ({ x, d: dayDiff(realDate(x), day) }))
-    .filter(o => q || ui.lkSel.has(o.x.id) || (o.d >= -10 && o.d <= 45))
-    .sort((a, b) => Math.abs(a.d) - Math.abs(b.d)).slice(0, 30);
-  if (!rows.length) return `<li class="muted small" style="padding:14px">Ingen innbetalinger fra personer funnet${q ? '' : ' i nærheten av kjøpsdatoen. Prøv å søke på navn.'}</li>`;
+    .filter(o => q || ui.lkSel.has(o.x.id) || (isPersonTransfer(o.x) ? o.d >= -10 && o.d <= 45 : o.d >= -45 && o.d <= 120 && o.x.amount <= -p.amount * 1.05))
+    .sort((a, b) => ui.lkSel.has(b.x.id) - ui.lkSel.has(a.x.id) || fits(b.x) - fits(a.x) || Math.abs(a.d) - Math.abs(b.d)).slice(0, 30);
+  if (!rows.length) return `<li class="muted small" style="padding:14px">Ingen innbetalinger funnet${q ? '' : ' i nærheten av kjøpsdatoen. Prøv å søke på navn eller beløp.'}</li>`;
   return rows.map(({ x, d }) => { const note = noteOf(x);
     return `<li><label class="check lkrow"><input type="checkbox" data-lkchk value="${esc(x.id)}" ${ui.lkSel.has(x.id) ? 'checked' : ''}><span><b>${esc(niceName(x).replace(/^Vipps fra /, ''))}</b> ${kr(x.amount)}<br>
       <span class="muted small">${shortDate(realDate(x))}${note ? ` · «${esc(note)}»` : ''} · ${d >= 0 ? `${d} dager etter kjøpet` : `${-d} dager før kjøpet`}</span></span></label></li>`; }).join('');
@@ -3615,6 +3622,7 @@ function saveLinks() {
   for (const x of S.tx) {
     if (ui.lkSel.has(x.id)) { x.link = p.id; x.cat = cat; delete x.noMatch; sum += x.amount; }
     else if (x.link === p.id) { delete x.link; delete x.cat; }
+    else if (ui.lkGuess?.has(x.id)) x.rejected = [...new Set([...(x.rejected || []), p.id])]; // appens forslag ble tatt bort
   }
   save(); renderSheet(); render();
   toast(ui.lkSel.size ? `Lagret. Din andel er ${kr(-p.amount - sum)}` : 'Koblingene er fjernet', true);
