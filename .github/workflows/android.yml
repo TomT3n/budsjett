@@ -1,0 +1,460 @@
+# Bygger Android-appen Budsjett og legger den ut som nedlasting. Inneholder ingen personlige data.
+name: Budsjett for Android
+on:
+  push:
+    paths: ['.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: android
+jobs:
+  bygg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Lag filene
+        shell: bash
+        run: |
+          mkdir -p "app/"
+          cat > app/AndroidManifest.xml <<'SLUTT_PAA_FIL'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="no.budsjett.app">
+              <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application android:label="Budsjett" android:icon="@drawable/ikon" android:theme="@style/Tema" android:allowBackup="false" android:usesCleartextTraffic="false">
+                  <activity android:name=".Hoved" android:exported="true" android:launchMode="singleTask" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden" android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                      <intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="budsjett" android:host="bank" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          SLUTT_PAA_FIL
+          mkdir -p "app/assets"
+          cat > app/assets/trumf.js <<'SLUTT_PAA_FIL'
+          // Kjører inne på www.trumf.no og leser kvitteringssidene du selv har tilgang til. Resultatet legges i window.__bk
+          (async () => {
+            const ut = window.__bk = { s: 'gar', steg: 'start', kall: [], n: 0, av: 0 };
+            // Siden sender dataene som JSON inne i teksten, enten rett fram eller med \" i stedet for "
+            const finn = (s, navn) => {
+              for (const raa of [s, s.replace(/\\(["\\])/g, '$1')]) {
+                let p = -1; const m = '"' + navn + '":';
+                while ((p = raa.indexOf(m, p + 1)) >= 0) {
+                  const i = p + m.length; if (raa[i] !== '[' && raa[i] !== '{') continue;
+                  let d = 0, q = false, j = i;
+                  for (; j < raa.length; j++) { const c = raa[j]; if (q) { if (c === '\\') j++; else if (c === '"') q = false; } else if (c === '"') q = true; else if (c === '[' || c === '{') d++; else if ((c === ']' || c === '}') && --d === 0) break; }
+                  try { return JSON.parse(raa.slice(i, j + 1), (k, v) => typeof v === 'string' ? (v === '$undefined' ? undefined : v.replace(/^\$D/, '')) : v); } catch (e) {}
+                }
+              }
+            };
+            const side = async (sti, vis) => {
+              try { const r = await fetch(sti, { headers: { RSC: '1' }, credentials: 'same-origin' }), t = await r.text(); if (ut.kall.length < 12) ut.kall.push(vis + ' ' + r.status + ' ' + t.length); if (r.status >= 500 || r.status === 429) ut.nett = true; return r.ok ? t : ''; }
+              catch (e) { ut.kall.push(vis + ' ' + e.name); ut.nett = true; return ''; }
+            };
+            try {
+              ut.steg = 'liste'; let liste, base = '';
+              for (const b of ['/trumf-profil/kvitteringer', '/profil/kvitteringer']) { liste = finn(await side(b, b), 'transactionsData'); if (liste) { base = b; break; } }
+              if (!liste) { ut.s = ut.nett ? 'feil' : 'ute'; return; }
+              ut.inne = true; const kjent = new Set(window.__kjent || []);
+              const L = liste.filter(t => t.batchId && t.harKvittering !== false && !kjent.has(String(t.batchId))).sort((a, b) => String(b.transaksjonsTidspunkt).localeCompare(String(a.transaksjonsTidspunkt)));
+              ut.steg = 'kvittering'; ut.av = L.length; ut.n = 0; const kv = []; let mangler = 0;
+              for (const t of L) {
+                const k = finn(await side(base + '/' + encodeURIComponent(t.batchId), 'kvittering'), 'purchaseDetails');
+                if (!k) { if (++mangler > 4) break; } else mangler = 0;
+                kv.push({ id: t.batchId, tid: t.transaksjonsTidspunkt, butikk: t.beskrivelse, kjede: t.filterCategory, sum: k && k.belop != null ? k.belop : t.belop, bonus: t.bonus, varer: ((k && k.varelinjer) || []).map(v => ({ navn: v.produktBeskrivelse, ean: v.ean, antall: v.antall, enhet: v.enhetsType, belop: v.belop, mva: v.momsProsent, rabatt: (v.besparelser || []).reduce((a, x) => a + (+x.belop || 0), 0) || undefined })) });
+                ut.n++; await new Promise(r => setTimeout(r, 700));
+              }
+              ut.fil = { app: 'budsjett-kvitteringer', kilde: 'trumf', kvitteringer: kv.filter(k => k.varer.length) }; ut.s = 'ok';
+            } catch (e) { ut.s = 'feil'; ut.kall.push(e.name); }
+          })();
+          SLUTT_PAA_FIL
+          mkdir -p "app/java/no/budsjett/app"
+          cat > app/java/no/budsjett/app/Hoved.java <<'SLUTT_PAA_FIL'
+          package no.budsjett.app;
+
+          import android.app.Activity;
+          import android.content.ActivityNotFoundException;
+          import android.content.Intent;
+          import android.content.pm.ActivityInfo;
+          import android.graphics.Bitmap;
+          import android.graphics.Color;
+          import android.graphics.Typeface;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.view.Gravity;
+          import android.view.View;
+          import android.view.ViewGroup;
+          import android.webkit.CookieManager;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.RenderProcessGoneDetail;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceError;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.widget.Button;
+          import android.widget.FrameLayout;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import android.widget.Toast;
+
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import org.json.JSONTokener;
+
+          import java.io.ByteArrayOutputStream;
+          import java.io.InputStream;
+          import java.io.OutputStream;
+          import java.nio.charset.StandardCharsets;
+
+          /**
+           * Budsjett for Android. Selve appen er nettsiden, og dataene ligger i appens egen lagring på telefonen.
+           * I tillegg finnes et eget vindu der du logger inn hos kundeklubben på deres egen side. Kvitteringene leses derfra
+           * og gis rett til budsjettet. Ingenting sendes ut av telefonen, og passordet leses aldri.
+           */
+          public class Hoved extends Activity {
+              private static final String VERT = "tomt3n.github.io", STI = "/budsjett/", SIDE = "https://" + VERT + STI + "prove.html";
+              private static final String TRUMF = "https://www.trumf.no/trumf-profil/kvitteringer";
+              private static final int VELG = 1, LAGRE = 2, GRONN = 0xFF0D4A57;
+
+              private final Handler tid = new Handler(Looper.getMainLooper());
+              private FrameLayout rot;
+              private WebView budsjett, klubb;
+              private LinearLayout vindu, tomt;
+              private TextView adresse;
+              private View fullskjerm;
+              private WebChromeClient.CustomViewCallback fullskjermSlutt;
+              private ValueCallback<Uri[]> filsvar;
+              private String filtekst, bankSvar, kjent = "[]", skript = "";
+              private boolean innlogging, sjekker, spurt, klar, reserve, feilet;
+              private int runde; // øker for hver ny side, så gamle svar ikke blandes inn
+
+              @Override
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  skript = les("trumf.js");
+                  rot = new FrameLayout(this); rot.setBackgroundColor(getColor(R.color.bunn));
+                  lagKlubb(); lagBudsjett(); lagTomt();
+                  setContentView(rot);
+                  taImot(getIntent());
+                  budsjett.loadUrl(SIDE);
+              }
+
+              private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+
+              private static void felles(WebView w) {
+                  WebSettings s = w.getSettings();
+                  s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false);
+                  s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); s.setGeolocationEnabled(false);
+              }
+
+              // ---- Budsjettet ----
+              private static boolean egen(String url) {
+                  if (url == null) return false; Uri u = Uri.parse(url);
+                  return "https".equals(u.getScheme()) && VERT.equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith(STI);
+              }
+
+              private void lagBudsjett() {
+                  budsjett = new WebView(this); felles(budsjett); budsjett.setBackgroundColor(getColor(R.color.bunn));
+                  budsjett.getSettings().setMediaPlaybackRequiresUserGesture(false); budsjett.getSettings().setTextZoom(100);
+                  budsjett.setOverScrollMode(View.OVER_SCROLL_NEVER);
+                  budsjett.addJavascriptInterface(new Bro(), "BudsjettApp");
+                  budsjett.setWebViewClient(new WebViewClient() {
+                      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) {
+                          // Bare budsjettet får kjøre her, siden denne visningen har tilgang til broen under
+                          if (!q.isForMainFrame()) return true; if (egen(q.getUrl().toString())) return false; utenfor(q.getUrl()); return true;
+                      }
+                      @Override public void onPageStarted(WebView v, String url, Bitmap i) { feilet = false; klar = false; }
+                      @Override public void onPageFinished(WebView v, String url) {
+                          if (feilet || !egen(url) || tomt.getVisibility() == View.VISIBLE) return; klar = true; v.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT); sendBank();
+                      }
+                      @Override public void onReceivedError(WebView v, WebResourceRequest q, WebResourceError e) {
+                          if (!q.isForMainFrame()) return; feilet = true;
+                          if (!reserve) { reserve = true; tid.postDelayed(() -> { v.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK); v.loadUrl(SIDE); }, 200); } // uten nett: bruk lagret kopi
+                          else { tomt.setVisibility(View.VISIBLE); tomt.bringToFront(); }
+                      }
+                      @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
+                  });
+                  budsjett.setWebChromeClient(new WebChromeClient() {
+                      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> svar, FileChooserParams p) { velgFil(svar, p); return true; }
+                      @Override public void onShowCustomView(View v, CustomViewCallback c) {
+                          if (fullskjerm != null) { c.onCustomViewHidden(); return; }
+                          fullskjerm = v; fullskjermSlutt = c; v.setBackgroundColor(Color.BLACK); rot.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                          setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE); skjulLinjer(true);
+                      }
+                      @Override public void onHideCustomView() { lukkFullskjerm(); }
+                  });
+                  rot.addView(budsjett);
+              }
+
+              @SuppressWarnings("deprecation")
+              private void skjulLinjer(boolean skjul) {
+                  View d = getWindow().getDecorView(); int f = View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+                  d.setSystemUiVisibility(skjul ? d.getSystemUiVisibility() | f : d.getSystemUiVisibility() & ~f);
+              }
+
+              private void lukkFullskjerm() {
+                  if (fullskjerm == null) return; rot.removeView(fullskjerm); fullskjerm = null; skjulLinjer(false); setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                  if (fullskjermSlutt != null) fullskjermSlutt.onCustomViewHidden(); fullskjermSlutt = null;
+              }
+
+              private void lagTomt() {
+                  tomt = new LinearLayout(this); tomt.setOrientation(LinearLayout.VERTICAL); tomt.setGravity(Gravity.CENTER); tomt.setPadding(dp(32), 0, dp(32), 0); tomt.setBackgroundColor(getColor(R.color.bunn)); tomt.setClickable(true); tomt.setVisibility(View.GONE);
+                  TextView t = new TextView(this); t.setText("Ingen kontakt"); t.setTextSize(24); t.setTypeface(Typeface.DEFAULT_BOLD);
+                  Button k = new Button(this); k.setText("Prøv igjen"); k.setAllCaps(false); k.setOnClickListener(v -> { reserve = false; tomt.setVisibility(View.GONE); budsjett.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT); budsjett.loadUrl(SIDE); });
+                  LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(54)); p.topMargin = dp(20); tomt.addView(t); tomt.addView(k, p); rot.addView(tomt);
+              }
+
+              private void svar(JSONObject o) { if (egen(budsjett.getUrl())) budsjett.evaluateJavascript("window.appSvar&&appSvar(" + js(o.toString()) + ")", null); }
+
+              // JSON er gyldig JavaScript, bortsett fra to linjeskifttegn
+              private static String js(String json) { return json.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"); }
+
+              private void svarKlubb(String s, String info) {
+                  try { svar(new JSONObject().put("t", "klubb").put("k", "trumf").put("s", s).put("info", info)); } catch (Exception e) { /* kan ikke skje */ }
+              }
+
+              private void utenfor(Uri u) {
+                  if (!"https".equals(u.getScheme())) return;
+                  try { startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE)); } catch (ActivityNotFoundException e) { /* ingen nettleser */ }
+              }
+
+              /** Det budsjettet kan be telefonen om. Finnes bare i visningen som er låst til budsjettsiden. */
+              private class Bro {
+                  private void trygt(Runnable r) { runOnUiThread(() -> { if (egen(budsjett.getUrl())) r.run(); }); }
+                  @JavascriptInterface public void hent(String k, String ider) { if ("trumf".equals(k)) trygt(() -> { if (innlogging) return; sett(ider); last(TRUMF); }); }
+                  @JavascriptInterface public void koble(String k, String ider) { if ("trumf".equals(k)) trygt(() -> { sett(ider); innlogging = true; vindu.bringToFront(); vindu.setVisibility(View.VISIBLE); last(TRUMF); }); }
+                  @JavascriptInterface public void frakoble(String k) { if ("trumf".equals(k)) trygt(Hoved.this::glemTrumf); }
+                  @JavascriptInterface public void aapne(String url) { trygt(() -> utenfor(Uri.parse(url))); }
+                  @JavascriptInterface public void lagre(String navn, String tekst) { trygt(() -> lagreFil(navn, tekst)); }
+                  @JavascriptInterface public void farge(String hex, boolean mork) { trygt(() -> fargelegg(hex, mork)); }
+              }
+
+              @SuppressWarnings("deprecation")
+              private void fargelegg(String hex, boolean mork) {
+                  int c; try { c = Color.parseColor(hex); } catch (Exception e) { return; }
+                  boolean lys = Color.luminance(c) > .4; View d = getWindow().getDecorView(); int f = d.getSystemUiVisibility();
+                  f = lys ? f | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : f & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR; f = mork ? f & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : f | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                  d.setSystemUiVisibility(f); getWindow().setStatusBarColor(c); int n = mork ? 0xFF22272A : 0xFFF6F5F1; getWindow().setNavigationBarColor(n); rot.setBackgroundColor(n);
+              }
+
+              // ---- Filer ----
+              private void velgFil(ValueCallback<Uri[]> svar, WebChromeClient.FileChooserParams p) {
+                  if (filsvar != null) filsvar.onReceiveValue(null); filsvar = svar; String type = "*/*";
+                  for (String a : p.getAcceptTypes()) { if (a.startsWith("image/")) type = "image/*"; else if (a.startsWith("audio/")) type = "audio/*"; if (!type.equals("*/*")) break; }
+                  Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, p.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE);
+                  try { startActivityForResult(i, VELG); } catch (ActivityNotFoundException e) { filsvar.onReceiveValue(null); filsvar = null; }
+              }
+
+              private void lagreFil(String navn, String tekst) {
+                  filtekst = tekst;
+                  try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, navn.replaceAll("[^A-Za-z0-9._ -]", "")), LAGRE); }
+                  catch (ActivityNotFoundException e) { lagret(false); }
+              }
+
+              private void lagret(boolean ok) { filtekst = null; try { svar(new JSONObject().put("t", "lagret").put("ok", ok)); } catch (Exception e) { /* kan ikke skje */ } }
+
+              @Override
+              protected void onActivityResult(int kode, int res, Intent d) {
+                  if (kode == VELG && filsvar != null) {
+                      Uri[] u = null;
+                      if (res == RESULT_OK && d != null) {
+                          if (d.getClipData() != null) { u = new Uri[d.getClipData().getItemCount()]; for (int i = 0; i < u.length; i++) u[i] = d.getClipData().getItemAt(i).getUri(); }
+                          else if (d.getData() != null) u = new Uri[]{d.getData()};
+                      }
+                      filsvar.onReceiveValue(u); filsvar = null;
+                  } else if (kode == LAGRE) {
+                      boolean ok = false;
+                      if (res == RESULT_OK && d != null && d.getData() != null && filtekst != null) try (OutputStream o = getContentResolver().openOutputStream(d.getData(), "wt")) { o.write(filtekst.getBytes(StandardCharsets.UTF_8)); ok = true; } catch (Exception e) { /* meldes under */ }
+                      lagret(ok);
+                  } else super.onActivityResult(kode, res, d);
+              }
+
+              // ---- Tilbake fra BankID i nettleseren ----
+              private void taImot(Intent i) {
+                  Uri u = i == null ? null : i.getData(); if (u == null || !"budsjett".equals(u.getScheme()) || !"bank".equals(u.getHost())) return;
+                  String d = u.getQueryParameter("d"); if (d != null && d.matches("[A-Za-z0-9_-]{1,20000}")) { bankSvar = d; sendBank(); }
+                  i.setData(null);
+              }
+
+              private void sendBank() { if (!klar || bankSvar == null) return; try { svar(new JSONObject().put("t", "bank").put("d", bankSvar)); } catch (Exception e) { /* kan ikke skje */ } bankSvar = null; }
+
+              @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); taImot(i); }
+
+              // ---- Kundeklubb ----
+              private void lagKlubb() {
+                  vindu = new LinearLayout(this); vindu.setOrientation(LinearLayout.VERTICAL); vindu.setBackgroundColor(Color.WHITE);
+                  LinearLayout linje = new LinearLayout(this); linje.setGravity(Gravity.CENTER_VERTICAL); linje.setPadding(dp(4), dp(4), dp(8), dp(4)); linje.setBackgroundColor(GRONN);
+                  Button lukk = flat("✕"); lukk.setContentDescription("Avbryt"); lukk.setOnClickListener(v -> avbryt());
+                  adresse = new TextView(this); adresse.setTextColor(Color.WHITE); adresse.setTextSize(15); adresse.setSingleLine(true);
+                  Button inne = flat("Jeg er logget inn"); inne.setOnClickListener(v -> { spurt = true; if (paaTrumf(klubb.getUrl())) prov(0); else last(TRUMF); });
+                  linje.addView(lukk, new LinearLayout.LayoutParams(dp(48), dp(48))); linje.addView(adresse, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1)); linje.addView(inne, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48)));
+                  klubb = new WebView(this); felles(klubb); CookieManager.getInstance().setAcceptCookie(true);
+                  klubb.setWebViewClient(new WebViewClient() {
+                      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) { return !"https".equals(q.getUrl().getScheme()); }
+                      @Override public void onPageStarted(WebView v, String url, Bitmap i) { runde++; sjekker = false; String h = Uri.parse(url).getHost(); adresse.setText(h == null ? "" : h); }
+                      @Override public void onPageFinished(WebView v, String url) { if (paaTrumf(url)) prov(1000); else if (!innlogging && url.startsWith("https")) slutt("ute", null, null); }
+                      @Override public void onReceivedError(WebView v, WebResourceRequest q, WebResourceError e) { if (q.isForMainFrame()) { if (innlogging) adresse.setText("Ingen kontakt"); else slutt("feil", "Fikk ikke kontakt med Trumf.", null); } }
+                      @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
+                  });
+                  vindu.addView(linje, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)); vindu.addView(klubb, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+                  rot.addView(vindu);
+              }
+
+              private Button flat(String t) { Button k = new Button(this); k.setText(t); k.setAllCaps(false); k.setTextColor(Color.WHITE); k.setTextSize(15); k.setBackgroundColor(Color.TRANSPARENT); k.setStateListAnimator(null); return k; }
+
+              private static boolean paaTrumf(String url) { if (url == null) return false; Uri u = Uri.parse(url); return "https".equals(u.getScheme()) && ("www.trumf.no".equals(u.getHost()) || "trumf.no".equals(u.getHost())); }
+
+              // Kvitteringer budsjettet har fra før, så de ikke hentes på nytt
+              private void sett(String ider) { try { JSONArray a = new JSONArray(ider), b = new JSONArray(); for (int i = 0; i < a.length() && i < 5000; i++) b.put(String.valueOf(a.get(i))); kjent = b.toString(); } catch (Exception e) { kjent = "[]"; } }
+
+              private void last(String url) { runde++; sjekker = false; klubb.loadUrl(url); }
+
+              private void foran() { budsjett.bringToFront(); budsjett.requestFocus(); }
+
+              private void avbryt() { innlogging = false; runde++; sjekker = false; klubb.stopLoading(); foran(); svarKlubb("avbrutt", null); }
+
+              private void prov(long vent) {
+                  if (sjekker) return; final int r = runde; sjekker = true;
+                  tid.postDelayed(() -> { if (r != runde) return; klubb.evaluateJavascript("window.__kjent=" + js(kjent) + ";" + skript, null); folg(r, 0, -1); }, vent);
+              }
+
+              // Følger hentingen inne på Trumf-siden. Gir opp når det ikke skjer noe på 40 sekunder
+              private void folg(int r, int stille, int forrige) {
+                  tid.postDelayed(() -> {
+                      if (r != runde) return;
+                      klubb.evaluateJavascript("JSON.stringify(window.__bk||null,(k,v)=>k==='fil'?undefined:v)", raa -> {
+                          if (r != runde) return; JSONObject o = objekt(raa); String s = o == null ? "gar" : o.optString("s", "gar"); int n = o == null ? -1 : o.optInt("n");
+                          if (o != null && o.optBoolean("inne") && innlogging) { innlogging = false; CookieManager.getInstance().flush(); foran(); }
+                          if (s.equals("gar")) {
+                              if (stille > 100) { slutt("feil", "Trumf svarte ikke i tide.", null); return; }
+                              if (o != null && o.optBoolean("inne") && n != forrige) try { svar(new JSONObject().put("t", "klubb").put("k", "trumf").put("s", "gar").put("n", n).put("av", o.optInt("av"))); } catch (Exception e) { /* kan ikke skje */ }
+                              folg(r, n == forrige ? stille + 1 : 0, n); return;
+                          }
+                          if (s.equals("ok")) klubb.evaluateJavascript("JSON.stringify(window.__bk.fil)", f -> { if (r == runde) slutt("ok", null, objekt(f)); });
+                          else if (s.equals("ute") && innlogging) { sjekker = false; if (spurt) Toast.makeText(this, "Trumf sier at du ikke er logget inn ennå", Toast.LENGTH_LONG).show(); spurt = false; }
+                          else slutt(s, s.equals("feil") ? "Klarte ikke å lese kvitteringene hos Trumf." : null, null);
+                      });
+                  }, 400);
+              }
+
+              private static JSONObject objekt(String raa) { try { Object v = new JSONTokener(raa).nextValue(); return v instanceof String ? new JSONObject((String) v) : null; } catch (Exception e) { return null; } }
+
+              private void slutt(String s, String info, JSONObject fil) {
+                  runde++; sjekker = false; if (innlogging) { innlogging = false; foran(); }
+                  CookieManager.getInstance().flush(); klubb.loadUrl("about:blank");
+                  try { JSONObject o = new JSONObject().put("t", "klubb").put("k", "trumf").put("s", s); if (info != null) o.put("info", info); if (fil != null) o.put("fil", fil); svar(o); } catch (Exception e) { svarKlubb("feil", "Kvitteringene kunne ikke leses."); }
+              }
+
+              private void glemTrumf() { runde++; sjekker = false; klubb.stopLoading(); klubb.loadUrl("about:blank"); klubb.clearHistory(); klubb.clearFormData(); CookieManager.getInstance().removeAllCookies(ok -> CookieManager.getInstance().flush()); }
+
+              // ---- Android ----
+              private String les(String navn) {
+                  try (InputStream i = getAssets().open(navn)) { ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[8192]; int n; while ((n = i.read(b)) > 0) o.write(b, 0, n); return new String(o.toByteArray(), StandardCharsets.UTF_8); }
+                  catch (Exception e) { return ""; }
+              }
+
+              @SuppressWarnings("deprecation")
+              @Override public void onBackPressed() {
+                  if (fullskjerm != null) { budsjett.evaluateJavascript("document.exitFullscreen&&document.exitFullscreen()", null); lukkFullskjerm(); }
+                  else if (innlogging) { if (klubb.canGoBack()) klubb.goBack(); else avbryt(); }
+                  else if (budsjett.canGoBack()) budsjett.goBack(); else moveTaskToBack(true);
+              }
+
+              @Override protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); }
+
+              @Override protected void onDestroy() { tid.removeCallbacksAndMessages(null); if (filsvar != null) filsvar.onReceiveValue(null); rot.removeAllViews(); budsjett.destroy(); klubb.destroy(); super.onDestroy(); }
+          }
+          SLUTT_PAA_FIL
+          mkdir -p "app/res/drawable"
+          cat > app/res/drawable/ikon.xml <<'SLUTT_PAA_FIL'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+              <path android:fillColor="#0D4A57" android:pathData="M10,0h28a10,10 0,0 1,10 10v28a10,10 0,0 1,-10 10h-28a10,10 0,0 1,-10 -10v-28a10,10 0,0 1,10 -10z" />
+              <path android:fillColor="#FFFFFF" android:pathData="M14,10h20v28l-3.3,-2.6 -3.4,2.6 -3.3,-2.6 -3.3,2.6 -3.4,-2.6 -3.3,2.6z" />
+              <path android:fillColor="#0D4A57" android:pathData="M18,16h12v2h-12zM18,21h12v2h-12zM18,26h7v2h-7z" />
+          </vector>
+          SLUTT_PAA_FIL
+          mkdir -p "app/res/values-night"
+          cat > app/res/values-night/stil.xml <<'SLUTT_PAA_FIL'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="Tema" parent="android:Theme.DeviceDefault.NoActionBar">
+                  <item name="android:isLightTheme">false</item>
+                  <item name="android:statusBarColor">#22272A</item>
+                  <item name="android:navigationBarColor">#22272A</item>
+                  <item name="android:windowLightNavigationBar">false</item>
+                  <item name="android:windowLightStatusBar">false</item>
+                  <item name="android:windowBackground">@color/bunn</item>
+              </style>
+              <color name="bunn">#22272A</color>
+          </resources>
+          SLUTT_PAA_FIL
+          mkdir -p "app/res/values"
+          cat > app/res/values/stil.xml <<'SLUTT_PAA_FIL'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="Tema" parent="android:Theme.DeviceDefault.Light.NoActionBar">
+                  <item name="android:isLightTheme">true</item>
+                  <item name="android:statusBarColor">#F6F5F1</item>
+                  <item name="android:navigationBarColor">#F6F5F1</item>
+                  <item name="android:windowLightNavigationBar">true</item>
+                  <item name="android:windowLightStatusBar">true</item>
+                  <item name="android:windowBackground">@color/bunn</item>
+              </style>
+              <color name="bunn">#F6F5F1</color>
+              <color name="ikonbunn">#175A5E</color>
+          </resources>
+          SLUTT_PAA_FIL
+
+      - name: Bygg appen
+        shell: bash
+        env:
+          SIGNERING: ${{ secrets.SIGNERING }}
+        run: |
+          set -euo pipefail
+          if [ "${#SIGNERING}" -lt 20 ]; then echo "::error::Mangler hemmeligheten SIGNERING (minst 20 tegn). Legg den inn under Settings > Secrets and variables > Actions."; exit 1; fi
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | grep -E '^[0-9.]+$' | sort -V | tail -1)"
+          PL="$ANDROID_HOME/platforms/$(ls "$ANDROID_HOME/platforms" | grep -E '^android-[0-9]+$' | sort -V | tail -1)/android.jar"
+          echo "Bygger med $BT og $PL"
+          # Appikonet er det samme som nettsiden bruker
+          if curl -fsSL -o ikon.png "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/icon-maskable-512.png"; then
+            rm app/res/drawable/ikon.xml; mkdir -p app/res/drawable-nodpi app/res/drawable-anydpi; mv ikon.png app/res/drawable-nodpi/forgrunn.png
+            echo '<?xml version="1.0" encoding="utf-8"?><inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/forgrunn" android:inset="8.5%" />' > app/res/drawable/ikon_inni.xml
+            echo '<?xml version="1.0" encoding="utf-8"?><adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ikonbunn" /><foreground android:drawable="@drawable/ikon_inni" /></adaptive-icon>' > app/res/drawable-anydpi/ikon.xml
+          fi
+          mkdir -p ut/klasser ut/dex ut/gen
+          "$BT/aapt2" compile --dir app/res -o ut/res.zip
+          "$BT/aapt2" link -o ut/base.apk -I "$PL" --manifest app/AndroidManifest.xml -A app/assets --java ut/gen --version-code "$GITHUB_RUN_NUMBER" --version-name "1.$GITHUB_RUN_NUMBER" ut/res.zip
+          javac -encoding UTF-8 --release 11 -cp "$PL" -d ut/klasser $(find app/java ut/gen -name '*.java')
+          "$BT/d8" --release --min-api 29 --lib "$PL" --output ut/dex $(find ut/klasser -name '*.class')
+          (cd ut/dex && zip -q ../base.apk classes.dex)
+          "$BT/zipalign" -f 4 ut/base.apk ut/justert.apk
+          # Samme signatur hver gang, ellers kan ikke appen oppdateres uten å miste dataene. Nøkkelen er låst med passordet i SIGNERING
+          if gh release view signering -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download signering -R "$GITHUB_REPOSITORY" -p signering.p12
+          else
+            keytool -genkeypair -storetype PKCS12 -keystore signering.p12 -storepass:env SIGNERING -alias budsjett -keyalg RSA -keysize 3072 -validity 20000 -dname "CN=Budsjett"
+            gh release create signering signering.p12 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Signering" --notes "Låst nøkkel. Ikke slett: da kan ikke appen oppdateres."
+          fi
+          "$BT/apksigner" sign --ks signering.p12 --ks-type PKCS12 --ks-key-alias budsjett --ks-pass env:SIGNERING --out budsjett.apk ut/justert.apk
+          "$BT/apksigner" verify --print-certs budsjett.apk
+
+      - name: Legg ut nedlasting
+        shell: bash
+        run: |
+          gh release view budsjett-app -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create budsjett-app -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Budsjett for Android" --notes "Last ned budsjett.apk."
+          gh release upload budsjett-app budsjett.apk -R "$GITHUB_REPOSITORY" --clobber
