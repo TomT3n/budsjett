@@ -270,7 +270,7 @@ label.check input{width:20px; height:20px; margin-top:2px; accent-color:var(--ac
 
 /* Bunnmeny */
 nav.tabs{position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--line);
-  display:grid; grid-template-columns:repeat(4,1fr); padding-bottom:env(safe-area-inset-bottom,0px); z-index:10}
+  display:grid; grid-template-columns:repeat(5,1fr); padding-bottom:env(safe-area-inset-bottom,0px); z-index:10}
 nav.tabs button{border:0; background:none; padding:10px 2px 12px; font-size:.74rem; min-width:0; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:3px}
 nav.tabs button svg{width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
 nav.tabs button[aria-current="page"]{color:var(--ink); font-weight:700}
@@ -459,15 +459,34 @@ nav.tabs{--gl:255,255,255; border-radius:30px; padding:5px; isolation:isolate;
 nav.tabs button{position:relative; z-index:1; color:color-mix(in srgb,var(--ink) 74%,transparent); border-radius:25px; transition:color .22s}
 nav.tabs button svg{transition:transform .28s cubic-bezier(.3,1.5,.5,1)} nav.tabs button:active svg{transform:scale(.86)}
 nav.tabs button[aria-current="page"],nav.tabs button[aria-current="page"]:hover{background:none; color:var(--ink)}
-nav.tabs .pill{position:absolute; z-index:0; left:5px; top:5px; bottom:5px; width:calc((100% - 10px)/4); border-radius:25px; background:rgba(20,40,38,.09); box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 0 0 .5px rgba(20,40,38,.06); transform:translateX(calc(var(--at,0)*100%)); transition:transform .38s cubic-bezier(.3,1.18,.4,1)}
+nav.tabs .pill{position:absolute; z-index:0; left:5px; top:5px; bottom:5px; width:calc((100% - 10px)/5); border-radius:25px; background:rgba(20,40,38,.09); box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 0 0 .5px rgba(20,40,38,.06); transform:translateX(calc(var(--at,0)*100%)); transition:transform .38s cubic-bezier(.3,1.18,.4,1)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav.tabs{--gl:66,73,77; box-shadow:0 12px 32px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.2),inset 0 -1px 1px rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.07),0 0 0 .5px rgba(0,0,0,.4)}
   :root:not([data-theme="light"]) nav.tabs .pill{background:rgba(255,255,255,.13); box-shadow:inset 0 1px 1px rgba(255,255,255,.14)}}
 :root[data-theme="dark"] nav.tabs{--gl:66,73,77; box-shadow:0 12px 32px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.2),inset 0 -1px 1px rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.07),0 0 0 .5px rgba(0,0,0,.4)}
 :root[data-theme="dark"] nav.tabs .pill{background:rgba(255,255,255,.13); box-shadow:inset 0 1px 1px rgba(255,255,255,.14)}
 @media (prefers-reduced-transparency:reduce){nav.tabs{background:var(--surface)!important; backdrop-filter:none; -webkit-backdrop-filter:none}}
 
+.mper{grid-template-columns:repeat(3,1fr)} .mkl{grid-template-columns:repeat(3,1fr)}
+.mhode{padding:18px 16px 12px} .mstor{font-size:2.3rem; font-weight:750; letter-spacing:-.035em; line-height:1.15} .mendr{color:var(--muted); font-size:.88rem} .mund{font-size:1.05rem; color:var(--muted)}
+.mgraf{display:grid; grid-template-columns:repeat(var(--n),1fr); gap:5px; height:138px; margin:14px -4px 0} .mgraf button{display:flex; flex-direction:column; justify-content:flex-end; align-items:center; min-width:0; height:138px; padding:0; border:0; background:none; transition:opacity .22s}
+.mgraf .s{display:flex; flex-direction:column; gap:2px; width:100%; max-width:34px; min-height:3px; border-radius:7px; overflow:hidden; background:var(--line)} .mgraf .s i{min-height:0} .mgraf em{flex:none; font-style:normal; font-size:.75rem; line-height:1; padding:8px 0 4px; color:var(--muted)} .mgraf .svak{opacity:.34} .mgraf [aria-pressed="true"] em{color:var(--ink); font-weight:700}
+.mgraf button{--hh:114px} .mgraf .s{max-height:114px}
+.mfor{display:flex; justify-content:space-between; gap:8px; border-top:1px solid var(--line); margin-top:8px; padding-top:11px; font-size:.86rem; color:var(--muted)} .mfor .matdot{margin-right:6px} .mfor b{color:var(--ink); margin-left:6px; font-weight:650}
+.acts .mrad{display:grid; grid-template-columns:1fr auto; gap:3px 12px; padding:11px 34px 11px 14px; position:relative} .acts .mrad::after,.acts .mvare::after{position:absolute; right:14px; top:50%; transform:translateY(-54%); margin:0} .acts .mrad .v{color:var(--ink); font-weight:600} .mrad .mst{align-self:center; height:6px; border-radius:3px; background:var(--tint); overflow:hidden} .mrad .mst i{display:block; height:100%; border-radius:3px} .mrad small{min-width:64px; text-align:right; font-size:.8rem; color:var(--muted); font-variant-numeric:tabular-nums}
+.acts .mvare{position:relative; padding-right:34px} .mvare small{display:block; font-size:.8rem; color:var(--muted); font-weight:400} .mvare .v{color:var(--ink)!important; font-weight:600}
+.mflat{margin:8px -14px -14px; border:0; border-radius:0 0 14px 14px} .more.flat{margin-top:6px}
+.mboks{display:grid; grid-template-columns:repeat(auto-fit,minmax(90px,1fr)); gap:8px; margin-top:10px} .mboks>div{background:var(--surface); border-radius:16px; padding:13px 12px} .mboks b{display:block; font-size:1.3rem; letter-spacing:-.02em; font-weight:700} .mboks span{font-size:.82rem; color:var(--muted)} .mboks b span{font-size:inherit; color:inherit}
+.mfam{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0 12px} .mfam span{color:var(--muted)} .mfam select{max-width:68%; min-height:46px; padding:0 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); font:inherit; font-weight:600}
+.mboks .num,.mrad small,.mrad .v,.mvare .num,.mund,.mfor .num{font-variant-numeric:proportional-nums; font-feature-settings:normal} .naer u.f{opacity:.28}
+.tile .d i.ring{width:15px; height:15px; border-radius:50%; background:conic-gradient(var(--want) var(--a),var(--need) 0); -webkit-mask:radial-gradient(circle,transparent 4px,#000 4.6px); mask:radial-gradient(circle,transparent 4px,#000 4.6px)}
+.kobs-l{list-style:none; margin:0; padding:0; display:grid; gap:10px} .kob{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0 12px; padding:0 16px; background:var(--surface); border-radius:20px} .kobla{display:flex; align-items:center; min-height:84px; padding:0; border:0; background:none; text-align:left; min-width:0}
+.kblogo{display:flex; align-items:center; height:52px; width:136px; max-width:100%} .kblogo img{max-width:100%; max-height:100%; object-fit:contain; object-position:left center; display:block} .kblogo.tekst{font-size:1.3rem; font-weight:750; letter-spacing:-.02em; width:auto} .kblogo.stor{height:64px; width:190px} .kbh{margin:0}
+.kobk{min-height:46px; padding:0 18px; border:0; border-radius:23px; background:var(--accent); color:var(--accent-ink); font-weight:650; transition:transform .18s cubic-bezier(.2,.8,.2,1)} .kobk:active{transform:scale(.96)} .kobs{color:var(--muted); font-weight:600; font-size:.92rem} .kobs i{display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--good); margin-right:8px} .kob.paa .kobs{color:var(--ink)}
+.kobu{grid-column:1/-1; padding:0 0 15px; font-size:.86rem; color:var(--muted)} .kobu .w{color:var(--warn)} .kobst{display:block; height:6px; margin-bottom:8px; border-radius:3px; background:var(--tint); overflow:hidden} .kobst i{display:block; height:100%; border-radius:3px; background:var(--good)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kblogo:not(.tekst){background:#fff; border-radius:12px; padding:7px 10px; width:auto; max-width:150px; box-sizing:border-box}}
+:root[data-theme="dark"] .kblogo:not(.tekst){background:#fff; border-radius:12px; padding:7px 10px; width:auto; max-width:150px; box-sizing:border-box}
 /* Innsikt: alt samlet på én rad */
-.hub{display:grid; grid-template-columns:1.25fr 1fr 1.15fr .95fr .8fr .8fr; gap:2px; padding:4px; margin:0 0 14px; background:var(--tint); border-radius:15px}
+.hub{display:grid; grid-template-columns:repeat(5,1fr); gap:2px; padding:4px; margin:0 0 14px; background:var(--tint); border-radius:15px}
 .hub button{min-height:42px; min-width:0; padding:0 2px; border:0; border-radius:12px; background:none; color:var(--muted); font-size:.88rem; font-weight:600; transition:background-color .2s,color .2s}
 .hub button[aria-selected="true"]{background:var(--surface); color:var(--ink)}
 .appbar{min-height:56px}
@@ -552,6 +571,7 @@ body.onboard{background:#F4B72E; padding:0; overflow:hidden} body.onboard nav.ta
   <button data-tab="hjem"><svg viewBox="0 0 24 24"><path d="M3.500 11L12 4l8.500 7M6 9.500V20h12V9.500"/></svg>Hjem</button>
   <button data-tab="oversikt"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20V9.500"/></svg>Innsikt</button>
   <button data-tab="tx"><svg viewBox="0 0 24 24"><path d="M4.500 4.500h6v6h-6zM13.500 4.500h6v6h-6zM4.500 13.500h6v6h-6zM13.500 13.500h6v6h-6z"/></svg>Aktivitet</button>
+  <button data-tab="mat"><svg viewBox="0 0 24 24"><path d="M3.500 9.500h17l-1.800 9.200a1.600 1.600 0 0 1-1.600 1.300H6.900a1.600 1.600 0 0 1-1.600-1.300zM8 9.500L11 4M16 9.500L13 4M9.500 13v3.500M14.500 13v3.500"/></svg>Mat</button>
   <button data-tab="formue"><svg viewBox="0 0 24 24"><path d="M4 18l5.500-6 4 3.500L20 7M15 7h5v5"/></svg>Formue</button>
 </nav>
 
@@ -559,6 +579,7 @@ body.onboard{background:#F4B72E; padding:0; overflow:hidden} body.onboard nav.ta
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Velg kategori"></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileCsv" class="vh" accept=".csv,text/csv,text/comma-separated-values,text/plain,*/*" multiple tabindex="-1">
+<input type="file" id="fileBred" class="vh" accept="image/*,.svg,image/svg+xml" tabindex="-1">
 <input type="file" id="fileKv" class="vh" accept=".json,application/json,*/*" multiple tabindex="-1">
 <input type="file" id="filePdf" class="vh" accept="application/pdf,.pdf" multiple tabindex="-1">
 <input type="file" id="fileLogo" class="vh" accept="image/*,.svg,image/svg+xml" tabindex="-1">
@@ -1081,7 +1102,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.prove', LS_EKTE = 'budsjett.v1', inApp = typeof BudsjettApp === 'object', IKKE_KOPI = inApp ? [] : ['notes', 'adviser', 'voices']; // prøven har sin egen kopi
-const APP_VERSION = 'Prøve 5 (2026-12-25h)';
+const APP_VERSION = 'Prøve 6 (2026-12-25h)';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1299,9 +1320,9 @@ function prettyKey(k) { if (/^. #/.test(k)) return SHOPS.find(s => s.id === k.sl
 // ===== Bevegelse =====
 // Korte overganger som aldri stopper et trykk: det nye innholdet er på plass med en gang og glir bare de siste pikslene inn.
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), EASE = 'cubic-bezier(.2,.8,.2,1)';
-const ORDER = ['hjem', 'oversikt', 'oversikt:avg', 'inntekt', 'avtaler', 'budsjett', 'tx', 'formue'];
+const ORDER = ['hjem', 'oversikt', 'oversikt:avg', 'inntekt', 'avtaler', 'budsjett', 'tx', 'mat', 'matg', 'matt', 'formue'];
 let lastView = null;
-function viewKey() { return { v: ui.tab === 'oversikt' && ui.mode === 'avg' ? 'oversikt:avg' : ui.tab, d: [ui.drill, ui.avgDrill, ui.cat].filter(Boolean).join('|'), p: ui.tab === 'budsjett' ? ui.budPeriod || '' : ui.tab === 'inntekt' ? ui.incYear || ui.incPeriod || '' : ui.tab === 'tx' ? '' : ui.period || '', k: ui.kind + (ui.bkMonth || '') }; }
+function viewKey() { return { v: ui.tab === 'oversikt' && ui.mode === 'avg' ? 'oversikt:avg' : ui.tab, d: [ui.drill, ui.avgDrill, ui.cat].filter(Boolean).join('|'), p: ui.tab === 'budsjett' ? ui.budPeriod || '' : ui.tab === 'inntekt' ? ui.incYear || ui.incPeriod || '' : ui.tab === 'tx' || /^mat|klubb/.test(ui.tab) ? '' : ui.period || '', k: ui.kind + (ui.bkMonth || '') }; }
 function moveIn() {
   const a = lastView, b = lastView = viewKey(); if (!a || calm.matches || !document.body.animate) return;
   let x = 0, fresh = false; const back = nav.restoring || nav.expectPop;
@@ -1378,7 +1399,7 @@ function setTheme(v) {
 }
 
 // ===== Innsikt-raden =====
-const HUB = [['month', 'Forbruk'], ['avg', 'Snitt'], ['inntekt', 'Inntekt'], ['avtaler', 'Faste'], ['budsjett', 'Mål'], ['mat', 'Mat']], HUB_TABS = ['oversikt', 'inntekt', 'avtaler', 'budsjett', 'mat'];
+const HUB = [['month', 'Forbruk'], ['avg', 'Snitt'], ['inntekt', 'Inntekt'], ['avtaler', 'Faste'], ['budsjett', 'Mål']], HUB_TABS = ['oversikt', 'inntekt', 'avtaler', 'budsjett'];
 function hubBar() {
   const at = ui.tab === 'oversikt' ? (ui.mode === 'avg' ? 'avg' : 'month') : ui.tab;
   return `<div class="hub" role="tablist" aria-label="Innsikt">${HUB.map(([k, l]) => `<button role="tab" data-hub="${k}" aria-selected="${k === at}">${l}</button>`).join('')}</div>`;
@@ -1426,7 +1447,7 @@ function viewSettings() {
       <div class="setrow">Dra til forrige måned<div class="seg2 th" style="grid-template-columns:1fr 1fr" role="group" aria-label="Dra til forrige måned">${[['left', '←', 'Mot venstre'], ['right', '→', 'Mot høyre']].map(([k, l, n]) => `<button data-swipe="${k}" aria-label="${n}" aria-selected="${(S.settings.swipeBack || 'right') === k}">${l}</button>`).join('')}</div></div>
       <label class="setrow">Ta med engangsposter i snittet<input type="checkbox" class="sw" data-setting="oneoffInAvg" ${S.settings.oneoffInAvg ? 'checked' : ''}></label>
     </div>
-    <ul class="acts">${go('klubb', 'Kundeklubber', Object.values(klubb).some(x => x.ut) ? '<span class="w">Logg inn på nytt</span>' : Object.values(klubb).filter(x => x.paa).length ? `${Object.values(klubb).filter(x => x.paa).length} tilkoblet` : '')}${inApp || !S.tx.length ? `<li><button class="go" data-bank>Bank<span class="v">${bank.okt ? 'Tilkoblet' : 'Ikke tilkoblet'}</span></button></li>` : ''}${go('kopi', 'Sikkerhetskopi', S.lastBackup ? `<span class="${old ? 'w' : ''}">${ago(bAge)}</span>` : old ? '<span class="w">Aldri tatt</span>' : '')}${go('oppsett', 'Oppsett')}${go('slettet', 'Slettede transaksjoner', (S.trash || []).length || '')}</ul>
+    <ul class="acts">${go('klubb', 'Tilkoblinger', bankErr || Object.values(klubb).some(x => x.ut || x.feil) ? '<span class="w">Sjekk</span>' : `${Object.values(klubb).filter(x => x.paa).length + (bank.okt ? 1 : 0) || 'Ingen'} tilkoblet`)}${go('kopi', 'Sikkerhetskopi', S.lastBackup ? `<span class="${old ? 'w' : ''}">${ago(bAge)}</span>` : old ? '<span class="w">Aldri tatt</span>' : '')}${go('oppsett', 'Oppsett')}${go('slettet', 'Slettede transaksjoner', (S.trash || []).length || '')}</ul>
     <ul class="acts">${go('hjelp', 'Slik regner appen')}</ul>
     <p class="muted small" style="text-align:center;margin-top:16px">Versjon ${APP_VERSION}</p>`;
 }
@@ -1950,8 +1971,10 @@ function openInsight(i) {
 }
 
 // ===== Transaksjoner som ruter =====
+// Blandet handel: ringen viser hvor mye som var kos og hvor mye som var nødvendig
+function ring(t, cat) { const s = ui.kind === 'want' ? 0 : kosAv(t), a = s / -t.amount; return s >= 1 && a < .995 ? `<i class="ring" style="--a:${(a * 100).toFixed(1)}%" role="img" aria-label="${Math.round(a * 100)} % kos"></i>` : `<i style="background:${BUCKETS[ui.kind === 'want' || s >= 1 ? 'want' : bucketOf(cat)].c}"></i>`; }
 function tile(t) {
-  const cat = catOf(t), k = kindOf(t, cat), uk = cat === 'ukat/ukat', dot = k === 'exp' ? `<i style="background:${BUCKETS[ui.kind === 'want' ? 'want' : bucketOf(cat)].c}"></i>` : '';
+  const cat = catOf(t), k = kindOf(t, cat), uk = cat === 'ukat/ukat', dot = k !== 'exp' ? '' : ring(t, cat);
   return `<li><button class="tile ${uk ? 'uk' : ''} ${t.amount > 0 ? 'in' : ''}" data-tx="${esc(t.id)}"><span class="r1">${badge(t)}<span class="d">${dot}${shortDate(t.date).replace('.', '')}</span></span><span class="who">${esc(niceName(t))}</span>${t.memo ? `<span class="memo">${esc(t.memo)}</span>` : ''}<strong class="num">${t.amount > 0 ? '+' : ''}${kr(visBelop(t))}</strong></button></li>`;
 }
 function tiles(list) { return `<ul class="tiles">${list.map(tile).join('')}</ul>`; }
@@ -2341,7 +2364,6 @@ function edBadge(size) {
   return im ? `<span class="mb img ${size}"><img src="${esc(im)}" alt=""></span>` : ownMark(t, size);
 }
 function drawMark() {
-  if (ui.ed?.klubb) { const k = ui.ed.klubb; if (ui.ed.ref) { mark(); (S.logos = S.logos || {})['klubb-' + k] = ui.ed.ref; save(); toast('Logo lagret', true); render(); } return openKlubb(k); }
   const e = ui.ed, t = txById(e.id), b = brandOf(t), nm = e.from === 'chain' && e.multi || e.from === 'vipps';
   const lab = b.person ? autoName(t) : autoName(t), opt = (v, l, n, sub) => `<label class="check"><input type="radio" name="rnScope" value="${v}" ${e.scope === v ? 'checked' : ''}><span>${l}${n != null ? ` <span class="muted small">(${n})</span>` : ''}${sub ? `<br><span class="muted small">${esc(sub)}</span>` : ''}</span></label>`;
   const names = [...new Set(e.shops.map(niceName))], list = names.slice(0, 6).join(', ') + (names.length > 6 ? ` og ${names.length - 6} til` : '');
@@ -3537,7 +3559,7 @@ function viewHelp() {
     ${h('Buffer', 'Hvor mange måneder pengene på brukskontoen varer med vanlig forbruk.')}
     ${h('Lønnsslipp', 'PDF-en leses på telefonen, og kan ha én slipp eller mange. Bare tallene lagres, og de må gå opp før slippen legges inn.')}
     ${h('Import', 'Bankfilen er fasit for perioden den dekker. Doble poster fjernes, og reserverte kjøp tas med først når de er bokført. Summen kontrolleres mot saldoen i banken.')}
-    ${h('Mat', 'Nødvendig og kos er appens forslag. Trykk på en vare for å endre den. Næringen er regnet av varenavn og vekt med tall fra Matvaretabellen (Mattilsynet), og gjelder det du kjøper, ikke det du spiser. Matolje og krydder er ikke med. De grønne feltene er de generelle nordiske anbefalingene for voksne.')}
+    ${h('Mat', 'Nødvendig, kos og varetype er appens forslag. Trykk på en vare for å endre dem. Mengden leses av varenavnet, og pant er holdt utenfor. Bearbeiding er et anslag etter varetype, siden kvitteringen ikke har ingredienslisten. Kostrådene er fra Helsedirektoratet. Kvitteringene mangler noe av maten og gjester spiser også, så handlekurven regnes om til en vanlig dag på 10 MJ med tall fra Matvaretabellen (Mattilsynet). Da måles sammensetningen, ikke hvor mye du spiser.')}
     ${h('Personvern', 'Alt lagres bare på denne telefonen.')}</div>`;
 }
 // ===== Kategori-ark =====
@@ -3770,10 +3792,10 @@ function closeSheet() {
 // Hvert «lag» (fane, kategori, underkategori, ark) blir et steg i nettleserhistorikken.
 // Tilbake-bevegelsen går da ett lag opp i stedet for å lukke appen, og en oppdatering
 // (dra ned) beholder fanen du står i.
-const NAV_KEYS = ['tab', 'mode', 'drill', 'avgDrill', 'cat', 'kind', 'period'];
+const NAV_KEYS = ['matg', 'matt', 'tab', 'mode', 'drill', 'avgDrill', 'cat', 'kind', 'period'];
 const nav = { idx: 0, stack: [], scroll: [], restoring: false, expectPop: false, closing: false, sheetEntry: false };
-function navState() { const o = {}; for (const k of NAV_KEYS) o[k] = ui[k] ?? null; if (o.mode !== 'avg') o.mode = null; return o; }
-function navSig(s) { return [s.tab, s.mode, s.drill, s.avgDrill, s.cat, s.kind].join('|'); }
+function navState() { const o = {}; for (const k of NAV_KEYS) o[k] = ui[k] ?? null; if (!/^mat[gt]$/.test(o.tab)) o.matg = o.matt = null; if (o.tab === 'matg') o.matt = null; if (o.mode !== 'avg') o.mode = null; return o; }
+function navSig(s) { return [s.tab, s.mode, s.drill, s.avgDrill, s.cat, s.kind, s.tab === 'matg' || s.tab === 'matt' ? s.matg : '', s.tab === 'matt' ? s.matt : ''].join('|'); }
 function syncHistory() {
   if (nav.restoring || nav.closing || nav.sheetEntry || nav.expectPop || nav.resetting || nav.rebuilding) return;
   const cur = navState(), sig = navSig(cur), h = history.state;
@@ -3802,7 +3824,7 @@ window.addEventListener('popstate', e => {
 });
 // Hovedfaner: bytte fane legger ikke til steg i historikken. Historikken bygges på nytt
 // for fanen du går til, så tilbake-bevegelsen bare går opp i lagene i den fanen.
-const MAIN_TABS = ['hjem', 'oversikt', 'tx', 'formue'], PARENT = { klubb: 'hjem', mat: 'oversikt', budsjett: 'oversikt', avtaler: 'oversikt', inntekt: 'oversikt', snitt: 'oversikt', plan: 'hjem', data: 'hjem', innst: 'hjem', kopi: 'hjem', merker: 'hjem', navn: 'hjem', regler: 'hjem', slettet: 'hjem', tavle: 'hjem', oppsett: 'hjem', oppsettvalg: 'hjem', sedler: 'hjem', hjelp: 'hjem' };
+const MAIN_TABS = ['hjem', 'oversikt', 'tx', 'mat', 'formue'], PARENT = { klubb: 'hjem', matg: 'mat', matt: 'mat', budsjett: 'oversikt', avtaler: 'oversikt', inntekt: 'oversikt', snitt: 'oversikt', plan: 'hjem', data: 'hjem', innst: 'hjem', kopi: 'hjem', merker: 'hjem', navn: 'hjem', regler: 'hjem', slettet: 'hjem', tavle: 'hjem', oppsett: 'hjem', oppsettvalg: 'hjem', sedler: 'hjem', hjelp: 'hjem' };
 function layersFor() {
   const cur = navState(), base = { ...cur, mode: null, drill: null, avgDrill: null, cat: null }, L = [base];
   if (cur.tab === 'oversikt') {
@@ -3944,7 +3966,7 @@ function addDays(iso, n) { const d = new Date(iso + 'T12:00Z'); d.setUTCDate(d.g
 
 async function bankHent(auto) {
   if (bankBusy || !bank.okt || bank.konto == null) return;
-  bankBusy = true; bankErr = ''; if (ui.tab === 'hjem') render(); if (ui.sheet === '__bank') bankSheet();
+  bankBusy = true; bankErr = ''; if (ui.tab === 'hjem' || ui.tab === 'klubb') render(); if (ui.sheet === '__bank') bankSheet();
   try {
     const to = S.csvTo ?? dataSpan().to, res = await bankKall('hent', { okt: bank.okt, konto: bank.konto, fra: to ? addDays(to < today() ? to : today(), -35) : '' });
     const n = bankMerge(res); bank.sist = new Date().toISOString(); bankSave(); snapWealth(); save();
@@ -3968,7 +3990,7 @@ function bankSheet() {
       <div class="section"><button class="btn primary block" data-bkhent ${bankBusy ? 'disabled' : ''}>${bankBusy ? 'Henter …' : 'Hent nå'}</button></div>
       ${r?.ulik?.length ? `<div class="sub">Fikk en annen kategori</div><ul class="kv">${r.ulik.map(([a, b]) => rad(esc(a), esc(b))).join('')}</ul>` : ''}`;
   }
-  h += `<div class="section stack">${bank.okt ? '<button class="btn block" data-bkstopp>Koble fra banken</button>' : ''}${inApp ? '' : '<button class="btn danger block" data-bkslett>Slett prøven</button>'}</div>`;
+  h += `<div class="section stack">${bredKnapp('bank')}${bank.okt ? '<button class="btn block" data-bkstopp>Koble fra banken</button>' : ''}${inApp ? '' : '<button class="btn danger block" data-bkslett>Slett prøven</button>'}</div>`;
   const top = el.scrollTop; el.innerHTML = h; el.scrollTop = top;
 }
 function openBank() { bankSheet(); showSheet(); }
@@ -4040,6 +4062,8 @@ const VARETYPER = [
   ['snacks', /DIPMIX/, ''],
   ['drikke', /\b(COCA|PEPSI|SPRITE|FANTA|SOLO|7UP|VILLA|URGE|BATTERY|REDBULL|RED BULL|MONSTER)\b.*(ZERO|MAX|LIGHT|UTEN|SUKKERFRI)/, '13.047'],
   ['drikke', /\b(COCA|PEPSI|SPRITE|FANTA|SOLO|7UP|VILLA|URGE|BATTERY|RED ?BULL|MONSTER|BRUS)\b/, '13.045'],
+  ['drikke', /[A-ZÆØÅ]*BRUS\b.*(SUKKERFRI|UTEN|LIGHT|ZERO)/, '13.047'],
+  ['drikke', /[A-ZÆØÅ]*BRUS\b/, '13.045'],
   ['drikke', /(EPLEJUICE|EPLEMOST)/, '06.571'],
   ['drikke', /JUICE/, '06.568'],
   ['drikke', /^(FARRIS|IMSDAL|VANN|KILDEVANN|ICE CUBES|ISBITER)\b/, '13.033'],
@@ -4148,23 +4172,54 @@ const VARETYPER = [
   ['torr', /SUKKER\b/, '09.002'],
 ];
 
-const VAREGRUPPER = { gront: ['Frukt og grønt', 'n'], kjott: ['Kjøtt', 'n'], fisk: ['Fisk', 'n'], meieri: ['Meieri og egg', 'n'], brod: ['Brød', 'n'], torr: ['Tørrvarer og sauser', 'n'], ferdig: ['Ferdigmat', 'n'], annen: ['Annen mat', 'n'], godteri: ['Godteri', 'k'], snacks: ['Snacks', 'k'], is: ['Is og dessert', 'k'], bakst: ['Kaker og kjeks', 'k'], drikke: ['Brus og juice', 'k'], alkohol: ['Alkohol', 'k'], hus: ['Hus og hygiene', 'h'] };
+const VAREGRUPPER = { gront: ['Frukt og grønt', 'n'], kjott: ['Kjøtt', 'n'], fisk: ['Fisk', 'n'], meieri: ['Meieri og egg', 'n'], brod: ['Brød', 'n'], torr: ['Tørrvarer og sauser', 'n'], ferdig: ['Ferdigmat', 'n'], annen: ['Annen mat', 'n'], godteri: ['Godteri', 'k'], snacks: ['Snacks', 'k'], is: ['Is og dessert', 'k'], bakst: ['Kaker og kjeks', 'k'], brus: ['Brus', 'k'], drikke: ['Annen drikke', 'k'], alkohol: ['Alkohol', 'k'], rengj: ['Rengjøring', 'h'], hus: ['Hygiene og husholdning', 'h'] };
 const VAREKLASSER = { n: ['Nødvendig', '#3B7BD6'], k: ['Kos', '#E0A92E'], h: ['Hus og hygiene', '#8A9BA1'] };
 // \b i JavaScript regner ikke Æ, Ø og Å som bokstaver, så ordgrensen lages her
 const VARE_RX = VARETYPER.map(x => [x[0], new RegExp(x[1].source.replace(/\\b/g, '(?:(?<![A-ZÆØÅÄÖÜÉ0-9])(?=[A-ZÆØÅÄÖÜÉ0-9])|(?<=[A-ZÆØÅÄÖÜÉ0-9])(?![A-ZÆØÅÄÖÜÉ0-9]))')), ...x.slice(2)]);
+const vareRx = r => new RegExp(r.source.replace(/\\b/g, '(?:(?<![A-ZÆØÅÄÖÜÉ0-9])(?=[A-ZÆØÅÄÖÜÉ0-9])|(?<=[A-ZÆØÅÄÖÜÉ0-9])(?![A-ZÆØÅÄÖÜÉ0-9]))'));
+// Varer som er det samme for deg samles under ett navn, uansett pakning. [mønster, navn, bearbeiding hvis den avviker fra gruppen]
+const FAMILIER = Object.fromEntries(Object.entries({
+  brus: [[/COLA.*(ZERO|UTEN)/, 'Cola Zero'], [/PEPSI.*MAX/, 'Pepsi Max'], [/COLA|PEPSI/, 'Cola'], [/SPRITE.*ZERO/, 'Sprite Zero'], [/SPRITE/, 'Sprite'], [/FANTA/, 'Fanta'], [/SOLO/, 'Solo'], [/7UP/, '7Up'], [/VILLA/, 'Villa'], [/URGE/, 'Urge'], [/JULEBRUS/, 'Julebrus'], [/BATTERY|RED ?BULL|MONSTER/, 'Energidrikk'], [/./, 'Annen brus']],
+  drikke: [[/O'?BOY/, 'O’boy', 3], [/SJOKOLADEMELK|LITAGO/, 'Sjokolademelk', 3], [/JUICE|MOST/, 'Juice', 1], [/FARRIS|IMSDAL|VANN/, 'Vann', 1], [/ICE CUBES|ISBITER/, 'Isbiter', 1]],
+  alkohol: [[/SELTZER/, 'Hard seltzer', 3], [/CIDER/, 'Cider'], [/./, 'Øl']],
+  kjott: [[/KJ[ØO]TTDEIG|KARBONADEDEIG/, 'Kjøttdeig'], [/BURGER/, 'Burgere', 2], [/INDREFILET|YTREFILET|ENTREC|BIFF/, 'Biff og filet'], [/BACON/, 'Bacon', 3], [/SVINE/, 'Svinekjøtt'], [/CHORIZO|SALAMI|PEPPERONI/, 'Chorizo og salami', 3], [/PARMASKINKE|SERRANO|SPEKE/, 'Spekeskinke', 2], [/SKINKE/, 'Kokt skinke', 3], [/P[ØO]LSE|WIENER/, 'Pølser', 3], [/KYLLING/, 'Kylling'], [/LAM/, 'Lam']],
+  fisk: [[/LAKS|ØRRET/, 'Laks og ørret'], [/REKER/, 'Reker'], [/MAKRELL/, 'Makrell', 2], [/./, 'Hvit fisk']],
+  gront: [[/TOMAT/, 'Tomat'], [/PAPRIKA/, 'Paprika'], [/SALAT|RUCC?ULA|SPINAT/, 'Salat'], [/AGURK/, 'Agurk'], [/MAIS/, 'Mais'], [/POTET/, 'Poteter'], [/BØNNER|KIKERT|LINSER/, 'Bønner og linser'], [/LØK/, 'Løk'], [/GULROT/, 'Gulrot'], [/AVO[CK]ADO/, 'Avokado'], [/AUBERGIN/, 'Aubergine'], [/DRUER/, 'Druer'], [/BÆR\b/, 'Bær'], [/LIME|SITRON/, 'Sitron og lime'], [/EPLE/, 'Epler'], [/BANAN/, 'Banan'], [/APPELSIN|KLEMENTIN/, 'Appelsin og klementin'], [/PERSILLE|BASILIKUM|KORIANDER/, 'Urter'], [/CHILI/, 'Chili']],
+  meieri: [[/MELK/, 'Melk'], [/FLØTE/, 'Fløte'], [/RØMME|DRØMMELETT|KESAM/, 'Rømme'], [/EGG\b/, 'Egg'], [/MELANGE|MARGARIN|BRELETT/, 'Margarin', 3], [/SMØR\b/, 'Smør'], [/YOGHURT|SKYR/, 'Yoghurt', 2], [/MOZZARELLA/, 'Mozzarella', 2], [/KREMGO|PHILADELPHIA|KREMOST/, 'Kremost', 3], [/./, 'Ost', 2]],
+  brod: [[/HAMBURGERBRØD|BRIOCHE/, 'Burgerbrød'], [/PIZZADEIG/, 'Pizzadeig'], [/PØLSEBRØD/, 'Pølsebrød'], [/TORTILLA|LEFSE|WRAP|NAAN/, 'Tortilla og lefser'], [/BAGUETT/, 'Baguetter'], [/KORNMO|KNEKKEBRØD|WASA|HUSMAN/, 'Knekkebrød og kjeks', 2], [/HVETEBRIKS|RUNDSTYKKE/, 'Rundstykker'], [/PANKO|GRILJERMEL|STRØBRØD/, 'Strøbrød'], [/./, 'Brød', 2]],
+  torr: [[/PIZZASAUS/, 'Pizzasaus'], [/GUACAMOLE/, 'Guacamole'], [/KETCHUP/, 'Ketchup'], [/KRYDDER|SPICE MIX|PULVER 59|PAPRIKAPULVER|CHILIFLAK|OREGANO|SPISSKUMMEN|PEPPER SORT/, 'Krydder', 1], [/MAJONES|AIOLI|REMULADE/, 'Majones og aioli'], [/SALSA|TACO SAUCE/, 'Salsa'], [/OLJE/, 'Matolje', 1], [/KAFFE|FILTERMALT|EVERGOOD|FRIELE/, 'Kaffe', 1], [/\bTEA?\b/, 'Te', 1], [/SPAGHETTI|MAKARONI|PASTA|PENNE|FUSILLI/, 'Pasta', 1], [/\bRIS\b/, 'Ris', 1], [/HAVREGRYN|MÜSLI|GRANOLA|CORN FLAKES/, 'Frokostblanding', 2], [/BULJONG|FOND/, 'Buljong'], [/BAKEPULVER|MAIZENA|VANILJE|MEL\b|SUKKER\b(?!.*KETCHUP)/, 'Til baking', 1], [/SAUS|DIP|DRESSING/, 'Andre sauser']],
+  ferdig: [[/PIZZA/, 'Frossenpizza'], [/POTTET|POTET/, 'Ferdige poteter'], [/KEBAB|PIADINA/, 'Kebab og lefser'], [/FISH|FISK/, 'Panert fisk']],
+  godteri: [[/SMÅGODT/, 'Smågodt'], [/\bEXTRA\b|TYGGEGUMMI|STIMOROL|DOC|IFA|LÄKEROL|FISHERMAN/, 'Tyggegummi og pastiller'], [/FOAMIES|VEPSEBOL|SOUR|PENCILS|MALACO|LAKRIS|SEIGMENN|HARIBO|BUBS|DROPS/, 'Godteposer'], [/./, 'Sjokolade']],
+  snacks: [[/TORTILLA|NACHO/, 'Tortillachips'], [/MICROPOP|POPCORN|POPKORN/, 'Popkorn'], [/SALTSTENG/, 'Saltstenger'], [/NØTT/, 'Nøtter', 2], [/DIP/, 'Dipmiks'], [/RITZ|KJEKS/, 'Salt kjeks'], [/./, 'Potetgull']],
+  is: [[/SAUS|PUDDING|OREODESSERT/, 'Dessert og saus'], [/./, 'Is']],
+  bakst: [[/BERLINER|WIENER|GIFFLAR|SKILLING|KANEL/, 'Søtt bakverk'], [/BOLLE/, 'Boller'], [/KJEKS|COOKIES?|CARTOON|ECOLIER|OREO|BIXIT|GJENDE|MARIE|DIGESTIVE/, 'Kjeks'], [/KAKE|BROWNIE/, 'Kaker']],
+  rengj: [[/FINISH|ZALO|OPPVASK/, 'Oppvask'], [/OMO|MILO|BLENDA|COMFORT|VASKEMIDDEL/, 'Klesvask'], [/./, 'Vask av hjemmet']],
+  hus: [[/SHAMPOO|SHOWER|LOREAL|MEN EXPERT|SÅPE|\bDEO/, 'Dusj og hår'], [/TANN/, 'Tannpleie'], [/BÆREPOSE/, 'Bæreposer'], [/POSE|BAKEARK|ALUMINIUM|FOLIE/, 'Poser og folie'], [/SERV|LOMMETØRKLE|PAPIR|TØRKERULL|KLEENEX/, 'Papir'], [/BATTERI/, 'Batterier'], [/PARACET|IBUX/, 'Fra apotekhylla']],
+}).map(([g, L]) => [g, L.map(([r, n, b]) => [vareRx(r), n, b])]));
+// Bearbeiding: 1 fersk og lite bearbeidet, 2 bearbeidet, 3 ultraprosessert. Et anslag etter varetype, siden kvitteringen ikke har ingredienslisten
+const BEARB = { gront: 1, kjott: 1, fisk: 1, meieri: 1, brod: 3, torr: 3, ferdig: 3, annen: 0, godteri: 3, snacks: 3, is: 3, bakst: 3, brus: 3, drikke: 0, alkohol: 2 }, BEARBN = { 1: ['Lite bearbeidet', 'var(--good)'], 2: ['Bearbeidet', '#8FB9A3'], 3: ['Ultraprosessert', '#C9785A'] };
 const vareMemo = new Map();
-const vareKey = navn => String(navn).toUpperCase().replace(/\s+/g, ' ').trim();
+const vareKey = navn => String(navn).toUpperCase().replace(/\s+/g, ' ').trim().replace(/(^| )(\d) (\d+LX?\d*)(?= |$)/, '$1$2,$3').replace(/(\d)\.(\d+(?:L|KG)\b)/, '$1,$2');
+function vareFam(navn, mva) {
+  const k = vareKey(navn), egen = (S.vareFam || {})[k]; if (egen && VAREGRUPPER[egen.g]) return { g: egen.g, f: egen.f, b: BEARB[egen.g] || 0 };
+  const t = vareType(navn, mva); if (t.fam) return t.fam;
+  const r = (FAMILIER[t.g] || []).find(x => x[0].test(k));
+  // Ukjent vare: navnet foran vekten, for merket står som regel bak
+  const ren = () => vareNavn(k.replace(/ (CA ?)?\d+([,.]\d+)? ?(X ?\d+[\d,.]*)? ?(G|KG|L|DL|CL|ML|STK|PK|CM)\b.*$/, '').replace(/ PR$/, ''));
+  return t.fam = { g: t.g, f: r ? r[1] : ren(), b: r?.[2] ?? BEARB[t.g] ?? 0 };
+}
+const RENGJ = vareRx(/\b(OMO|JIF|FINISH|ZALO|OPPVASK\w*|WC\W|KLORIN|MILO|BLENDA|COMFORT|AJAX|VASKEMIDDEL|MIKROFIBER\w*|BADEROMSSPRAY|\w*MOPP\w*)/);
 function vareType(navn, mva) {
   const k = vareKey(navn); let t = vareMemo.get(k + mva); if (t) return t;
   if (/^(TAST )?PANTO?\b/.test(k)) t = { g: 'pant' };
-  else { const r = VARE_RX.find(x => x[1].test(k)); t = r ? { g: r[0], id: r[2], st: r[3] || 0, tett: r[4] || 1 } : { g: mva === 25 ? 'hus' : 'annen' }; if (mva === 25 && !/^(alkohol|hus)$/.test(t.g)) t = { g: 'hus' }; }
+  else { const r = VARE_RX.find(x => x[1].test(k)); t = r ? { g: r[0], id: r[2], st: r[3] || 0, tett: r[4] || 1 } : { g: mva === 25 ? 'hus' : 'annen' }; if (mva === 25 && !/^(alkohol|hus)$/.test(t.g)) t = { g: 'hus' }; if (t.g === 'drikke' && /^13\.04/.test(t.id)) t.g = 'brus'; if (t.g === 'hus' && RENGJ.test(k)) t.g = 'rengj'; }
   vareMemo.set(k + mva, t); return t;
 }
-function vareKlasse(navn, mva) { return (S.vareKl || {})[vareKey(navn)] || VAREGRUPPER[vareType(navn, mva).g]?.[1] || ''; }
+function vareKlasse(navn, mva) { const K = S.vareKl || {}, F = vareFam(navn, mva); return K[vareKey(navn)] || K['#' + F.f] || VAREGRUPPER[F.g]?.[1] || ''; }
 // Hvor mange gram varelinjen er: vekt i kassen, ellers vekt i navnet, ellers vanlig stykkvekt
 function vareGram(v, t = vareType(v.navn, v.mva)) {
   if (v.enhet === 'KG') return v.antall * 1000;
-  const n = vareKey(v.navn).replace(/\b(\d) (\d+L)/, '$1,$2').replace(/(\d)\.(\d)/g, '$1,$2'), num = s => parseFloat(s.replace(',', '.')), U = { KG: 1000, G: 1, L: 1000, DL: 100, CL: 10, ML: 1 }, vol = u => /L$/.test(u) ? t.tett || 1 : 1;
+  const n = vareKey(v.navn).replace(/(\d)\.(\d)/g, '$1,$2'), num = s => parseFloat(s.replace(',', '.')), U = { KG: 1000, G: 1, L: 1000, DL: 100, CL: 10, ML: 1 }, vol = u => /L$/.test(u) ? t.tett || 1 : 1;
   let m = n.match(/(\d+) ?X ?(\d+(?:,\d+)?) ?(KG|G|DL|CL|ML|L)(?![A-ZÆØÅ])/); if (m) return m[1] * num(m[2]) * U[m[3]] * vol(m[3]) * v.antall;
   m = n.match(/(\d+(?:,\d+)?) ?(KG|G|DL|CL|ML|L) ?X ?(\d+)/); if (m) return num(m[1]) * U[m[2]] * m[3] * vol(m[2]) * v.antall;
   m = n.match(/(\d+(?:,\d+)?) ?(KG|G|DL|CL|ML|L)(?![A-ZÆØÅ])/); if (m) return num(m[1]) * U[m[2]] * vol(m[2]) * v.antall;
@@ -4172,7 +4227,7 @@ function vareGram(v, t = vareType(v.navn, v.mva)) {
   m = n.match(/(\d+) ?(?:STK|PK)\b/); return t.st ? t.st * (m && t.st <= 180 ? +m[1] : 1) * v.antall : 0;
 }
 function vareNaering(v) { const t = vareType(v.navn, v.mva), N = NAERING[t.id]; if (!N) return null; const g = vareGram(v, t); return g ? N.map(x => x * g / 100) : null; }
-function vareNavn(navn) { const s = String(navn).replace(/\s+/g, ' ').replace(/ PR (KG|STK)$| (KG|STK|FL|BX)$/i, '').trim().toLowerCase().replace(/(\d)(kg|g|l|dl|ml|stk|pk)\b/g, '$1 $2'); return s.charAt(0).toUpperCase() + s.slice(1); }
+function vareNavn(navn) { const s = String(navn).replace(/\s+/g, ' ').replace(/ PR (KG|STK)$| (KG|STK)$/i, '').replace(/ (FL|BX)\b( SLEEK)?/i, '').replace(/(\d+(?:[,.]\d+)?) ?(KG|G|L|DL|CL|ML) ?X ?(\d+)/i, '$3 × $1 $2').replace(/(\d+) ?X ?(\d+(?:[,.]\d+)?) ?(KG|G|L|DL|CL|ML)\b/i, '$1 × $2 $3').trim().toLowerCase().replace(/(\d)(kg|g|l|dl|ml|cl|stk|pk)\b/g, '$1 $2'); return s.charAt(0).toUpperCase() + s.slice(1); }
 
 // Kobler kvittering til kjøp: samme beløp (øreavrunding tillatt) og dato, trukket samme dag eller inntil en uke etter
 let kvMemo = null;
@@ -4197,86 +4252,201 @@ function kvImport(o, stille) {
 async function kvFil(files) {
   let siste = null, feil = '';
   for (const f of files) try { siste = kvImport(JSON.parse(await f.text())); } catch (e) { feil = e instanceof SyntaxError ? 'Dette er ikke en kvitteringsfil.' : e.message; }
-  if (!siste) return toast(feil || 'Fant ingen kvitteringer'); ui.matP = '12m'; if (ui.sheet) closeSheet(); if (ui.tab !== 'mat') setTimeout(() => openHub('mat'), 60); else render(); toast(`${siste.nye} nye, ${siste.koblet} av ${siste.alle} koblet`, true);
+  if (!siste) return toast(feil || 'Fant ingen kvitteringer'); ui.matP = 12; ui.matM = null; if (ui.sheet) closeSheet(); if (ui.tab !== 'mat') setTimeout(() => switchTab('mat'), 60); else render(); toast(`${siste.nye} nye, ${siste.koblet} av ${siste.alle} koblet`, true);
 }
 
-// ---- Innsikt > Mat ----
-function kvPeriode() { const L = Object.values(S.kvitt || {}); if (ui.matP !== '12m') return L.filter(k => k.dato.startsWith(ui.matP)); const til = L.reduce((a, k) => k.dato > a ? k.dato : a, ''), fra = addDays(til || today(), -365); return L.filter(k => k.dato > fra); }
-function matTall(L) {
-  const kl = { n: 0, k: 0, h: 0 }, gr = {}, vare = {}, N = [0, 0, 0, 0, 0, 0, 0]; let mat = 0, medN = 0, pant = 0;
-  for (const k of L) for (const v of k.varer) {
-    const t = vareType(v.navn, v.mva); if (t.g === 'pant') { pant += v.belop; continue; }
-    const c = vareKlasse(v.navn, v.mva), key = vareKey(v.navn); kl[c] += v.belop; const G = gr[t.g] || (gr[t.g] = { sum: 0, v: new Set() }); G.sum += v.belop; G.v.add(key);
-    const V = vare[key] || (vare[key] = { navn: v.navn, mva: v.mva, g: t.g, n: 0, sum: 0 }); V.n += v.enhet === 'KG' || !Number.isInteger(v.antall) ? 1 : v.antall; V.sum += v.belop;
-    if (t.g !== 'hus') { mat += v.belop; const x = vareNaering(v); if (x) { medN += v.belop; x.forEach((y, i) => N[i] += y); } }
-  }
-  return { kl, gr, vare, N, mat, medN, pant, sum: kl.n + kl.k + kl.h };
+// ---- Mat ----
+function matTall(L) { // fordelingen på én eller flere kvitteringer
+  const kl = { n: 0, k: 0, h: 0 }; let pant = 0;
+  for (const k of L) for (const v of k.varer) { if (vareType(v.navn, v.mva).g === 'pant') pant += v.belop; else kl[vareKlasse(v.navn, v.mva)] += v.belop; }
+  return { kl, pant, sum: kl.n + kl.k + kl.h };
 }
-const eProsent = N => { const k = N[1] * 4 + N[2] * 4 + N[4] * 9 + N[6] * 2; return k ? { p: N[1] * 400 / k, c: (N[2] * 4 + N[6] * 2) * 100 / k, f: N[4] * 900 / k, s: N[3] * 400 / k, m: N[5] * 900 / k, fib: N[6] / (k * .004184) } : null; };
+const volum = n => /\d ?(L|DL|CL|ML)(?![A-WYZÆØÅ])/.test(n);
+let matMemo = null;
+// Alle varelinjer flatt, med type og mengde. Regnes på nytt bare når noe er endret
+function matLinjer() {
+  if (matMemo && matMemo.kv === S.kvitt && matMemo.f === S.vareFam && matMemo.s === JSON.stringify([S.vareKl, S.vareFam])) return matMemo.L;
+  const L = [];
+  for (const k of Object.values(S.kvitt || {})) for (const v of k.varer) {
+    const t = vareType(v.navn, v.mva); if (t.g === 'pant') continue; const F = vareFam(v.navn, v.mva), key = vareKey(v.navn), g = vareGram(v, t), hus = /^(hus|rengj)$/.test(F.g), vol = volum(key) && v.enhet !== 'KG';
+    L.push({ d: k.dato, m: k.dato.slice(0, 7), key, v, g: F.g, f: F.f, b: F.b, c: vareKlasse(v.navn, v.mva), sum: v.belop, gram: hus ? 0 : g, liter: vol && !hus ? g / (t.tett || 1) / 1000 : 0, n: v.enhet === 'KG' || !Number.isInteger(v.antall) ? 1 : v.antall, id: t.id });
+  }
+  matMemo = { kv: S.kvitt, f: S.vareFam, s: JSON.stringify([S.vareKl, S.vareFam]), L }; return L;
+}
+const mndBak = (m, n) => { let y = +m.slice(0, 4), i = +m.slice(5) - 1 - n; y += Math.floor(i / 12); i = (i % 12 + 12) % 12; return `${y}-${String(i + 1).padStart(2, '0')}`; };
+function matMnd() { if (![3, 6, 12].includes(ui.matP)) ui.matP = 12; const nu = today().slice(0, 7), M = []; for (let i = ui.matP - 1; i >= 0; i--) M.push(mndBak(nu, i)); if (ui.matM && !M.includes(ui.matM)) ui.matM = null; return M; }
+// Mengden i den enheten som passer varen: liter, kilo eller antall
+function mengde(L) {
+  const sum = L.reduce((a, x) => a + x.sum, 0), lit = L.filter(x => x.liter > 0), kg = L.filter(x => x.gram > 0), S1 = l => l.reduce((a, x) => a + x.sum, 0); if (sum <= 0) return null;
+  if (L.every(x => x.f === 'Egg')) return { v: Math.round(L.reduce((a, x) => a + x.gram, 0) / 60), e: 'egg', p: 'egg' };
+  if (S1(lit) > sum * .9) return { v: lit.reduce((a, x) => a + x.liter, 0), e: 'liter', p: 'liter' };
+  if (!lit.length && S1(kg) > sum * .9) return { v: kg.reduce((a, x) => a + x.gram, 0) / 1000, e: 'kg', p: 'kilo' };
+  return null;
+}
+const tall1 = v => (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10).toLocaleString('nb-NO');
+const MNDK = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'des'];
+const teller = (id, v, txt) => `<span data-tell="${esc(id)}" data-v="${v}">${txt}</span>`;
+// Søyler per måned. Trykk på en måned viser bare den, trykk igjen viser hele perioden
+function matGraf(M, L, farge) {
+  const T = M.map(m => { const l = L.filter(x => x.m === m), o = { n: 0, k: 0, h: 0 }; for (const x of l) o[x.c] += x.sum; return { m, sum: Math.max(0, l.reduce((a, x) => a + x.sum, 0)), o }; }), max = Math.max(1, ...T.map(t => t.sum));
+  return `<div class="mgraf" style="--n:${M.length}">${T.map(t => `<button data-matm="${t.m}" aria-pressed="${ui.matM === t.m}" class="${ui.matM && ui.matM !== t.m ? 'svak' : ''}" aria-label="${cap(periodLabel(t.m))}, ${kr(t.sum)}"><span class="s" data-vokse="${t.m.slice(5)}" data-h="${t.sum / max}" style="height:${(t.sum / max * 114).toFixed(1)}px">${farge ? `<i style="flex:1;background:${farge}"></i>` : ['h', 'k', 'n'].map(c => t.o[c] > 0 ? `<i style="flex:${t.o[c].toFixed(1)};background:${VAREKLASSER[c][1]}"></i>` : '').join('')}</span><em>${M.length > 6 ? MNDK[+t.m.slice(5) - 1][0].toUpperCase() : cap(MNDK[+t.m.slice(5) - 1])}</em></button>`).join('')}</div>`;
+}
+// Hvor stor del av dagligvarene som har kvittering. Er den ulik i to perioder, sier ikke en sammenligning noe om forbruket
+function matDekning(M) { let a = 0, b = 0; for (const t of S.tx) if (t.amount < 0 && M.includes(realDate(t).slice(0, 7)) && catOf(t) === 'mat/dagligvarer') { a -= t.amount; if (kvFor(t)) b -= t.amount; } return a ? b / a : 0; }
+function matEndring(alle, M, sum) {
+  if (ui.matM) return ''; const M0 = M.map(m => mndBak(m, M.length)), start = Object.values(S.kvitt).reduce((a, k) => k.dato < a ? k.dato : a, '9'); if (start > M0[0] + '-05') return '';
+  const f = alle.filter(x => M0.includes(x.m)).reduce((a, x) => a + x.sum, 0); if (f < 50 || sum < 50 || Math.abs(matDekning(M) - matDekning(M0)) > .12) return ''; const p = Math.round((sum / f - 1) * 100); return Math.abs(p) < 5 ? '' : `<span class="mendr">${p > 0 ? '+' : '−'}${Math.abs(p)} % mot forrige ${M.length} md.</span>`;
+}
+const matPeriode = () => `<div class="seg2 mper" role="group" aria-label="Periode">${[3, 6, 12].map(n => `<button data-matp="${n}" aria-selected="${ui.matP === n}">${n} måneder</button>`).join('')}</div>`;
+const matNaa = M => ui.matM ? cap(periodLabel(ui.matM)) : `Siste ${M.length} måneder`;
+function matHode(id, alle, L, M, farge, mer = '') { const sum = L.reduce((a, x) => a + x.sum, 0); return `<div class="card mhode"><div class="muted small">${matNaa(M)}</div><div class="mstor num">${teller('sum' + id, sum, kr(sum))}</div>${matEndring(alle, M, sum)}${mer}${matGraf(M, alle, farge)}</div>`; }
+// Rad med stolpe bak tallet, så du ser forholdet uten å lese alt
+const matRad = (attr, navn, sum, max, under, farge, id) => `<li><button class="go mrad" ${attr}><span class="vn">${esc(navn)}</span><span class="v num">${kr(sum)}</span><span class="mst"><i data-vokse="${esc(id)}" data-b="${Math.max(0, sum / max)}" style="width:${Math.max(1, sum / max * 100).toFixed(1)}%;background:${farge}"></i></span><small>${under || ''}</small></button></li>`;
+function samle(L, felt) { const o = new Map(); for (const x of L) { const k = x[felt]; if (!o.has(k)) o.set(k, []); o.get(k).push(x); } return [...o].map(([k, l]) => ({ k, l, sum: l.reduce((a, x) => a + x.sum, 0) })).filter(x => x.sum > 0).sort((a, b) => b.sum - a.sum); }
+const flest = l => { const o = {}; for (const x of l) o[x.c] = (o[x.c] || 0) + x.sum; return Object.entries(o).sort((a, b) => b[1] - a[1])[0][0]; };
+const mTekst = l => { const q = mengde(l); return q ? enh(q) : ''; }, enh = q => q.e === 'kg' && q.v < 1 ? `${Math.round(q.v * 1000)} g` : `${tall1(q.v)} ${q.e}`;
+function matTom() { return `<div class="empty card" style="text-align:center;margin-top:14px"><p style="margin:0 0 14px"><b>Ingen kvitteringer ennå</b></p><button class="btn primary block" data-tab="klubb">Tilkoblinger</button></div>`; }
+
 function viewMat() {
-  if (!Object.keys(S.kvitt || {}).length) return `<div class="empty card" style="text-align:center;margin-top:14px"><p style="margin:0 0 14px"><b>Ingen kvitteringer ennå</b></p><button class="btn primary block" data-tab="klubb">Kundeklubber</button></div>`;
-  const ms = [...new Set(Object.values(S.kvitt).map(k => k.dato.slice(0, 7)))].sort(), P = [...ms, '12m']; if (!P.includes(ui.matP)) ui.matP = '12m';
-  const i = P.indexOf(ui.matP), L = kvPeriode(), T = matTall(L), pc = x => T.sum ? x / T.sum * 100 : 0, E = eProsent(T.N);
-  const bank = S.tx.filter(t => t.amount < 0 && catOf(t) === 'mat/dagligvarer' && (ui.matP === '12m' ? bankDate(t) > addDays(L.reduce((a, k) => k.dato > a ? k.dato : a, ''), -365) : realDate(t).startsWith(ui.matP))).reduce((a, t) => a - t.amount, 0), kvS = L.reduce((a, k) => a + k.sum, 0);
-  let h = `<div class="period"><button class="arrow" data-matgo="${P[i - 1] || ''}" ${i ? '' : 'disabled'} aria-label="Forrige">‹</button><span class="label">${ui.matP === '12m' ? 'Siste 12 måneder' : cap(periodLabel(ui.matP))}</span><button class="arrow" data-matgo="${P[i + 1] || ''}" ${P[i + 1] ? '' : 'disabled'} aria-label="Neste">›</button></div>
-    <div class="card"><div class="matbar" role="img" aria-label="Fordeling">${Object.entries(VAREKLASSER).map(([k, [, c]]) => `<i style="width:${Math.max(0, pc(T.kl[k])).toFixed(1)}%;background:${c}"></i>`).join('')}</div>
-    <ul class="kv">${Object.entries(VAREKLASSER).map(([k, [n, c]]) => `<li><span><i class="matdot" style="background:${c}"></i>${n}</span><b class="num">${kr(T.kl[k])} <small>${Math.round(pc(T.kl[k]))} %</small></b></li>`).join('')}</ul>
-    <p class="muted small" style="margin:10px 0 2px">Kvitteringer for ${kr(kvS)} av ${kr(Math.max(bank, kvS))} brukt på dagligvarer</p></div>`;
-  h += `<div class="section"><div class="section-head"><h2>Varegrupper</h2></div><ul class="acts">${Object.entries(T.gr).sort((a, b) => b[1].sum - a[1].sum).map(([g, G]) => `<li><button class="go" data-matg="${g}"><i class="matdot" style="background:${VAREKLASSER[VAREGRUPPER[g][1]][1]}"></i>${VAREGRUPPER[g][0]}<span class="v num">${kr(G.sum)}</span></button></li>`).join('')}</ul></div>`;
-  h += `<div class="section"><div class="section-head"><h2>Mest penger på</h2></div><ul class="acts">${Object.entries(T.vare).sort((a, b) => b[1].sum - a[1].sum).slice(0, 8).map(vareRad).join('')}</ul></div>`;
-  if (E) {
-    const rad = (n, v, lo, hi, max, enh = '%') => { const bad = v < lo - .5 || v > hi + .5; return `<li><span class="n">${n}</span><b class="num ${bad ? 'off' : ''}">${enh === '%' ? Math.round(v) : v.toFixed(1).replace('.', ',')} ${enh}</b><span class="nb"><i class="ok" style="left:${lo / max * 100}%;width:${(Math.min(hi, max) - lo) / max * 100}%"></i><u style="left:${Math.min(100, v / max * 100)}%"></u></span><small>${lo ? hi >= max ? `minst ${lo}` : `${lo}–${hi}` : `under ${hi}`}</small></li>`; };
-    h += `<div class="section"><div class="section-head"><h2>Næring i maten du kjøper</h2></div><div class="card"><ul class="naer">${rad('Protein', E.p, 10, 20, 40)}${rad('Karbohydrater', E.c, 45, 60, 80)}${rad('Fett', E.f, 25, 40, 60)}${rad('Mettet fett', E.m, 0, 10, 25)}${rad('Tilsatt sukker', E.s, 0, 10, 25)}${rad('Fiber', E.fib, 3, 6, 6, 'g/MJ')}</ul><p class="muted small" style="margin:10px 0 2px">Prosent av energien. Anslag for ${Math.round(T.medN / T.mat * 100)} % av matkronene</p></div></div>`;
-  }
-  return h;
+  if (!Object.keys(S.kvitt || {}).length) return matTom();
+  const M = matMnd(), alle = matLinjer(), P = alle.filter(x => M.includes(x.m)), L = ui.matM ? P.filter(x => x.m === ui.matM) : P, kl = { n: 0, k: 0, h: 0 }; for (const x of L) kl[x.c] += x.sum;
+  const sum = kl.n + kl.k + kl.h, pc = x => sum > 0 ? x / sum * 100 : 0, G = samle(L, 'g'), max = G[0]?.sum || 1, vis = ui.matAlle ? G : G.slice(0, 6);
+  let h = matPeriode() + matHode('', alle, L, M, '', '') .replace(/<\/div>$/, '') + `<div class="mfor">${Object.entries(VAREKLASSER).map(([k, [n, c]]) => `<span><i class="matdot" style="background:${c}"></i>${k === 'h' ? 'Hus' : n}<b class="num">${teller('kl' + k, pc(kl[k]), Math.round(pc(kl[k])) + ' %')}</b></span>`).join('')}</div></div>`;
+  if (!L.length) return h + `<p class="muted" style="text-align:center;margin-top:22px">Ingen kvitteringer i ${periodLabel(ui.matM || M[0])}</p>`;
+  h += `<div class="section"><div class="section-head"><h2>Varegrupper</h2></div><ul class="acts">${vis.map(g => matRad(`data-matg="${g.k}"`, VAREGRUPPER[g.k][0], g.sum, max, mTekst(g.l), VAREKLASSER[flest(g.l)][1], 'g' + g.k)).join('')}</ul>${G.length > 6 ? `<button class="more flat" data-matalle>${ui.matAlle ? 'Vis færre' : `Vis ${G.length - 6} til`}</button>` : ''}</div>`;
+  const B = [1, 2, 3].map(b => [b, L.filter(x => x.b === b).reduce((a, x) => a + x.sum, 0)]), bs = B.reduce((a, x) => a + x[1], 0);
+  if (bs > 0) h += `<div class="section"><div class="section-head"><h2>Hvor bearbeidet er maten</h2></div><div class="card"><div class="matbar">${B.map(([b, s]) => `<i data-vokse="b${b}" data-b="${s / bs}" style="width:${(s / bs * 100).toFixed(1)}%;background:${BEARBN[b][1]}"></i>`).join('')}</div><ul class="acts mflat">${B.map(([b, s]) => `<li><button class="go" data-matg="b${b}"><i class="matdot" style="background:${BEARBN[b][1]}"></i><span>${BEARBN[b][0]}</span><span class="v num">${teller('b' + b, s / bs * 100, Math.round(s / bs * 100) + ' %')}</span></button></li>`).join('')}</ul></div></div>`;
+  h += ui.matM ? '' : matRaad(P, alle, M);
+  const til = today(), fra = M[0] + '-01', kvS = Object.values(S.kvitt).filter(k => M.includes(k.dato.slice(0, 7))).reduce((a, k) => a + k.sum, 0), bankS = S.tx.filter(t => t.amount < 0 && catOf(t) === 'mat/dagligvarer' && realDate(t) >= fra && realDate(t) <= til).reduce((a, t) => a - t.amount, 0);
+  return h + `<ul class="acts" style="margin-top:26px"><li><button class="go" data-tab="klubb"><span class="vn">Kvitteringer for ${kr(kvS)} av ${kr(Math.max(bankS, kvS))}</span><span class="v"></span></button></li></ul>`;
 }
-function vareRad([key, V]) { const c = vareKlasse(V.navn, V.mva); return `<li><button class="go" data-vare="${esc(key)}"><i class="matdot" style="background:${VAREKLASSER[c]?.[1] || 'var(--line)'}"></i><span class="vn">${esc(vareNavn(V.navn))}${V.n > 1 ? ` <small>${V.n} stk</small>` : ''}</span><span class="v num">${kr(V.sum)}</span></button></li>`; }
-function openGruppe(g) {
-  const T = matTall(kvPeriode()), G = T.gr[g]; if (!G) return closeSheet(); ui.sheet = '__matg'; ui.matg = g;
-  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>${VAREGRUPPER[g][0]}</h2><div class="muted small num" style="margin:2px 0 12px">${kr(G.sum)}</div><ul class="acts">${[...G.v].map(k => [k, T.vare[k]]).sort((a, b) => b[1].sum - a[1].sum).map(vareRad).join('')}</ul>`; showSheet();
+// Kostrådene fra Helsedirektoratet (2024). Kvitteringene mangler noe av maten, og gjester spiser også av den.
+// Derfor regnes alt om til en vanlig dag på 10 MJ, så det er sammensetningen som måles og ikke hvor mye du handlet.
+function raadTall(L) {
+  const kjott = /^(Kjøttdeig|Burgere|Biff og filet|Bacon|Svinekjøtt|Chorizo og salami|Spekeskinke|Kokt skinke|Pølser|Lam)$/, N = [0, 0, 0, 0, 0, 0, 0]; let mat = 0, med = 0, g = 0, f = 0, k = 0;
+  for (const x of L) {
+    if (/^(hus|rengj)$/.test(x.g)) continue; mat += x.sum; const n = NAERING[x.id]; if (n && x.gram) { med += x.sum; n.forEach((y, i) => N[i] += y * x.gram / 100); }
+    if (x.g === 'gront' && x.f !== 'Poteter') g += x.gram; if (x.g === 'fisk') f += x.gram * (x.f === 'Reker' ? .4 : .8); if (x.g === 'kjott' && kjott.test(x.f)) k += x.gram * (/Spekeskinke|Kokt skinke|Chorizo/.test(x.f) ? 1 : .75);
+  }
+  const d = N[0] / 2390, e = N[1] * 4 + N[2] * 4 + N[4] * 9 + N[6] * 2; return d > 20 && med > mat * .7 ? { g: g / d, f: f / d * 7, k: k / d * 7, s: N[3] * 400 / e } : null;
+}
+function matRaad(P, alle, M) {
+  const dager = new Set(P.map(x => x.d)).size, T = dager >= 6 ? raadTall(P) : null; if (!T) return '';
+  const M0 = M.map(m => mndBak(m, M.length)), F = alle.filter(x => M0.includes(x.m)), T0 = new Set(F.map(x => x.d)).size >= 6 ? raadTall(F) : null;
+  const rad = (id, n, lo, hi, max, enh, tekst) => { const v = T[id], bad = v < lo || v > hi, w = x => Math.min(100, x / max * 100); return `<li><span class="n">${n}</span><b class="num ${bad ? 'off' : ''}">${Math.round(v / (enh === '%' ? 1 : 10)) * (enh === '%' ? 1 : 10)} ${enh}</b><span class="nb"><i class="ok" style="left:${w(lo)}%;width:${w(hi) - w(lo)}%"></i>${T0 ? `<u class="f" style="left:${w(T0[id])}%"></u>` : ''}<u data-flytt="${id}" data-x="${w(v)}" style="left:${w(v)}%"></u></span><small>${tekst}</small></li>`; };
+  return `<div class="section"><div class="section-head"><h2>Handlekurven mot kostrådene</h2></div><div class="card"><ul class="naer">${rad('g', 'Frukt og grønt', 500, 800, 900, 'g', '500–800 per dag')}${rad('f', 'Fisk', 300, 450, 600, 'g', '300–450 per uke')}${rad('k', 'Rødt kjøtt', 0, 350, 1200, 'g', 'under 350 per uke')}${rad('s', 'Tilsatt sukker', 0, 10, 25, '%', 'under 10 av energien')}</ul><p class="muted small" style="margin:10px 0 2px">Anslag, regnet om til én person${T0 ? '. Lyst merke er forrige periode' : ''}</p></div></div>`;
+}
+
+const matBear = () => /^b[123]$/.test(ui.matg || '') ? +ui.matg[1] : 0;
+function matTittel() { return ui.tab === 'matt' ? ui.matt : matBear() ? BEARBN[matBear()][0] : VAREGRUPPER[ui.matg]?.[0] || 'Mat'; }
+function viewMatG() {
+  const b = matBear(), M = matMnd(), alle = matLinjer().filter(x => b ? x.b === b : x.g === ui.matg), P = alle.filter(x => M.includes(x.m)), L = ui.matM ? P.filter(x => x.m === ui.matM) : P, T = samle(L, 'f'), max = T[0]?.sum || 1, farge = b ? BEARBN[b][1] : '', q = b ? '' : mTekst(L);
+  return matPeriode() + matHode('g', alle, L, M, farge, q ? `<div class="mund num">${q}</div>` : '') + (T.length ? `<ul class="acts" style="margin-top:14px">${(ui.matAlle || T.length < 15 ? T : T.slice(0, 12)).map(t => matRad(`data-matt="${esc(t.k)}"`, t.k, t.sum, max, mTekst(t.l), b ? farge : VAREKLASSER[flest(t.l)][1], 't' + t.k)).join('')}</ul>${T.length > 14 ? `<button class="more flat" data-matalle>${ui.matAlle ? 'Vis færre' : `Vis ${T.length - 12} til`}</button>` : ''}` : `<p class="muted" style="text-align:center;margin-top:22px">Ingen kjøp</p>`);
+}
+function viewMatT() {
+  const M = matMnd(), alle = matLinjer().filter(x => x.f === ui.matt), P = alle.filter(x => M.includes(x.m)), L = ui.matM ? P.filter(x => x.m === ui.matM) : P, sum = L.reduce((a, x) => a + x.sum, 0), q = mengde(L), c = alle.length ? flest(alle) : 'n';
+  const start = Object.values(S.kvitt || {}).reduce((a, k) => k.dato < a ? k.dato : a, today()), fra = M[0] + '-01' > start ? M[0] + '-01' : start, md = Math.max(1, dayDiff(today(), fra) / 30.44), ant = L.reduce((a, x) => a + x.n, 0);
+  const boks = (id, v, txt, under) => `<div><b class="num">${teller(id, v, txt)}</b><span>${under}</span></div>`;
+  let h = matPeriode() + matHode('t', alle, L, M, VAREKLASSER[c][1]);
+  if (!L.length) return h + `<p class="muted" style="text-align:center;margin-top:22px">Ingen kjøp</p>`;
+  h += `<div class="mboks">${q ? boks('q', q.v, tall1(q.v), q.e) + boks('pp', sum / q.v, fmt2(sum / q.v), `per ${q.p}`) : boks('ant', ant, String(ant), 'kjøpt') + boks('ps', sum / ant, fmt2(sum / ant), 'per stk')}${ui.matM ? '' : q ? boks('md', q.v / md, tall1(q.v / md), `${q.e} i måneden`) : boks('md', sum / md, String(Math.round(sum / md)), 'kr i måneden')}</div>`;
+  const V = samle(L, 'key').map(x => { const a = mengde(x.l); return { ...x, q: a, p: a && q && a.e === q.e ? x.sum / a.v : null, n: x.l.reduce((s, y) => s + y.n, 0) }; }), pris = V.length > 1 && V.every(x => x.p); if (pris) V.sort((a, b) => a.p - b.p);
+  h += `<div class="section"><div class="section-head"><h2>Varer</h2>${pris ? '<span class="muted small">Billigst først</span>' : ''}</div><ul class="acts">${V.map(x => `<li><button class="go mvare" data-vare="${esc(x.k)}"><span class="vn">${esc(vareNavn(x.k))}<small>${x.l[0].v.enhet === 'KG' ? `${x.n} kjøp` : `${x.n} stk`}${x.q ? ` · ${enh(x.q)}` : ''}</small></span><span class="v num">${kr(x.sum)}${x.p ? `<small>${fmt2(x.p)} per ${q.p}</small>` : ''}</span></button></li>`).join('')}</ul></div>`;
+  return h + `<div class="section"><div class="section-head"><h2>Regnes som</h2></div><div class="seg2 mkl" role="group" aria-label="Regnes som">${Object.entries(VAREKLASSER).map(([k, [n]]) => `<button data-fkl="${k}" aria-selected="${k === c}">${k === 'h' ? 'Hus' : n}</button>`).join('')}</div></div>`;
 }
 function openVare(key) {
   const L = Object.values(S.kvitt || {}).flatMap(k => k.varer.filter(v => vareKey(v.navn) === key).map(v => ({ k, v }))).sort((a, b) => b.k.dato.localeCompare(a.k.dato)); if (!L.length) return;
-  const v = L[0].v, c = vareKlasse(v.navn, v.mva); ui.vareFra = ui.sheet; ui.sheet = '__vare'; ui.vare = key;
-  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>${esc(vareNavn(v.navn))}</h2><div class="muted small" style="margin:2px 0 14px">${VAREGRUPPER[vareType(v.navn, v.mva).g][0]}</div>
-    <div class="seg2 th" style="grid-template-columns:1fr 1fr 1fr" role="group" aria-label="Type">${Object.entries(VAREKLASSER).map(([k, [n]]) => `<button data-vkl="${k}" aria-selected="${k === c}">${k === 'h' ? 'Annet' : n}</button>`).join('')}</div>
-    <ul class="kv">${L.slice(0, 60).map(({ k, v }) => `<li><span>${shortDate(k.dato)} · ${esc(k.butikk)}</span><b class="num">${v.antall !== 1 ? String(v.antall).replace('.', ',') + (v.enhet === 'KG' ? ' kg · ' : ' × · ').replace(' × ·', ' stk ·') : ''}${fmt2(v.belop)}</b></li>`).join('')}</ul>`;
+  const v = L[0].v, c = vareKlasse(v.navn, v.mva), F = vareFam(v.navn, v.mva), fam = {}; for (const x of matLinjer()) (fam[x.g] || (fam[x.g] = new Set())).add(x.f); ui.sheet = '__vare'; ui.vare = key;
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>${esc(vareNavn(v.navn))}</h2>
+    <label class="mfam"><span>Hører til</span><select id="vareFam" aria-label="Hører til">${Object.entries(fam).sort((a, b) => VAREGRUPPER[a[0]][0].localeCompare(VAREGRUPPER[b[0]][0], 'nb')).map(([g, s]) => `<optgroup label="${VAREGRUPPER[g][0]}">${[...s].sort((a, b) => a.localeCompare(b, 'nb')).map(f => `<option value="${esc(g + '|' + f)}" ${g === F.g && f === F.f ? 'selected' : ''}>${esc(f)}</option>`).join('')}</optgroup>`).join('')}<option value="+">Ny type …</option></select></label>
+    <div class="seg2 mkl" role="group" aria-label="Regnes som">${Object.entries(VAREKLASSER).map(([k, [n]]) => `<button data-vkl="${k}" aria-selected="${k === c}">${k === 'h' ? 'Hus' : n}</button>`).join('')}</div>
+    <ul class="kv">${L.slice(0, 60).map(({ k, v }) => `<li><span>${shortDate(k.dato)} · ${esc(k.butikk)}</span><b class="num">${v.antall !== 1 ? String(v.antall).replace('.', ',') + (v.enhet === 'KG' ? ' kg · ' : ' stk · ') : ''}${fmt2(v.belop)}</b></li>`).join('')}</ul>`;
   document.getElementById('sheet').scrollTop = 0; showSheet();
 }
+// Tall teller og stolper vokser fra der de sto, så du ser hva som endret seg
+let matFor = {};
+function matLiv() {
+  if (!/^mat/.test(ui.tab)) { matFor = {}; return; }
+  const app = document.getElementById('app'), rot = [ui.tab, ui.matg, ui.matt].join('|'), gml = matFor.rot === rot ? matFor : { t: {}, b: {} }, ny = { rot, t: {}, b: {} }, still = calm.matches || !document.body.animate;
+  app.querySelectorAll('[data-vokse]').forEach((e, i) => {
+    const h = e.dataset.h != null, k = (h ? 'h' : 'b') + e.dataset.vokse, v = +(h ? e.dataset.h : e.dataset.b); ny.b[k] = v; const f = gml.b[k] ?? 0; if (still || Math.abs(v - f) < .002) return; const p = h ? 'height' : 'width', u = x => h ? x * 114 + 'px' : x * 100 + '%';
+    e.animate([{ [p]: u(f) }, { [p]: u(v) }], { duration: 520, delay: gml.rot ? 0 : Math.min(i, 14) * 16, easing: EASE, fill: 'backwards' });
+  });
+  app.querySelectorAll('[data-flytt]').forEach(e => { const k = 'x' + e.dataset.flytt, v = +e.dataset.x; ny.b[k] = v; const f = gml.b[k] ?? 0; if (!still && Math.abs(v - f) > .3) e.animate([{ left: f + '%' }, { left: v + '%' }], { duration: 620, easing: EASE }); });
+  const T = [...app.querySelectorAll('[data-tell]')].map(e => { const v = +e.dataset.v, f = gml.t[e.dataset.tell] ?? 0; ny.t[e.dataset.tell] = v; return { e, v, f, slutt: e.textContent }; }).filter(x => Math.abs(x.v - x.f) > .5 && !still);
+  matFor = ny; if (!T.length) return;
+  const vis = (x, v) => /,\d\d.kr$/.test(x.slutt) ? fmt2(v) : /kr$/.test(x.slutt) ? kr(v) : /%$/.test(x.slutt) ? Math.round(v) + ' %' : tall1(v), t0 = performance.now(), D = 480;
+  const steg = t => { const p = Math.min(1, Math.max(0, (t - t0) / D)), q = 1 - (1 - p) ** 3; let inne = false; for (const x of T) if (x.e.isConnected) { inne = true; x.e.textContent = p < 1 ? vis(x, x.f + (x.v - x.f) * q) : x.slutt; } if (p < 1 && inne) requestAnimationFrame(steg); };
+  steg(t0); requestAnimationFrame(steg);
+}
+function settFam(key, g, f) { mark(); S.vareFam = { ...(S.vareFam || {}), [key]: { g, f } }; save(); if (ui.tab === 'matt' && !matLinjer().some(x => x.f === ui.matt)) ui.matt = f; openVare(key); render(); toast(`Flyttet til ${f}`, true); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.matp) { ui.matP = +d.matp; ui.matM = null; return render(); }
+  if (d.matm) { ui.matM = ui.matM === d.matm ? null : d.matm; return render(); }
+  if ('matalle' in d) { ui.matAlle = !ui.matAlle; return render(); }
+  if (d.matg) { ui.matg = d.matg; ui.matt = null; ui.matAlle = false; return go('matg'); }
+  if (d.matt) { ui.matt = d.matt; return go('matt'); }
+  if (d.vare) return openVare(d.vare);
+  if (d.fkl) { mark(); const K = { ...(S.vareKl || {}) }, x = matLinjer().filter(y => y.f === ui.matt); for (const y of x) delete K[y.key]; if (x.every(y => VAREGRUPPER[y.g][1] === d.fkl)) delete K['#' + ui.matt]; else K['#' + ui.matt] = d.fkl; S.vareKl = K; save(); return render(); }
+  if (d.vkl) { mark(); const K = { ...(S.vareKl || {}) }, k = ui.vare; delete K[k]; S.vareKl = K; const x = matLinjer().find(y => y.key === k); if (x.c !== d.vkl) K[k] = d.vkl; S.vareKl = { ...K }; save(); openVare(k); if (/^mat/.test(ui.tab)) render(); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'fileKv' && e.target.files.length) { kvFil([...e.target.files]); e.target.value = ''; }
+  if (e.target.id === 'vareFam') { const v = e.target.value, x = matLinjer().find(y => y.key === ui.vare); if (v !== '+') { const i = v.indexOf('|'); return settFam(ui.vare, v.slice(0, i), v.slice(i + 1)); } const n = (prompt('Navn på typen') || '').trim().slice(0, 40); if (n) settFam(ui.vare, x.g, n); else openVare(ui.vare); }
+});
+
 function kvBox(t) {
   const k = t.amount < 0 ? kvFor(t) : null; if (!k) return '';
   const T = matTall([k]), del = Object.entries(VAREKLASSER).filter(([c]) => T.kl[c] > 0).map(([c, [n]]) => `${n} ${kr(T.kl[c])}`).join(' · ');
   return `<div class="sub">Kvittering</div><div class="muted small" style="margin:0 2px 8px">${del}</div><ul class="acts">${k.varer.map(v => { const p = vareType(v.navn, v.mva).g === 'pant', a = v.enhet === 'KG' ? `${String(v.antall).replace('.', ',')} kg` : v.antall !== 1 ? `${String(v.antall).replace('.', ',')} stk` : ''; const inn = `<i class="matdot" style="background:${p ? 'var(--line)' : VAREKLASSER[vareKlasse(v.navn, v.mva)][1]}"></i><span class="vn">${esc(p ? 'Pant' : vareNavn(v.navn))}${a ? ` <small>${a}</small>` : ''}</span><span class="v num">${fmt2(v.belop)}</span>`; return `<li>${p ? `<div class="go flat">${inn}</div>` : `<button class="go" data-vare="${esc(vareKey(v.navn))}">${inn}</button>`}</li>`; }).join('')}</ul>`;
 }
-document.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.matgo) { ui.matP = d.matgo; return render(); }
-  if (d.matg) return openGruppe(d.matg);
-  if (d.vare) return openVare(d.vare);
-  if (d.vkl) { mark(); const L = S.vareKl || (S.vareKl = {}), k = ui.vare, std = Object.values(S.kvitt).flatMap(x => x.varer).find(v => vareKey(v.navn) === k); if (VAREGRUPPER[vareType(std.navn, std.mva).g][1] === d.vkl) delete L[k]; else L[k] = d.vkl; save(); openVare(k); if (ui.tab === 'mat') render(); }
-});
-document.addEventListener('change', e => { if (e.target.id === 'fileKv' && e.target.files.length) { kvFil([...e.target.files]); e.target.value = ''; } });
 
 // ===== Kundeklubber og Android-appen =====
 // Budsjett-appen for Android legger inn BudsjettApp. I en vanlig nettleser finnes den ikke, og da brukes filer.
-const KLUBBER = { trumf: { navn: 'Trumf', logo: ['klubb-trumf'], klar: true }, rema: { navn: 'Rema 1000', logo: ['klubb-rema', 'rema'] }, coop: { navn: 'Coop', logo: ['klubb-coop', 'coop', 'extra'] } };
+const KLUBBER = { trumf: { navn: 'Trumf', klar: true }, coop: { navn: 'Coop' }, rema: { navn: 'Rema 1000' } };
 const KLS = 'budsjett.klubb';
 let klubb = (() => { try { return JSON.parse(localStorage.getItem(KLS)) || {}; } catch (e) { return {}; } })();
 const klubbGar = {}; // det som hentes akkurat nå, lagres ikke
 function klubbSave() { try { localStorage.setItem(KLS, JSON.stringify(klubb)); } catch (e) {} }
-function klubbBadge(k, size = '') { const im = KLUBBER[k].logo.map(id => imgData((S.logos || {})[id]) || (/^klubb-/.test(id) ? null : imgData(firmLogo(id)))).find(Boolean); return im ? `<span class="mb img ${size}"><img src="${esc(im)}" alt=""></span>` : `<span class="mb ${size}" style="--m:${{ trumf: '#2B7A4B', rema: '#1E4E9C', coop: '#B4464B' }[k]}"><b>${KLUBBER[k].navn[0]}</b></span>`; }
 function klubbAntall(k) { return Object.values(S.kvitt || {}).filter(x => x.kilde === k).length; }
-function klubbStatus(k) { const x = klubb[k], g = klubbGar[k]; return g ? (g.av ? `Henter ${g.n} av ${g.av}` : 'Henter …') : !KLUBBER[k].klar ? 'Ikke støttet ennå' : x?.ut ? '<span class="w">Logg inn på nytt</span>' : x?.paa ? 'Tilkoblet' : klubbAntall(k) ? `${klubbAntall(k)} kvitteringer` : 'Ikke tilkoblet'; }
-function viewKlubb() { return `<ul class="acts">${Object.keys(KLUBBER).map(k => `<li><button class="go klrow" data-klubb="${k}">${klubbBadge(k)}<span>${KLUBBER[k].navn}</span><span class="v">${klubbStatus(k)}</span></button></li>`).join('')}</ul>`; }
+function klubbStatus(k) { const x = klubb[k], g = klubbGar[k]; return g ? (g.av ? `Henter ${g.n} av ${g.av}` : 'Henter …') : !KLUBBER[k].klar ? 'Ikke mulig ennå' : x?.ut ? '<span class="w">Logg inn på nytt</span>' : x?.paa ? 'Tilkoblet' : klubbAntall(k) ? `${klubbAntall(k)} kvitteringer` : 'Ikke tilkoblet'; }
+// Brede logoer uten beskjæring: tom kant kuttes, resten beholdes slik den er
+const bred = k => imgData((S.logos || {})['bred-' + k]) || imgData((S.logos || {})['klubb-' + k]);
+async function bredLogo(k, file) {
+  let c; try { c = await readImage(file); } catch (e) { return toast('Kunne ikke lese bildet'); }
+  const W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data, p = (x, y) => (y * W + x) * 4, h = p(0, 0), klar = d[h + 3] < 128, hvit = Math.min(d[h], d[h + 1], d[h + 2]) > 235, tom = i => klar ? d[i + 3] < 24 : hvit && Math.abs(d[i] - d[h]) + Math.abs(d[i + 1] - d[h + 1]) + Math.abs(d[i + 2] - d[h + 2]) < 40;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!tom(p(x, y))) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return toast('Bildet er tomt'); const w = x1 - x0 + 1, hh = y1 - y0 + 1, m = Math.min(1, 480 / w, 192 / hh), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(w * m)); o.height = Math.max(1, Math.round(hh * m));
+  const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, x0, y0, w, hh, 0, 0, o.width, o.height);
+  mark(); (S.logos = S.logos || {})['bred-' + k] = addImg(o.toDataURL('image/webp', .92)); if (!save()) return toast('Ikke plass til bildet'); render(); if (ui.sheet === '__klubb') openKlubb(k); if (ui.sheet === '__bank') bankSheet(); toast('Logo lagret', true);
+}
+const bredBilde = (k, navn, kl = '') => bred(k) ? `<span class="kblogo ${kl}"><img src="${esc(bred(k))}" alt="${navn}"></span>` : `<span class="kblogo tekst ${kl}">${navn}</span>`;
+const bredKnapp = k => `<label class="btn block" for="fileBred">${bred(k) ? 'Bytt logo' : 'Legg til logo'}</label>`;
+// Hvor mye av det du bruker i kjedens butikker som har kvittering, siste 12 måneder
+const KJEDER = { trumf: /^(kiwi|meny|spar|eurospar|joker|nærbutikken)\b/i, rema: /^rema\b/i, coop: /^(coop|extra(?! leker)|obs(?! bygg)|prix|matkroken|marked)\b/i };
+function dekning(k) { let alt = 0, med = 0; const fra = addDays(today(), -365); for (const t of S.tx) if (t.amount < 0 && t.date > fra && catOf(t) === 'mat/dagligvarer' && KJEDER[k].test(niceName(t))) { alt -= t.amount; if (kvFor(t)) med -= t.amount; } return { alt, med }; }
+function kobling(attr, k, navn, paa, hoyre, under, andel) { return `<li class="kob ${paa ? 'paa' : ''}"><button class="kobla" ${attr} aria-label="${navn}">${bredBilde(k, navn)}</button>${hoyre}${under ? `<div class="kobu">${andel == null ? '' : `<span class="kobst"><i data-kob style="width:${(andel * 100).toFixed(1)}%"></i></span>`}<span>${under}</span></div>` : ''}</li>`; }
+function viewKlubb() {
+  const knapp = (a, t) => `<button class="kobk" ${a}>${t}</button>`, merke = t => `<span class="kobs">${t}</span>`, paaT = '<i></i>Tilkoblet';
+  const bankU = bankErr ? `<span class="w">${esc(bankErr)}</span>` : bank.okt && bank.sist ? `Oppdatert ${bankWhen()}${bank.til ? ` · varer til ${shortDate(bank.til.slice(0, 10))} ${bank.til.slice(0, 4)}` : ''}` : '';
+  return `<div class="section-head" style="margin-top:8px"><h2>Bank</h2></div><ul class="kobs-l">${kobling('data-bank', 'bank', 'Din bank', !!bank.okt, bank.okt ? merke(paaT) : knapp('data-bank', 'Koble til'), bankU)}</ul>
+  <div class="section"><div class="section-head"><h2>Kundeklubber</h2></div><ul class="kobs-l">${Object.keys(KLUBBER).map(k => {
+    const x = klubb[k], g = klubbGar[k], D = dekning(k), K = KLUBBER[k];
+    const h = g ? merke(g.av ? `Henter ${g.n} av ${g.av}` : 'Henter …') : !K.klar ? merke('Ikke mulig ennå') : x?.ut ? knapp(`data-klkoble="${k}"`, 'Logg inn på nytt') : x?.paa ? merke(paaT) : inApp ? knapp(`data-klkoble="${k}"`, 'Koble til') : knapp(`data-klubb="${k}"`, 'Legg til fil');
+    const u = x?.feil ? `<span class="w">${esc(x.feil)}</span>` : D.alt < 1 ? '' : D.med ? `Varer for ${kr(D.med)} av ${kr(D.alt)}` : `${kr(D.alt)} uten varer`;
+    return kobling(`data-klubb="${k}"`, k, K.navn, !!x?.paa, h, u, x?.feil || D.alt < 1 ? null : D.med / D.alt);
+  }).join('')}</ul></div>`;
+}
 function openKlubb(k) {
   const K = KLUBBER[k], x = klubb[k] || {}, g = klubbGar[k], n = klubbAntall(k); ui.sheet = '__klubb'; ui.klubb = k; ui.ed = null;
   const rad = (a, b) => `<li><span>${a}</span><b class="num">${b}</b></li>`, koblet = n ? [...kvKart().tilTx.keys()].filter(id => id.startsWith(k + ':')).length : 0, sist = Object.values(S.kvitt || {}).filter(v => v.kilde === k).reduce((a, v) => v.dato > a ? v.dato : a, '');
-  document.getElementById('sheet').innerHTML = `<div class="grip"></div><div class="mkhead"><label for="fileLogo" class="mbtn" aria-label="Velg logo">${klubbBadge(k, 'xl')}</label><div><h2>${K.navn}</h2><div class="muted small">${klubbStatus(k)}</div></div></div>
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div>${bred(k) ? `<h2 class="kbh">${bredBilde(k, K.navn, 'stor')}</h2>` : `<h2>${K.navn}</h2>`}<div class="muted small" style="margin-top:6px">${klubbStatus(k)}</div>
     ${x.feil ? `<p class="neg" role="alert" style="margin:12px 0">${esc(x.feil)}</p>` : ''}
     ${n ? `<ul class="kv" style="margin-top:12px">${x.sist ? rad('Sist hentet', `${shortDate(x.sist.slice(0, 10))} ${klokke(x.sist)}`) : ''}${rad('Kvitteringer', n)}${rad('Koblet til kjøp', koblet)}${rad('Nyeste', shortDate(sist))}</ul>` : ''}
     <div class="section stack">${!K.klar ? '' : inApp ? (x.paa && !x.ut ? `<button class="btn primary block" data-klhent ${g ? 'disabled' : ''}>${g ? 'Henter …' : 'Hent nå'}</button>` : `<button class="btn primary block" data-klkoble ${g ? 'disabled' : ''}>${x.ut ? 'Logg inn på nytt' : 'Koble til'}</button>`) : '<label class="btn primary block" for="fileKv">Legg til kvitteringsfil</label>'}
-    <label class="btn block" for="fileLogo">${KLUBBER[k].logo.some(id => (S.logos || {})[id]) ? 'Bytt logo' : 'Legg til logo'}</label>${x.paa || x.ut ? '<button class="btn danger block" data-klfra>Koble fra</button>' : ''}</div>`;
-  ui.klubbLogo = k; showSheet();
+    ${bredKnapp(k)}${x.paa || x.ut ? '<button class="btn danger block" data-klfra>Koble fra</button>' : ''}</div>`;
+  showSheet();
 }
 function klubbHent(k) { if (!inApp || klubbGar[k]) return; klubbGar[k] = { n: 0, av: 0 }; delete klubb[k]?.feil; BudsjettApp.hent(k, JSON.stringify(Object.keys(S.kvitt || {}).filter(id => id.startsWith(k + ':') && S.kvitt[id].varer.length).map(id => id.slice(k.length + 1)))); klubbTegn(); }
 function klubbTegn() { if (ui.sheet === '__klubb') openKlubb(ui.klubb); if (ui.tab === 'klubb') render(); }
@@ -4298,7 +4468,7 @@ function klubbAuto() { if (!inApp) return; for (const k in KLUBBER) { const x = 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.klubb) return openKlubb(d.klubb);
-  if ('klkoble' in d) { klubbGar[ui.klubb] = undefined; return BudsjettApp.koble(ui.klubb, JSON.stringify(Object.keys(S.kvitt || {}).filter(id => id.startsWith(ui.klubb + ':') && S.kvitt[id].varer.length).map(id => id.slice(ui.klubb.length + 1)))); }
+  if ('klkoble' in d) { if (d.klkoble) ui.klubb = d.klkoble; klubbGar[ui.klubb] = undefined; return BudsjettApp.koble(ui.klubb, JSON.stringify(Object.keys(S.kvitt || {}).filter(id => id.startsWith(ui.klubb + ':') && S.kvitt[id].varer.length).map(id => id.slice(ui.klubb.length + 1)))); }
   if ('klhent' in d) return klubbHent(ui.klubb);
   if ('klfra' in d && confirm(`Koble fra ${KLUBBER[ui.klubb].navn}? Kvitteringene du har hentet, blir værende.`)) { if (inApp) BudsjettApp.frakoble(ui.klubb); delete klubb[ui.klubb]; delete klubbGar[ui.klubb]; klubbSave(); klubbTegn(); }
 });
@@ -4313,6 +4483,8 @@ function kosAv(t, idx) {
 function kosI(m, medEngangs) { if (!S.kvitt) return 0; let s = 0; const idx = refundIndex(); for (const [id] of kvKart().tilKv) { const t = txById(id); if (t && t.date.startsWith(m) && (medEngangs || !t.oneoff) && kindOf(t) === 'exp') s += kosAv(t, idx); } return s; }
 // Beløpet slik det teller i filteret Nødvendig eller Valgfritt
 function visBelop(t) { if (ui.kind !== 'need' && ui.kind !== 'want' || !S.kvitt) return t.amount; const k = kosAv(t); return !k ? t.amount : ui.kind === 'want' ? -k : t.amount + k; }
+
+document.addEventListener('change', e => { if (e.target.id === 'fileBred' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; bredLogo(ui.sheet === '__bank' ? 'bank' : ui.klubb, f); } });
 
 function restoreNavOnLoad() {
   const h = history.state;
@@ -4452,7 +4624,7 @@ async function restoreBackup(f) {
     mark();
     if (!confirm(`Erstatte dagens data med ${s.tx.length} transaksjoner fra sikkerhetskopien?`)) return;
     const kl = keepLogos();
-    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, seen: s.seen, setupPick: s.setupPick, logoV: s.logoV, nameShop: s.nameShop || {}, nameLike: s.nameLike || {}, tidyV: s.tidyV, buckets: s.buckets || {}, plan: s.plan || null, kvitt: s.kvitt || {}, vareKl: s.vareKl || {}, ...(s.csvTo ? { csvTo: s.csvTo } : {}) };
+    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, seen: s.seen, setupPick: s.setupPick, logoV: s.logoV, nameShop: s.nameShop || {}, nameLike: s.nameLike || {}, tidyV: s.tidyV, buckets: s.buckets || {}, plan: s.plan || null, kvitt: s.kvitt || {}, vareKl: s.vareKl || {}, vareFam: s.vareFam || {}, ...(s.csvTo ? { csvTo: s.csvTo } : {}) };
     migrate(); resetCaches(); splitOldNames(); resetCaches(); kl(); tidy(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet', true);
   } catch (e) { toast(e.message); }
 }
@@ -4465,7 +4637,7 @@ function toast(msg, undo) {
   el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), undo ? 6000 : 3200);
 }
 
-const TITLES = { hjem: 'Hjem', plan: 'Nødvendig og valgfritt', merker: 'Logoer', navn: 'Egne navn', regler: 'Lærte kategorier', slettet: 'Slettede transaksjoner', tavle: 'Tavla', oppsett: 'Oppsett', oppsettvalg: 'Butikker i filen', sedler: 'Sedler og rådgiver', kopi: 'Sikkerhetskopi', oversikt: 'Innsikt', snitt: 'Innsikt', tx: 'Aktivitet', avtaler: 'Innsikt', budsjett: 'Innsikt', mat: 'Innsikt', klubb: 'Kundeklubber', formue: 'Formue', data: 'Importer', innst: 'Innstillinger', hjelp: 'Slik regner appen', inntekt: 'Innsikt' };
+const TITLES = { hjem: 'Hjem', plan: 'Nødvendig og valgfritt', merker: 'Logoer', navn: 'Egne navn', regler: 'Lærte kategorier', slettet: 'Slettede transaksjoner', tavle: 'Tavla', oppsett: 'Oppsett', oppsettvalg: 'Butikker i filen', sedler: 'Sedler og rådgiver', kopi: 'Sikkerhetskopi', oversikt: 'Innsikt', snitt: 'Innsikt', tx: 'Aktivitet', avtaler: 'Innsikt', budsjett: 'Innsikt', mat: 'Mat', klubb: 'Tilkoblinger', formue: 'Formue', data: 'Importer', innst: 'Innstillinger', hjelp: 'Slik regner appen', inntekt: 'Innsikt' };
 function menuAlert() {
   if (!S.tx.length) return false;
   const bAge = daysSince(S.lastBackup);
@@ -4474,11 +4646,11 @@ function menuAlert() {
 function appBar() {
   if (ui.tab === 'tavle') return ''; 
   const hub = HUB_TABS.includes(ui.tab), sub = nav.rebuilding ? false : hub ? nav.idx > 0 && String(nav.stack[0]).startsWith('hjem') : !MAIN_TABS.includes(ui.tab) || (ui.tab === 'tx' && nav.idx > 0);
-  return `<header class="appbar">${sub ? `<button class="backbtn" data-histback aria-label="Tilbake">‹</button>` : ''}<h1>${TITLES[ui.tab]}</h1>${ui.tab === 'hjem' ? gearBtn() : ''}</header>`;
+  return `<header class="appbar">${sub ? `<button class="backbtn" data-histback aria-label="Tilbake">‹</button>` : ''}<h1>${/^mat[gt]$/.test(ui.tab) ? esc(matTittel()) : TITLES[ui.tab]}</h1>${ui.tab === 'hjem' ? gearBtn() : ''}</header>`;
 }
 function render() {
   if (!ui.period || (ui.period !== '12m' && !ui.period.startsWith('r:') && !monthsInData().includes(ui.period))) ui.period = monthsInData().at(-1) || null;
-  const v = { hjem: viewStart, plan: viewPlan, merker: viewMarks, navn: viewNames, regler: viewRules, slettet: viewTrash, oppsett: viewSetup, oppsettvalg: viewSetupPick, tavle: viewBoard, sedler: viewNotes, kopi: viewBackup, oversikt: viewHome, snitt: viewHome, tx: viewTx, budsjett: viewBudget, formue: viewWealth, avtaler: viewDeals, data: viewData, innst: viewSettings, hjelp: viewHelp, inntekt: viewIncome, mat: viewMat, klubb: viewKlubb }[ui.tab];
+  const v = { hjem: viewStart, plan: viewPlan, merker: viewMarks, navn: viewNames, regler: viewRules, slettet: viewTrash, oppsett: viewSetup, oppsettvalg: viewSetupPick, tavle: viewBoard, sedler: viewNotes, kopi: viewBackup, oversikt: viewHome, snitt: viewHome, tx: viewTx, budsjett: viewBudget, formue: viewWealth, avtaler: viewDeals, data: viewData, innst: viewSettings, hjelp: viewHelp, inntekt: viewIncome, mat: viewMat, matg: viewMatG, matt: viewMatT, klubb: viewKlubb }[ui.tab];
   const cs = document.querySelector('.chips')?.scrollLeft;
   document.getElementById('app').innerHTML = ui.tab === 'hjem' ? v() : (syncHistory(), appBar() + (HUB_TABS.includes(ui.tab) && S.tx.length ? hubBar() : '') + v());
   document.body.classList.toggle('onboard', ui.tab === 'tavle' && !!completeMonths().length);
@@ -4488,8 +4660,10 @@ function render() {
   document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === (PARENT[ui.tab] || ui.tab) ? 'page' : 'false'));
   document.querySelector('nav.tabs').style.setProperty('--at', Math.max(0, MAIN_TABS.indexOf(PARENT[ui.tab] || ui.tab)));
   if (cs && ui.tab === lastView?.v) { const c = document.querySelector('.chips'); if (c) c.scrollLeft = cs; }
-  moveIn();
+  moveIn(); matLiv();
+  if (ui.tab === 'klubb' && kobFor !== ui.tab && !calm.matches) app.querySelectorAll('[data-kob]').forEach((e, i) => e.animate([{ width: 0 }, { width: e.style.width }], { duration: 620, delay: 120 + i * 60, easing: EASE, fill: 'backwards' })); kobFor = ui.tab;
 }
+let kobFor = '';
 function go(tab) { ui.tab = tab; ui.limit = 60; render(); window.scrollTo(0, 0); }
 
 document.addEventListener('click', e => {
@@ -4681,7 +4855,7 @@ document.addEventListener('change', e => {
   if (el.dataset.setup) { const o = S.settings.setupOff = { ...(S.settings.setupOff || {}) }; if (el.checked) delete o[el.dataset.setup]; else o[el.dataset.setup] = true; return void save(); }
   if (el.dataset.setuppick) { (S.setupPick = S.setupPick || {})[el.dataset.setuppick] = el.checked; return void save(); }
   if (el.id === 'fileSetup' && el.files[0]) { openSetup(el.files[0]); el.value = ''; }
-  if (el.id === 'fileLogo' && el.files[0]) { if (ui.sheet === '__klubb') ui.ed = { klubb: ui.klubb }; setLogo(el.files[0]); el.value = ''; }
+  if (el.id === 'fileLogo' && el.files[0]) { setLogo(el.files[0]); el.value = ''; }
   if (el.id === 'fileCsv' && el.files.length) { importFiles([...el.files]); el.value = ''; }
   if (el.id === 'filePdf' && el.files.length) { importPayslips([...el.files]); el.value = ''; }
   if (el.id === 'fileBackup' && el.files[0]) { restoreBackup(el.files[0]); el.value = ''; }
