@@ -1068,7 +1068,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.prove', LS_EKTE = 'budsjett.v1', IKKE_KOPI = ['notes', 'adviser', 'voices']; // prøven har sin egen kopi
-const APP_VERSION = 'Prøve 1 (2026-12-25g)';
+const APP_VERSION = 'Prøve 2 (2026-12-25g)';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -3837,22 +3837,44 @@ function bankMainAcct() {
   return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
 }
 
+// Banken sier ikke hva slags betaling det er. Appen ser derfor etter samme konto eller navn i det som alt er importert fra CSV
+const navnNorm = s => String(s || '').toUpperCase().replace(/\(\d{11}\)/g, ' ').replace(/^LØNN FRA /, '').replace(/[^A-ZÆØÅÄÖÜÉ0-9]+/g, ' ').replace(/ (AS|ASA|SA)$/, '').trim();
+function bankMaler() {
+  const m = new Map(), add = (k, t) => { if (!m.has(k)) m.set(k, []); m.get(k).push(t); };
+  for (const t of S.tx) if (!t.bank && !/varekjøp/i.test(t.type)) {
+    const d = t.amount < 0 ? '-' : '+', a = ((t.amount < 0 ? t.toAcc : t.fromAcc) || '').replace(/\D/g, '');
+    if (a) add(d + a, t); for (const n of new Set([navnNorm(t.amount < 0 ? t.recv : t.sender), navnNorm(t.desc)])) if (n && !/^(OVERFØRING|BETALING|GUL TOTALKONTO)$/.test(n)) add(d + n, t);
+  }
+  return m;
+}
+// Mest brukte type blant tidligere betalinger. «uten» holdes utenfor, så sammenligningen med CSV blir ærlig
+function bankMal(maler, ut, konto, navn, uten) {
+  for (const k of [konto.replace(/\D/g, ''), navnNorm(navn)]) {
+    const L = k ? (maler.get((ut ? '-' : '+') + k) || []).filter(t => t !== uten) : []; if (!L.length) continue;
+    const n = {}; for (const t of L) n[t.type + '|' + t.sub] = (n[t.type + '|' + t.sub] || 0) + 1;
+    const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0][0]; return L.filter(t => t.type + '|' + t.sub === best).sort((a, b) => b.date.localeCompare(a.date))[0];
+  }
+  return null;
+}
+const PERSONNAVN = /^[A-ZÆØÅÄÖÜÉ][\p{L}'.-]*(?: [\p{L}'.-]+){1,4}$/iu, FIRMA = /\b(AS|ASA|SA|ANS|DA|AB|LTD|INC|GMBH|KOMMUNE|FINANS|BANK|FORSIKRING|KREDITT|ENERGI|STRØM|NETT|KRAFT|MOBIL|TELECOM|BORETTSLAG|SAMEIE|SKOLE|UNIVERSITET\w*|FORENING|KLUBB|SKATT\w*|STATENS|NAV|INKASSO|SENTER|BUTIKK|SHOP|STORE)\b/i;
 // Gjør en post fra banken om til samme form som CSV-filen gir
-function bankTx(b, acc, known) {
-  const ut = b.belop < 0, fast = known.get(b.slutt)?.size === 1 ? [...known.get(b.slutt)][0] : '';
+function bankTx(b, acc, known, maler, uten) {
+  const ut = b.belop < 0, sl = b.slutt || (b.belop < 0 && b.tekst.join(' ').match(/^\s*Til(?: konto)? ?: ?••(\d{4})/i)?.[1]) || '', fast = known.get(sl)?.size === 1 ? [...known.get(sl)][0] : '';
   // Kontonummer er kuttet i tjenesten. Kjenner appen kontoen fra før, settes den inn igjen her på telefonen
-  const fix = s => String(s || '').replace(/\s*\(••(\d{4})\)/g, (m, d) => fast && d === b.slutt ? ` (${fast.replace(/\D/g, '')})` : '').replace(/••(\d{4})/g, (m, d) => known.get(d)?.size === 1 ? [...known.get(d)][0] : m).trim();
+  const fix = s => String(s || '').replace(/\s*\(••(\d{4})\)/g, (m, d) => fast && d === sl ? ` (${fast.replace(/\D/g, '')})` : '').replace(/••(\d{4})/g, (m, d) => known.get(d)?.size === 1 ? [...known.get(d)][0] : m).trim();
   const lines = (b.tekst.length ? b.tekst : [b.notat]).map(fix).filter(Boolean), raw = lines.join('\n'), msg = raw.replace(/\s+/g, ' ').trim(), navn = fix(b.navn) || (msg.match(/^(?:Fra|Til):\s*(.+?)\s+Betalt:/i)?.[1] || ''), low = `${b.type} ${msg}`;
   const kort = /varekjøp|visa|debetkort|card|purchase|pos\b/i.test(b.type) || /^\d{2}\.\d{2} \S/.test(msg) || /^\*\d{4} \d{2}\.\d{2} [A-Z]{3} /.test(msg);
   const vipps = !ut && /vipps\*/i.test(msg);
   let desc = kort && !vipps ? (msg.match(/^\*\d{4} \d{2}\.\d{2} [A-Z]{3} [\d.]+ (.*?)(?: Kurs:.*)?$/)?.[1] || msg || navn) : vipps ? 'Overføring' : navn || msg || b.type || 'Transaksjon';
-  let type = '', sub = '';
+  let type = '', sub = ''; const mal = kort || vipps ? null : bankMal(maler, ut, fast, navn || desc, uten);
   if (kort && !vipps) { type = 'Varekjøp'; sub = /^\*\d{4}/.test(msg) ? 'Varekjøp i utlandet' : 'Varekjøp debetkort'; }
+  else if (mal) { type = mal.type; sub = mal.sub; if (!/^(overføring|betaling|transaksjon)$/i.test(mal.desc)) desc = mal.desc; }
   else if (!ut && /lønn/i.test(low)) { type = sub = 'Lønn'; if (!/^lønn/i.test(desc)) desc = 'Lønn fra ' + desc; }
   else if (vipps) { type = 'Overføring'; sub = 'Kreditoverføring'; }
   else if (/nedbetaling|avdrag|renter:/i.test(low)) { type = 'Betaling innland'; sub = 'Nedbetaling av lån'; if (fast) desc = 'Til konto: ' + fast; }
   else if (/omkostning|gebyr|årspris/i.test(low)) { type = 'Omkostning'; sub = 'Omkostninger'; }
   else if (/straks|instant|immediate/i.test(b.type)) { type = 'immediate'; sub = 'Straksbetaling'; }
+  else if (PERSONNAVN.test(navn) && !FIRMA.test(navn)) { type = 'immediate'; sub = 'Straksbetaling'; }
   else { type = b.type || 'Betaling innland'; sub = b.type || ''; }
   const x = { date: b.bokfort || b.dato, desc, type, sub, fromAcc: ut ? acc : fast, sender: ut ? '' : navn, toAcc: ut ? fast : acc, recv: ut ? navn : '', amount: b.belop, msg, booked: b.bokfort, value: b.rente, cur: b.valuta, bankRef: b.ref, bank: 1 };
   if (raw.includes('\n')) x.lines = raw;
@@ -3862,7 +3884,8 @@ function bankTx(b, acc, known) {
 function bankMerge(res) {
   const acc = bankMainAcct(), known = new Map();
   for (const t of S.tx) for (const a of [t.fromAcc, t.toAcc]) { const k = (a || '').replace(/\D/g, '').slice(-4); if (k.length === 4) { if (!known.has(k)) known.set(k, new Set()); known.get(k).add(a); } }
-  const inn = res.tx.filter(b => b.status === 'BOOK' && b.belop && b.dato).map(b => bankTx(b, acc, known)), vent = res.tx.filter(b => (b.status === 'PDNG' || b.status === 'HOLD') && b.belop).map(b => bankTx(b, acc, known));
+  const maler = bankMaler(), raa = new Map(), lag = b => { const t = bankTx(b, acc, known, maler); raa.set(t, b); return t; };
+  const inn = res.tx.filter(b => b.status === 'BOOK' && b.belop && b.dato).map(lag), vent = res.tx.filter(b => (b.status === 'PDNG' || b.status === 'HOLD') && b.belop).map(lag);
   const pool = S.tx.concat(S.trash || []).filter(t => bankDate(t) >= addDays(res.fra, -7)), used = new Set(), hit = new Map();
   const gap = (a, b) => { let g = 99; for (const x of [bankDate(a), a.booked, a.value, realDate(a)]) for (const y of [b.date, b.value, realDate(b)]) if (x && y) g = Math.min(g, Math.abs(dayDiff(x, y))); return g; };
   const ord = t => new Set(`${t.desc} ${t.msg}`.toUpperCase().match(/[A-ZÆØÅ]{3,}/g) || []), like = (a, b) => { const A = ord(a); let n = 0; for (const w of ord(b)) if (A.has(w)) n++; return n; };
@@ -3872,7 +3895,7 @@ function bankMerge(res) {
   const ids = new Set(S.tx.concat(S.trash || []).map(t => t.id));
   for (const n of inn) {
     const e = hit.get(n);
-    if (e) { if (!e.bank && !e.deletedAt) { sett++; const p = { ...n, id: 'sml:' + sett, key: merchantKey(n) }; if (catOf(p) === autoRuleCat(e)) likt++; else ulik.push([niceName(e), niceName(p)]); } continue; }
+    if (e) { if (!e.bank && !e.deletedAt) { sett++; const p = { ...bankTx(raa.get(n), acc, known, maler, e), id: 'sml:' + sett }; p.key = merchantKey(p); const ny = catOf(p), gml = autoRuleCat(e); if (ny === gml) likt++; else ulik.push([niceName(e), `${catLabel(gml)} → ${catLabel(ny)}`]); } continue; }
     if (csvTo && n.date <= addDays(csvTo, -5)) { rare.push(n); continue; } // CSV-filen dekker dagen og har den ikke: vises, men legges ikke inn
     n.sig = txSig(n); let k = 1; while (ids.has(n.sig + '#' + k)) k++; n.id = n.sig + '#' + k; ids.add(n.id); n.key = merchantKey(n); nye.push(n);
   }
