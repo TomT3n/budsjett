@@ -15,6 +15,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+(function () {
+  try { if (localStorage.getItem('budsjett.visning') !== 'prove' || /prove\.html$/.test(location.pathname)) return; } catch (e) { return; }
+  var el = document.documentElement, ferdig = false, vis = function () { ferdig = true; el.style.visibility = ''; };
+  el.style.visibility = 'hidden'; setTimeout(vis, 2000);
+  fetch('./prove.html', { method: 'HEAD', cache: 'no-store' }).then(function (r) { if (r.ok && !ferdig) location.replace('./prove.html'); else vis(); }).catch(vis);
+})();
+</script>
 <style>
 :root{
   --bg:#EAF0F1; --surface:#FFFFFF; --ink:#14303A; --muted:#5B6F76; --line:#D3DDE0;
@@ -1068,7 +1076,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.prove', LS_EKTE = 'budsjett.v1', IKKE_KOPI = ['notes', 'adviser', 'voices']; // prøven har sin egen kopi
-const APP_VERSION = 'Prøve 2 (2026-12-25g)';
+const APP_VERSION = 'Prøve 3 (2026-12-25h)';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1393,10 +1401,22 @@ function saveWealthUpdate() {
 }
 
 // ===== Innstillinger, delt i egne sider =====
+// Bytte mellom den vanlige appen og prøven med bankkobling. Vises bare på telefoner der prøven er åpnet
+const erProve = true;
+function harProve() { try { return erProve || !!(localStorage.getItem('budsjett.prove') || localStorage.getItem('budsjett.prove.bank')); } catch (e) { return false; } }
+async function byttVisning(k) {
+  if (erProve === !!k) return;
+  if (k) try { if (!(await fetch('./prove.html', { method: 'HEAD', cache: 'no-store' })).ok) throw 0; } catch (e) { return toast('Får ikke åpnet prøven akkurat nå'); }
+  flushMemo();
+  try { if (k) localStorage.setItem('budsjett.visning', k); else localStorage.removeItem('budsjett.visning'); } catch (e) { return toast('Kunne ikke bytte'); }
+  const ga = () => location.replace(k ? './prove.html' : './');
+  if (nav.idx > 0) { nav.resetting = ga; history.go(-nav.idx); } else ga();
+}
 function viewSettings() {
   const bAge = daysSince(S.lastBackup), old = S.tx.length && (bAge == null || bAge > 30);
   const go = (tab, l, v = '') => `<li><button class="go" data-tab="${tab}">${l}<span class="v">${v}</span></button></li>`;
   return `<div class="card">
+      ${harProve() ? `<div class="setrow">Versjon<div class="seg2 th" style="grid-template-columns:1fr 1fr" role="group" aria-label="Versjon">${[['', 'Vanlig'], ['prove', 'Prøve']].map(([k, l]) => `<button data-visning="${k}" aria-selected="${erProve === !!k}">${l}</button>`).join('')}</div></div>` : ''}
       <div class="setrow">Tema<div class="seg2 th" role="group" aria-label="Tema">${[['auto', 'Auto'], ['light', 'Lyst'], ['dark', 'Mørkt']].map(([k, l]) => `<button data-theme-set="${k}" aria-selected="${(S.settings.theme || 'auto') === k}">${l}</button>`).join('')}</div></div>
       <div class="setrow">Dra til forrige måned<div class="seg2 th" style="grid-template-columns:1fr 1fr" role="group" aria-label="Dra til forrige måned">${[['left', '←', 'Mot venstre'], ['right', '→', 'Mot høyre']].map(([k, l, n]) => `<button data-swipe="${k}" aria-label="${n}" aria-selected="${(S.settings.swipeBack || 'right') === k}">${l}</button>`).join('')}</div></div>
       <label class="setrow">Ta med engangsposter i snittet<input type="checkbox" class="sw" data-setting="oneoffInAvg" ${S.settings.oneoffInAvg ? 'checked' : ''}></label>
@@ -3958,7 +3978,7 @@ document.addEventListener('click', e => {
   if ('bkstopp' in d) return confirm('Koble fra banken?') && bankDo(async () => { await bankStopp(); render(); });
   if ('bkslett' in d) return confirm('Slette prøven? Den vanlige appen blir ikke endret.') && bankDo(async () => {
     if (bank.okt) try { await bankStopp(); } catch (x) { if (!confirm(`Tilgangen ble ikke trukket tilbake: ${x.message} Den kan du stenge hos Enable Banking. Slette prøven likevel?`)) throw x; }
-    for (const k of [BLS, LS, LS + '.prev']) localStorage.removeItem(k); location.href = './';
+    for (const k of [BLS, LS, LS + '.prev', 'budsjett.visning']) localStorage.removeItem(k); location.href = './';
   });
 });
 
@@ -4183,6 +4203,7 @@ document.addEventListener('click', e => {
   if ('mkf' in d) { ui.mkF = d.mkf; document.querySelectorAll('[data-mkf]').forEach(b => b.setAttribute('aria-selected', b.dataset.mkf === ui.mkF)); return filterMarks(); }
   if ('setupsave' in d) { saveFile(`budsjett-oppsett-${today()}.json`, setupFile()); return toast('Oppsettfilen er lagret'); }
   if (d.setupadd) return addSetup(d.setupadd);
+  if ('visning' in d) return byttVisning(d.visning);
   if (d.themeSet) return setTheme(d.themeSet);
   if ('swipe' in d) { delete S.settings.swipeFlip; S.settings.swipeBack = d.swipe; save(); return render(); }
   if (d.tab === 'oversikt' && el.closest('.hero')) { ui.mode = 'month'; ui.drill = null; }
