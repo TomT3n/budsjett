@@ -386,6 +386,7 @@ nav.tabs button[aria-current="page"]{background:var(--tint)}
 .mb.xl{width:60px; height:60px; border-radius:18px} .mb.xl.round{border-radius:50%} .mb.xl .ic{width:34px; height:34px} .mb.xl b{font-size:1.5rem} .mb.xl.round b{font-size:1.25rem}
 .mkhead{display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:center; margin-bottom:12px} .mkhead h2{margin:0} .mkhead .form{margin:0} .mkhead label.mbtn{cursor:pointer}
 .two{display:grid; grid-template-columns:1fr 1fr; gap:10px} .btn[disabled]{opacity:.45}
+.firmhints{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px} .firmhints:empty{display:none} .firmhints .chip{background:var(--accent-soft,rgba(23,107,95,.12)); color:var(--accent); font-weight:600}
 .strip{display:flex; gap:10px; overflow-x:auto; padding:14px 2px 6px; scrollbar-width:none} .strip button{flex:none; border:0; padding:3px; border-radius:19px; background:none} .strip [aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent)}
 .acts .mkrow{display:flex; align-items:center; gap:12px; justify-content:flex-start} .acts .mkrow>span:last-of-type{flex:1; text-align:left}
 .crop{display:flex; justify-content:center; align-items:flex-end; gap:16px; margin:14px 0 10px} .crop canvas{width:min(62vw,280px); aspect-ratio:1; border-radius:31%; box-shadow:0 0 0 1px var(--line); touch-action:none; cursor:grab} .crop canvas.pv{width:38px; border-radius:12px; cursor:default}
@@ -580,34 +581,34 @@ const KEYWORD_RULES = [
   ['+', ['NORDNET'], 'overforing/sparing'],
   ['-', ['CRYPTO', 'NORDNET', 'FIRI'], 'overforing/sparing'],
   // Bolig
-  ['-', ['*BOLIGBYGGELAG', 'FELLESKOSTNADER*', 'FELLESUTGIFTER*', 'BORETTSLAG', 'SAMEIE*'], 'bolig/felles'],
+  ['-', ['*BOLIGBYGGELAG', 'BATE', 'FELLESKOSTNADER*', 'FELLESUTGIFTER*', 'BORETTSLAG', 'SAMEIE*'], 'bolig/felles'],
   ['-', ['LYSE MARKED', 'LYSE DIALOG', 'TIBBER', 'FJORDKRAFT', 'ELVIA'], 'bolig/strom'],
   ['-', ['NITO FORSIKRING'], 'bolig/forsikring'],
   ['-', ['TRYG', 'GJENSIDIGE', 'IF SKADE', 'FREMTIND', 'STOREBRAND'], 'transport/bilforsikring'],
   ['-', ['*KOMMUNE'], 'bolig/kommunal'],
-  ['-', ['FORUS GJENVINNI*', 'IVAR'], 'bolig/annet'],
+  ['-', ['FORUS GJENVINNI*', 'IVAR', 'BOLIGGASS'], 'bolig/annet'],
   // Transport (spesifikke før generelle)
   ['-', ['OMREG*', 'OMREGISTRERING*', 'TRAFIKKFORSIKRINGSAVGIFT'], 'transport/avgifter'],
   ['-', ['KIA CONNECT', 'TESLA APP'], 'transport/bilapp'],
-  ['-', ['UNO-X', 'CIRCLE K', 'ESSO', 'SHELL', 'ST1', 'YX', 'ELTON MOBILITY', 'RECHARGE', 'IONITY', 'MER NORWAY', 'FORTUM', 'KEMPOWER', 'TESLA SUPERCHARGER'], 'transport/drivstoff'],
+  ['-', ['UNO-X', 'CIRCLE K', 'ESSO', 'SHELL', 'ST1', 'YX', 'ELTON MOBILITY', 'POWERCHARGE', 'RECHARGE', 'IONITY', 'MER NORWAY', 'FORTUM', 'KEMPOWER', 'TESLA SUPERCHARGER'], 'transport/drivstoff'],
   ['-', ['APCOA', 'EASYPARK', 'ONEPARK', 'AIMO', 'PARKERING*'], 'transport/parkering'],
   ['-', ['FERDE', 'AUTOSYNC', 'AUTOPASS', 'FJORD1', 'NORLED'], 'transport/bom'],
   ['-', ['KOLUMBUS', 'VY', 'ENTUR', 'RUTER', 'FLYBUSS*'], 'transport/kollektiv'],
   ['-', ['RYDE', 'VOI', 'VOISCOOTERS', 'TIER', 'BOLT'], 'transport/sparkesykkel'],
   ['-', ['ALFA DEKK', 'DEKK*', 'VIANOR'], 'transport/dekk'],
-  ['-', ['AUTOFIKS', 'BERTEL O*', 'MECA', 'MEKONOMEN', 'TEKNIKDELAR', 'GLITRA', 'BILVASK*', 'BILTEMA'], 'transport/vedlikehold'],
+  ['-', ['AUTOFIKS', 'BERTEL O*', 'MECA', 'MEKONOMEN', 'GLITRA', 'BILVASK*', 'BILTEMA'], 'transport/vedlikehold'],
   // Mat & drikke
   ['-', ['VINMONOPOLET'], 'mat/alkohol'],
-  ['-', ['STAVANGER CAMPI*', 'STASJOEN PUB', 'HAVANNA FESTIVAL', '*PUB', 'BAR'], 'mat/bar'],
-  ['-', ['FOODORA', 'WOLT', 'DOMINOS', 'PEPPES', 'MCD*', 'MCDONALDS', 'BURGER KING', 'MAX BURGERS', 'DØGNVILL', 'D@GNVILL', 'BEDRE BURGER', 'BURGER HANA', 'BANKERS', 'PIZZABAKEREN', 'PIZZA*', 'KEBAB*', 'FOODSTED*'], 'mat/takeaway'],
-  ['-', ['SABRURA', 'CANTINA MEXICAN', 'OLIVIA', 'EGON', 'CELESTA', 'DOLLY DIM', 'THAI', 'SUSHI*', 'RESTAURANT*'], 'mat/restaurant'],
-  ['-', ['STAVANGER CONDI', 'CONDI', 'DAMPBAKERI', 'BAKEREN OG KOKKEN', 'BAKERI*', 'COCA COLA', 'COCA', 'SIS KAFE', 'KAFE*', 'NARVESEN', '7-ELEVEN', 'DELI DE LUCA', 'STARBUCKS', 'BAKER*'], 'mat/kafe'],
+  ['-', ['STAVANGER CAMPI*', 'SOLASTRANDEN', 'SOLA STRAND', 'STASJOEN PUB', 'HAVANNA FESTIVAL', '*PUB', 'BAR'], 'mat/bar'],
+  ['-', ['FOODORA', 'WOLT', 'DOMINOS', 'PEPPES', 'MCD*', 'MCDONALDS', 'BURGER KING', 'MAX BURGERS', 'DØGNVILL', 'D@GNVILL', 'BEDRE BURGER', 'BURGER HANA', 'BANKERS', 'CELESTA', 'HEKKAN*', 'OUCH*', 'PIZZABAKEREN', 'PIZZA*', 'KEBAB*', 'FOODSTED*'], 'mat/takeaway'],
+  ['-', ['SABRURA', 'CANTINA MEXICAN', 'EGON', 'DOLLY DIM', 'THAI', 'SUSHI*', 'RESTAURANT*'], 'mat/restaurant'],
+  ['-', ['STAVANGER CONDI', 'CONDI', 'DAMPBAKERI', 'BAKERI*', 'COCA COLA', 'COCA', 'SIS KAFE', 'KAFE*', 'NARVESEN', '7-ELEVEN', 'DELI DE LUCA', 'STARBUCKS', 'BAKER HANSEN*', 'BAKERST*'], 'mat/kafe'],
   ['-', ['OBS BYGG'], 'shopping/bygg'],
   ['-', ['GIGABOKS', 'REMA', 'KIWI', 'MENY', 'EXTRA', 'COOP', 'OBS', 'BUNNPRIS', 'JOKER', 'SPAR', 'HELGØ', 'HELGOE', 'LIDL', 'ODA', 'SUPERMERCADO*', 'MERCADONA', 'CARREFOUR'], 'mat/dagligvarer'],
   // Abonnementer
   ['-', ['GOOGLE YOUTUBE', 'YOUTUBE', 'NETFLIX', 'SPOTIFY', 'HBO', 'VIAPLAY', 'DISNEY*', 'TV 2', 'F1', 'DAZN', 'APPLE TV', 'PRIME VIDEO'], 'abonnement/strommetjenester'],
   ['-', ['PLUSSMOBIL', 'ALLER MEDIA', 'TELENOR', 'TELIA', 'ICE', 'TALKMORE', 'ALTIBOX'], 'abonnement/mobil'],
-  ['-', ['ANTHROPIC', 'OPENAI', 'CHATGPT', 'GOOGLE ONE', 'MICROSOFT', 'ADOBE', 'SERVERMINER', 'DROPBOX', 'ICLOUD'], 'abonnement/programvare'],
+  ['-', ['ANTHROPIC', 'OPENAI', 'CHATGPT', 'GOOGLE ONE', 'MICROSOFT', 'ADOBE', 'DROPBOX', 'ICLOUD'], 'abonnement/programvare'],
   ['-', ['GOOGLE PLAY', 'APP STORE'], 'abonnement/apper'],
   ['-', ['NETTAVISEN', 'AFTENBLADET', 'VG+', 'AFTENPOSTEN'], 'abonnement/nyheter'],
   // Gjeld (før Fritid/Shopping, så f.eks. «SAS EUROBONUS MASTERCARD» ikke blir reise og «KOMPLETT BANK» ikke elektronikk)
@@ -615,13 +616,13 @@ const KEYWORD_RULES = [
   ['-', ['INSTABANK', 'SANTANDER', 'MORROW', 'NORDAX', 'KOMPLETT BANK', 'BRABANK', 'EKSPRESS BANK', 'LENDO', 'AXO FINANS', 'RESURS BANK', 'IKANO BANK'], 'finans/forbrukslan'],
   // Fritid
   ['-', ['NORSK TIPPING', 'RIKSTOTO'], 'fritid/tipping'],
-  ['-', ['PLAYSTATION', 'STEAMGAMES', 'STEAM', 'WUTHERING*', 'KURO GAMES', 'NINTENDO', 'XBOX', 'EPIC GAMES'], 'fritid/spill'],
+  ['-', ['PLAYSTATION', 'STEAMGAMES', 'STEAM', 'WUTHERING*', 'KURO GAMES', 'KUROGAM*', 'SERVERMINER', 'NINTENDO', 'XBOX', 'EPIC GAMES'], 'fritid/spill'],
   ['-', ['ODEON', 'KINO*', 'CHAINSAW MAN', 'LUCKY BOWL', 'TICKETMASTER', 'BILLETTSERVICE'], 'fritid/opplevelser'],
   ['-', ['GOLF*'], 'fritid/hobby'],
   ['-', ['CAMPING*', 'HOTEL*', 'AIRBNB', 'NORWEGIAN', 'SAS', 'WIDERØE', 'AEROPUERTO*', 'AVOLTA'], 'fritid/reise'],
   // Shopping
-  ['-', ['ELKJØP', 'ELKJOEP', 'POWER', 'CLAS OHLSON', 'KJELLCO', 'PROSHOP', 'KOMPLETT', 'NETONNET', 'MULTICOM'], 'shopping/elektronikk'],
-  ['-', ['IKEA', 'JYSK', 'SKEIDAR', 'BOHUS', 'NORDICNEST', 'KID', 'TILBORDS', 'KITCH N', 'GLADKOKKEN', 'DESIGNFOREVIG', 'PRINCESS', 'KREMMERHUSET', 'CHRISTIANIA GLASMAGASIN'], 'shopping/interior'],
+  ['-', ['ELKJØP', 'ELKJOEP', 'TEKNIKDELAR', 'CLAS OHL*', 'POWER', 'CLAS OHLSON', 'KJELLCO', 'PROSHOP', 'KOMPLETT', 'NETONNET', 'MULTICOM'], 'shopping/elektronikk'],
+  ['-', ['IKEA', 'JYSK', 'SKEIDAR', 'BOHUS', 'NORDICNEST', 'KID', 'TILBORDS', 'KITCH N', 'KITCHN*', 'GLADKOKKEN', 'BAKEREN OG KOKKEN', 'DESIGNFOREVIG', 'BRØDR.P.EDERSEN*', 'BRØDRENE PEDERSEN*', 'PRINCESS', 'KREMMERHUSET', 'CHRISTIANIA GLASMAGASIN'], 'shopping/interior'],
   ['-', ['XXL', 'ANTON SPORT', 'SPORTSHOPEN', 'SPORT 1', 'INTERSPORT', 'MILSLUKER*'], 'shopping/sport'],
   ['-', ['TOP MAN', 'CARLINGS', 'NIKE*', 'H&M', 'DRESSMANN', 'CUBUS', 'ZALANDO', 'BIK BOK', 'JACK & JONES', 'VOLT', 'SKORINGEN', 'ECCO'], 'shopping/klaer'],
   ['-', ['JERNIA', 'BYGGMAKKER', 'MAXBO', 'MONTER', 'OPTIMERA', 'EUROPRIS', 'CDON', 'NORMAL', 'PARTYLAND', 'FINN', 'KLARNA', 'TEMU', 'AMAZON', 'RENSERIET', 'POSTEN', 'HANA POST*'], 'shopping/diverse'],
@@ -957,16 +958,17 @@ function noteOf(t) {
 const NOTE_RULES = [
   { re: /pizza|pezza|kebab|burger|sushi|taco|foodora|wolt|domino|mcd|grill|take ?away|pølse|nudler|thai|milkshake/i, cat: 'mat/takeaway', allow: ['mat'] },
   { re: /sandwich|smoothie|baguett|smågodt|godteri|\bis\b|bolle/i, cat: 'mat/kafe', allow: ['mat'] },
+  { re: /lotteri|\blodd/i, cat: 'fritid/tipping', allow: ['fritid/tipping'] },
   { re: /middag|lunsj|frokost|\bmat\b|restaurant|brunch|kaffe|kake/i, cat: 'mat/restaurant', allow: ['mat'] },
   { re: /\bøl\b|\bpils|vors|\bbar\b|drikke|\bvin\b|shots|polet|vinmonopol/i, cat: 'mat/bar', allow: ['mat'] },
   { re: /gave|bursdag|morsdag|farsdag|\bjul|bryllup|presang|konfirmasjon|dåp/i, cat: 'gaver/gaver', allow: ['gaver', 'shopping', 'mat'] },
   { re: /kino|billett|konsert|bowling|golf|escape|festival|teater|fotball|kamp|\bshow|revy|forestilling|rebus|kunst|kultur/i, cat: 'fritid/opplevelser', allow: ['fritid', 'mat'] },
-  { re: /minecraft|server|discord|abonnement|netflix|spotify/i, cat: 'abonnement/programvare', allow: ['abonnement/programvare'], maxDays: 45 },
+  { re: /minecraft|server/i, cat: 'fritid/spill', allow: ['fritid/spill', 'abonnement/programvare'], maxDays: 45 },
+  { re: /discord|abonnement|netflix|spotify/i, cat: 'abonnement/programvare', allow: ['abonnement'], maxDays: 45 },
   { re: /spill|ticket to ride|steam|playstation|xbox/i, cat: 'fritid/spill', allow: ['fritid', 'abonnement'] },
   { re: /\bbuss|\btog\b|taxi|skyss|kjøring/i, cat: 'transport/kollektiv', allow: ['transport'] },
   { re: /bensin|diesel|lading|drivstoff|ferje|\bbom|parkering|\btur\b/i, cat: 'transport/drivstoff', allow: ['transport'] },
   { re: /hytte|ferie|\bfly|hotell|reise|airbnb/i, cat: 'fritid/reise', allow: ['fritid', 'transport'] },
-  { re: /lotteri|\blodd/i, cat: 'shopping/diverse', allow: ['shopping'] },
   { re: /strøm|husleie|felles|internett/i, cat: 'bolig/strom', allow: ['bolig'] },
 ];
 function noteRule(t) { const n = noteOf(t); if (!n) return null; return NOTE_RULES.find(r => r.re.test(n)) || null; }
@@ -1005,15 +1007,27 @@ function matchRefunds(txs, catOfBase) {
     if (t.amount <= 0 || t.cat || t.link || t.noMatch) continue;
     const wage = /lønn/i.test(t.type), rej = new Set(t.rejected || []);
     if (wage && t.amount > typical * .2) continue;
-    const days = wage ? 45 : isPersonTransfer(t) ? 14 : 120;
+    const work = p => wage && catOfBase(p) === 'mat/dagligvarer' ? 45 : 0, days = wage ? 45 : isPersonTransfer(t) ? 14 : 120;
     const c = txs.filter(p => p.amount === -t.amount && !taken.has(p.id) && !rej.has(p.id) && (wage ? !isPersonTransfer(p) : sameParty(p, t)))
-      .map(p => ({ p, d: dayDiff(t.date, p.date) })).filter(o => o.d >= 0 && o.d <= days).sort((a, b) => a.d - b.d)[0];
+      .map(p => ({ p, d: dayDiff(t.date, p.date) })).filter(o => o.d >= 0 && o.d <= days).sort((a, b) => a.d + work(a.p) - b.d - work(b.p))[0] ||
+      (/varekjøp/i.test(t.type) ? txs.filter(p => p.amount < 0 && !taken.has(p.id) && !rej.has(p.id) && sameParty(p, t) && -p.amount > t.amount && -p.amount - t.amount <= Math.min(150, t.amount * .2))
+        .map(p => ({ p, d: dayDiff(t.date, p.date) })).filter(o => o.d >= 0 && o.d <= 120).sort((a, b) => b.p.amount - a.p.amount)[0] : null);
     if (!c) continue;
     if (byId.has(c.p.id)) { if (byId.get(c.p.id).left + .01 < t.amount) continue; byId.get(c.p.id).left -= t.amount; }
     taken.add(c.p.id); res.set(t.id, { purchaseId: c.p.id, cat: c.p.cat || noteRule(c.p)?.cat || catOfBase(c.p), how: wage ? 'utlegg' : 'retur' });
   }
+  // Spleis: n venner betaler hver sin like del, og resten er din
+  const friends = txs.filter(t => t.amount > 20 && isPersonTransfer(t) && !t.cat && !t.link && !t.noMatch && !res.has(t.id));
+  for (const p of purchases) {
+    if (p.left !== -p.t.amount || p.left < 120 || /^(bolig|finans|abonnement)\//.test(p.cat)) continue;
+    const near = friends.filter(t => { const d = dayDiff(realDate(t), p.day); return !res.has(t.id) && !(t.rejected || []).includes(p.t.id) && d >= -1 && d <= 14; });
+    for (let n = Math.min(7, near.length); n > 1; n--) {
+      const share = p.left / (n + 1), L = near.filter(t => Math.abs(t.amount - share) <= 1); if (L.length !== n || new Set(L.map(partyKey)).size !== n) continue;
+      for (const t of L) res.set(t.id, { purchaseId: p.t.id, cat: p.cat, how: 'spleis' }); p.left = 0; break;
+    }
+  }
   const incoming = txs.filter(t => t.amount > 0 && isPersonTransfer(t) && !t.cat && !t.link && !t.noMatch && !res.has(t.id))
-    .map(t => ({ t, rule: noteRule(t), note: noteOf(t), day: realDate(t) }))
+    .map((t, i, all) => { const o = noteRule(t) ? null : all.find(x => x !== t && x.amount === t.amount && noteRule(x) && partyKey(x) !== partyKey(t) && Math.abs(dayDiff(realDate(x), realDate(t))) <= 7); return { t, rule: noteRule(o || t), note: noteOf(o || t), day: realDate(t) }; }) // lik sum fra en annen med melding gjelder trolig det samme
     .sort((a, b) => (!!b.rule - !!a.rule) || a.day.localeCompare(b.day));
 
   for (const inc of incoming) {
@@ -1027,12 +1041,13 @@ function matchRefunds(txs, catOfBase) {
         if (d < -2 || d > (inc.rule.maxDays || 14)) continue;
         const main = p.cat.split('/')[0];
         if (!inc.rule.allow.includes(main) && !inc.rule.allow.includes(p.cat)) continue;
-        score = Math.abs(d) + (p.cat === inc.rule.cat ? 0 : main === inc.rule.cat.split('/')[0] ? 3 : 5);
+        score = Math.abs(d) + (p.cat === inc.rule.cat ? 0 : main === inc.rule.cat.split('/')[0] ? p.cat === 'mat/dagligvarer' ? 8 : 3 : 5);
         if (sharesWord(inc.note, p.t.desc)) score -= 10; // "Foodora" i meldingen + Foodora-kjøp
       } else {
         if (d < -1 || d > 3 || !SOCIAL.has(p.cat)) continue;
         score = Math.abs(d);
       }
+      if (Math.abs(-p.t.amount / 2 - inc.t.amount) <= 1) score -= 8; // akkurat halvparten
       if (score < bestScore || (score === bestScore && p.left > best.left)) { best = p; bestScore = score; }
     }
     if (best) { best.left -= inc.t.amount; res.set(inc.t.id, { purchaseId: best.t.id, cat: best.cat, how: inc.rule ? 'melding' : 'tid' }); }
@@ -1051,7 +1066,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = '2026-12-25a';
+const APP_VERSION = '2026-12-25e';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1061,7 +1076,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 // Angre: tilstanden slik den var før siste endring
 let undoBuf = null;
 function mark() { undoBuf = JSON.stringify(S); }
-function resetCaches() { autoMemo.clear(); exactMemo.clear(); nameMemo.clear(); canonCache = null; markMemo.clear(); monthsCache = matchCache = avgCache = dealCache = txIdx = null; }
+function resetCaches() { shopMemo.clear(); nameIdx = grpLogo = null; autoMemo.clear(); exactMemo.clear(); nameMemo.clear(); canonCache = null; markMemo.clear(); monthsCache = matchCache = avgCache = dealCache = txIdx = null; }
 function blank() { return { v: 6, tx: [], rules: {}, budgets: {}, names: {}, namesExact: {}, settings: { avgN: 6, oneoffInAvg: false }, owner: '', coverage: [], lastImport: null, lastBackup: null, wealth: { items: [], snaps: [] }, deals: {}, trash: [], payslips: {} }; }
 function load() {
   try {
@@ -1103,18 +1118,28 @@ const ui = { tab: 'hjem', period: null, drill: null, q: '', kind: 'alle', cat: n
 // ===== Kategori-hjelpere =====
 const autoMemo = new Map();
 function autoOf(t) {
-  if (!autoMemo.has(t.id)) autoMemo.set(t.id, autoCategory(t, S.owner));
+  if (!autoMemo.has(t.id)) {
+    let c = autoCategory(t, S.owner);
+    if (/varekjøp|^betaling/i.test(t.type) && !/^til konto/i.test(t.desc)) {
+      const id = (t.amount < 0 || /varekjøp/i.test(t.type)) && !isPersonTransfer(t) ? shopOf(t) : null, small = t.amount > -200;
+      if (id?.id === 'biltema' && t.amount < 0) c = small ? 'mat/kafe' : 'transport/vedlikehold'; // kafeen koster under 200, deler som regel mer
+      else if (c === 'ukat/ukat' && id?.id === 'kultur') c = small ? 'mat/kafe' : 'fritid/opplevelser';
+      else if (c === 'ukat/ukat' && id?.id === 'kommune' && /varekjøp/i.test(t.type)) c = 'fritid/opplevelser';
+      else if (id?.cat) c = id.cat;
+    }
+    autoMemo.set(t.id, c);
+  }
   return autoMemo.get(t.id);
 }
 let matchCache = null;
-function baseCat(t) { return t.cat || S.rules[t.key] || autoOf(t); }
+function baseCat(t) { return t.cat || ruleOf(t) || autoOf(t); }
 function matches() {
-  if (!matchCache) matchCache = matchRefunds(S.tx.filter(t => !(isPersonTransfer(t) && S.rules[t.key])), baseCat);
+  if (!matchCache) matchCache = matchRefunds(S.tx.filter(t => !(isPersonTransfer(t) && ruleOf(t))), baseCat);
   return matchCache;
 }
-function matchOf(t) { return (t.cat || S.rules[t.key]) ? null : matches().get(t.id) || null; }
-function catOf(t) { if (t.link) { const p = txById(t.link); if (p && !p.link) return catOf(p); } if (t.cat) return t.cat; if (S.rules[t.key]) return S.rules[t.key]; const m = matches().get(t.id); return m ? m.cat : autoOf(t); }
-function sourceOf(t) { return t.cat ? (t.link ? 'bekreftet' : 'manuell') : S.rules[t.key] ? 'lært' : matchOf(t) ? 'antatt' : 'auto'; }
+function matchOf(t) { return (t.cat || ruleOf(t)) ? null : matches().get(t.id) || null; }
+function catOf(t) { if (t.link) { const p = txById(t.link); if (p && !p.link) return catOf(p); } if (t.cat) return t.cat; const r = ruleOf(t); if (r) return r; const m = matches().get(t.id); return m ? m.cat : autoOf(t); }
+function sourceOf(t) { return t.cat ? (t.link ? 'bekreftet' : 'manuell') : ruleOf(t) ? 'lært' : matchOf(t) ? 'antatt' : 'auto'; }
 // Innbetalinger fra venner koblet til et kjøp (antatte + bekreftede)
 function refundsFor(p) {
   const out = [];
@@ -1185,7 +1210,7 @@ function makeName(t) {
   if (/^universitet/i.test(s)) return s.toLowerCase().replace(/^u/, 'U').replace(/ i$/, ' i Stavanger').replace('stavanger', 'Stavanger');
   if (/nedbetaling av lån/i.test(t.sub) || /^til konto:/i.test(s)) {
     const acc = s.replace(/^til konto:\s*/i, '');
-    s = baseCat(t) === 'bolig/laan' ? 'Boliglån' : 'Lån ' + acc;
+    s = (t.cat || S.rules[t.key] || autoOf(t)) === 'bolig/laan' ? 'Boliglån' : 'Lån ' + acc;
   }
   s = s.replace(/^(vipps|dinter|zettle_?|w|aer)\*/i, '').replace(/^\d{3,4}\s+(?=\D)/, '').replace(/\*/g, ' ').replace(/^www\./i, '').replace(/\.(com|no|se)\b/i, '')
     .replace(/\s+[a-z]{0,2}-?\d{5,}\b/gi, '').replace(/\s+(subscr|sub|gmbh|ltd|inc|ab)$/i, '').replace(/\s+/g, ' ').trim();
@@ -1207,8 +1232,52 @@ function exactKey(t) {
   exactMemo.set(t.id, k); return k;
 }
 // Navn: denne transaksjonen > eksakt banknavn > alle fra stedet > automatisk
-function niceName(t) { return t.alias || (S.namesExact && S.namesExact[exactKey(t)]) || (S.nameShop && S.nameShop[shopKey(t)]) || (S.names && S.names[t.key]) || autoName(t); }
-function prettyKey(k) { const s = k.slice(2); return s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s\-/.])([a-zæøå])/g, (m, a, b) => a + b.toUpperCase()) : s; }
+function niceName(t) { return givenName(t) || autoLabel(t); }
+// Kjente bedrifter vises med riktig navn. autoName beholdes som nøkkel, så lagrede valg fortsatt treffer.
+const NAME_FIX = [[/^VAALAND DAMPB/i, 'Vaaland Dampbakeri & Conditori'], [/^AEROPUERTO M.?LAGA/i, 'Málaga lufthavn'], [/^AVOLTA AGP/i, 'Avolta Duty Free, Málaga'], [/^FORUS GJENV/i, 'Forus Gjenvinningsstasjon'], [/^CRYPTO/i, 'Crypto.com'], [/^RENSERIET/i, 'Renseriet'], [/^SOLASTRANDEN/i, 'Solastranden Gård'], [/^OMREG.*SKATTE/i, 'Skatteetaten'], [/^KUNDEUTBYTTE ROG/i, 'Kundeutbytte, Rogaland Sparebank'], ];
+function autoLabel(t) {
+  const n = autoName(t), sh = shopOf(t); if (sh?.id === 'kommune' && /varekjøp/i.test(t.type)) return n + ', kortkjøp';
+  if (sh && !sh.gen) return sh.name;
+  if (isPayee(t)) return n.replace(/\s*\([^)]*$/, '');
+  const f = NAME_FIX.find(([re]) => re.test(n)); if (f) return f[1];
+  return n.replace(/^[A-Z]\d{2}(?=[A-Za-zÆØÅæøå]{3})/, '').replace(/\s+(Norge|Norway|Sandn|Stav)\.?$/, '') || n;
+}
+// Navn gitt av deg. Det mest spesifikke vinner: betaling, butikk, så hele kjeden eller alle med lik start (S.nameLike), som også gjelder nye butikker.
+function givenName(t) { return t.alias || shopName(t); }
+function shopName(t) { return (S.namesExact && S.namesExact[exactKey(t)]) || (S.nameShop && S.nameShop[shopKey(t)]) || likeName(t) || (S.names && S.names[t.key]) || ''; }
+function likeName(t) {
+  const L = S.nameLike; if (!L || isPayee(t)) return ''; const sh = shopOf(t), c = sh && !sh.gen && L['b:' + sh.id]; if (c) return c;
+  const k = shopKey(t); let best = ''; for (const p in L) if (p.startsWith('s:') && p.length > best.length && startsAs(k, p.slice(2))) best = p; return best ? L[best] : '';
+}
+const startsAs = (k, p) => k === p || k.startsWith(p + ' ');
+const isPayee = t => isPersonTransfer(t) && !/\b(AS|ASA|HF|SA|DA|ANS|KOMMUNE)\b/i.test(t.desc);
+const normName = n => n.toUpperCase().replace(/Æ/g, 'AE').replace(/Ø|OE/g, 'O').replace(/Å|AA/g, 'A').replace(/\s+/g, ' ').trim(), flatName = n => normName(n).replace(/[^A-Z0-9]/g, '');
+// Tar imot betaling for andre, så banken sier ikke hvem kjøpet gjaldt
+const COLLECTOR = /\b(RIVERTY|KLARNA|KREDINOR|INTRUM|LOWELL|SVEA|QLIRO|CONECTO|SERGEL|ARVATO|AFTERPAY|WALLEY|AVIDA|PAYEX|PAYPAL|ADYEN)\b/;
+const collects = t => t.amount < 0 && COLLECTOR.test(bankText(t));
+let shopMemo = new Map(), nameIdx = null, grpLogo = null;
+function shopOf(t) { if (!shopMemo.has(t.id)) shopMemo.set(t.id, isPayee(t) ? null : SHOPS.find(s => s.re.test(bankText(t))) || null); return shopMemo.get(t.id); }
+// Samme navn er samme bedrift, uansett hva banken kaller den
+function firmIndex() {
+  if (nameIdx) return nameIdx; nameIdx = new Map();
+  for (const t of S.tx) {
+    if (isPayee(t)) continue; const k = normName(givenName(t) || autoLabel(t)), sh = shopOf(t); let o = nameIdx.get(k); if (!o) nameIdx.set(k, o = { shops: new Set(), chains: new Map(), sh: null, rep: null, name: '' });
+    o.shops.add(shopKey(t)); o.name = givenName(t) || o.name || autoLabel(t); if (!t.alias) o.rep = t;
+    if (sh && !(givenName(t) && collects(t))) { o.sh = o.sh || sh; if (!sh.gen) o.chains.set(sh.id, sh); }
+  }
+  return nameIdx;
+}
+// Valgt kategori gjelder hele kjeden (#), ellers alle med navnet du har gitt (@), ellers bankens tekst
+let shopByName = null;
+function chainNamed(n) { if (!shopByName) { shopByName = new Map(); for (const s of SHOPS) if (!s.gen && !shopByName.has(flatName(s.name))) shopByName.set(flatName(s.name), s); } return shopByName.get(flatName(n)) || null; }
+function ruleKey(t) {
+  if (isPayee(t)) return t.key; const g = givenName(t), sh = g ? chainNamed(g) : shopOf(t), d = t.amount < 0 ? '−' : '+';
+  return sh && !sh.gen ? d + ' #' + sh.id : g ? d + ' @' + normName(g) : t.key;
+}
+// Avtaler og faste utgifter samles per bedrift, selv om banken bytter navn på mottakeren
+const payKey = t => collects(t) && !givenName(t) ? t.key : ruleKey(t);
+const ruleOf = t => S.rules[ruleKey(t)] || S.rules[t.key];
+function prettyKey(k) { if (/^. #/.test(k)) return SHOPS.find(s => s.id === k.slice(3))?.name || k.slice(3); const s = k.slice(2).replace(/^@/, ''); return s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s\-/.])([a-zæøå])/g, (m, a, b) => a + b.toUpperCase()) : s; }
 // ===== Bevegelse =====
 // Korte overganger som aldri stopper et trykk: det nye innholdet er på plass med en gang og glir bare de siste pikslene inn.
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), EASE = 'cubic-bezier(.2,.8,.2,1)';
@@ -1335,7 +1404,8 @@ const none = t => `<p class="muted" style="margin:24px 2px">${t}</p>`;
 function looseNames() { const sk = new Map(S.tx.map(t => [exactKey(t), shopKey(t)])); return Object.entries(S.namesExact || {}).filter(([k, v]) => (S.nameShop || {})[sk.get(k)] !== v); }
 function viewNames() {
   const row = (attr, k, v, sub) => `<li class="rule"><span><b>${esc(v)}</b><br><span class="small muted">${esc(sub)}</span></span><button data-${attr}="${esc(k)}" aria-label="Fjern eget navn ${esc(v)}">Fjern</button></li>`;
-  const L = [...Object.entries(S.nameShop || {}).map(([k, v]) => row('delnames', k, v, prettyKey('  ' + k))), ...looseNames().map(([k, v]) => row('delnamex', k, v, prettyKey(k))), ...Object.entries(S.names || {}).map(([k, v]) => row('delname', k, v, `Alle fra «${prettyKey(k)}»`))];
+  const like = k => k.startsWith('b:') ? `Hele kjeden ${SHOPS.find(s => s.id === k.slice(2))?.name || k.slice(2)}` : `Alle som starter med «${prettyKey(k)}»`;
+  const L = [...Object.entries(S.nameLike || {}).map(([k, v]) => row('dellike', k, v, like(k))), ...Object.entries(S.nameShop || {}).map(([k, v]) => row('delnames', k, v, prettyKey('  ' + k))), ...looseNames().map(([k, v]) => row('delnamex', k, v, prettyKey(k))), ...Object.entries(S.names || {}).map(([k, v]) => row('delname', k, v, `Alle fra «${prettyKey(k)}»`))];
   return L.length ? `<ul class="list">${L.join('')}</ul>` : none('Ingen egne navn ennå');
 }
 function viewRules() {
@@ -1629,9 +1699,9 @@ function setupItems() {
   const out = [];
   for (const o of m.values()) {
     const ex = [...o.ex], keys = [...o.keys].filter(k => !pkeys.has(k));
-    o.name = (S.nameShop || {})[o.k] ?? ex.map(e => (S.namesExact || {})[e]).find(Boolean) ?? keys.map(k => (S.names || {})[k]).find(Boolean);
-    o.logo = L['x:' + o.k] ?? ex.map(e => L['e:' + e]).find(Boolean);
-    o.rules = keys.filter(k => S.rules[k]).map(k => [k, S.rules[k]]);
+    o.name = (S.nameShop || {})[o.k] ?? ex.map(e => (S.namesExact || {})[e]).find(Boolean) ?? (likeName(o.t) || undefined) ?? keys.map(k => (S.names || {})[k]).find(Boolean);
+    o.logo = L['x:' + o.k] ?? ex.map(e => L['e:' + e]).find(Boolean) ?? (o.b.own ? L[o.b.id] : undefined);
+    o.rules = [...new Set([ruleKey(o.t), ...keys])].filter(k => S.rules[k]).map(k => [k, S.rules[k]]);
     // Samme kategori valgt for hånd hver gang er i praksis en regel
     if (!o.rules.length && keys.length === 1 && o.manual.length > 1 && o.manual[0] && o.manual.every(c => c === o.manual[0])) o.rules = [[keys[0], o.manual[0]]];
     if (!(o.name || o.logo || o.rules.length) || priv(o.k) || priv(o.name || '')) continue;
@@ -1652,11 +1722,11 @@ function setupFile() {
     const imgs = {}; for (const k in logos) { const v = logos[k]; if (v === '-') continue; if (v.startsWith('data:')) { const id = addImgTo(imgs, v); logos[k] = id; } else if (S.imgs?.[v]) imgs[v] = S.imgs[v]; else delete logos[k]; }
     P.logos = { imgs, logos };
   }
-  if (setupOn('names')) { const nameShop = {}, namesExact = {}; for (const o of it) if (o.name) { nameShop[o.k] = o.name; for (const e of o.ex) if (safe(e)) namesExact[e] = o.name; } P.names = { nameShop, namesExact }; }
+  if (setupOn('names')) { const nameShop = {}, namesExact = {}; for (const o of it) if (o.name) { nameShop[o.k] = o.name; for (const e of o.ex) if (safe(e)) namesExact[e] = o.name; } const nameLike = {}; for (const [k, v] of Object.entries(S.nameLike || {})) if (safe(k) && it.some(o => o.name === v)) nameLike[k] = v; P.names = { nameShop, namesExact, nameLike }; }
   if (setupOn('rules')) { P.rules = {}; for (const o of it) for (const [k, c] of o.rules) if (safe(k)) P.rules[k] = c; }
   if (setupOn('buckets')) P.buckets = { ...(S.buckets || {}) };
   for (const k of ['notes', 'adviser', 'voices']) if (setupOn(k) && S[k]) P[k] = S[k];
-  return { app: 'budsjett-oppsett', version: 1, exported: today(), parts: P };
+  return { app: 'budsjett-oppsett', version: 2, exported: today(), parts: P };
 }
 function addImgTo(o, data) { const had = S.imgs?.[data]; if (had) { o[data] = had; return data; } const keep = S.imgs, id = addImg(data); S.imgs = keep || S.imgs; o[id] = data; return id; }
 function saveFile(name, obj) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
@@ -1680,13 +1750,33 @@ function readSetup(j) {
   const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? Object.entries(o).filter(([k]) => k.length < 200 && !/^(__proto__|constructor|prototype)$/.test(k)) : [], pic = v => typeof v === 'string' && /^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/.test(v), str = v => typeof v === 'string' && v.trim() && v.length < 120, cat = c => typeof c === 'string' && !!CATS[mainOf(c)]?.subs[c.split('/')[1]];
   const p = j?.app === 'budsjett-oppsett' ? j.parts || {} : j?.app === 'budsjett-raadgiver' ? { adviser: j.faces, voices: j.voices } : j?.app === 'budsjett-logoer' ? { logos: { imgs: j.imgs, logos: j.logos }, names: { nameShop: j.nameShop, namesExact: j.namesExact } } : null; if (!p) return null;
   const F = (o, f) => Object.fromEntries(obj(o).filter(([k, v]) => f(v, k))), imgs = F(p.logos?.imgs, pic);
-  return { logos: { imgs, logos: F(p.logos?.logos, v => v === '-' || !!imgs[v]) }, names: { nameShop: F(p.names?.nameShop, str), namesExact: F(p.names?.namesExact, str) }, rules: F(p.rules, cat), buckets: F(p.buckets, (v, k) => cat(k) && (v === 'need' || v === 'want')), notes: F(p.notes, (v, k) => /^(1000|500)$/.test(k) && pic(v)), adviser: F(p.adviser, (v, k) => /^[a-z]+$/.test(k) && pic(v)), voices: F(p.voices, (v, k) => /^[a-z]+$/.test(k) && typeof v === 'string' && /^data:audio\/(mp4|mpeg|webm|ogg);base64,[\w+/=]+$/.test(v)) };
+  return { v: j.version, logos: { imgs, logos: F(p.logos?.logos, v => v === '-' || !!imgs[v]) }, names: { nameShop: F(p.names?.nameShop, str), namesExact: F(p.names?.namesExact, str), nameLike: F(p.names?.nameLike, (v, k) => /^[bs]:./.test(k) && str(v)) }, rules: F(p.rules, cat), buckets: F(p.buckets, (v, k) => cat(k) && (v === 'need' || v === 'want')), notes: F(p.notes, (v, k) => /^(1000|500)$/.test(k) && pic(v)), adviser: F(p.adviser, (v, k) => /^[a-z]+$/.test(k) && pic(v)), voices: F(p.voices, (v, k) => /^[a-z]+$/.test(k) && typeof v === 'string' && /^data:audio\/(mp4|mpeg|webm|ogg);base64,[\w+/=]+$/.test(v)) };
 }
-const setupMaps = P => [[() => S.logos = S.logos || {}, P.logos.logos], [() => S.nameShop = S.nameShop || {}, P.names.nameShop], [() => S.namesExact = S.namesExact || {}, P.names.namesExact], [() => S.rules, P.rules], [() => S.buckets = S.buckets || {}, P.buckets], [() => S.notes = S.notes || {}, P.notes]];
+const setupMaps = P => [[() => S.logos = S.logos || {}, P.logos.logos], [() => S.nameShop = S.nameShop || {}, P.names.nameShop], [() => S.namesExact = S.namesExact || {}, P.names.namesExact], [() => S.nameLike = S.nameLike || {}, P.names.nameLike], [() => S.rules, P.rules], [() => S.buckets = S.buckets || {}, P.buckets], [() => S.notes = S.notes || {}, P.notes]];
+// Rettelser peker på enkeltkjøp med dato og beløp. Filen er privat og hører ikke til oppsettet.
+function fixFind(o) { const L = o ? S.tx.filter(t => (t.origDate || t.date) === o.date && Math.abs(t.amount - o.amount) < .005) : []; return L.length === 1 ? L[0] : null; }
+function openFixes(j) {
+  const L = (Array.isArray(j.fixes) ? j.fixes : []).filter(x => x && fixFind(x) && (!x.link || fixFind(x.link)) && (!x.cat || CATS[mainOf(x.cat)]?.subs[x.cat.split('/')[1]]));
+  if (!L.length) return toast('Fant ingen av kjøpene'); ui.fixes = L; ui.sheet = '__fixes';
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>${L.length} rettelser</h2><ul class="list">${L.map(x => { const t = fixFind(x); return `<li class="rule"><span><b>${esc(niceName(t))}</b> <span class="num">${t.amount > 0 ? '+' : ''}${kr(t.amount)}</span><br><span class="small muted">${esc(String(x.text || ''))}</span></span></li>`; }).join('')}</ul>
+    <div class="sheet-actions"><button class="btn" data-sclose>Avbryt</button><button class="btn primary" data-fixgo>Legg inn</button></div>`; showSheet();
+}
+function applyFixes() {
+  const L = ui.fixes; if (!L) return; ui.fixes = null; mark(); const str = v => typeof v === 'string' && v.trim() && v.length < 120;
+  for (const x of L) {
+    const t = fixFind(x), p = fixFind(x.link); if (!t) continue;
+    if (str(x.name)) t.alias = x.name; if (x.cat) t.cat = x.cat; if (str(x.memo) && !t.memo) t.memo = x.memo;
+    if (x.unlink) { delete t.link; delete t.cat; t.noMatch = true; }
+    if (p) { t.link = p.id; delete t.noMatch; resetCaches(); t.cat = catOf(p); }
+    if (str(x.shop)) { const own = sameShop(t).find(y => y.alias || y.logo); if (own) promoteMark(own); else if (!shopName(t)) { applyName(t, 'shop', x.shop); } }
+    resetCaches();
+  }
+  save(); closeSheet(); render(); toast('Rettelsene er lagt inn', true);
+}
 async function openSetup(f) {
-  let P; try { P = readSetup(JSON.parse(await f.text())); } catch (e) { return toast('Kunne ikke lese filen'); }
+  let P; try { const j = JSON.parse(await f.text()); if (j?.app === 'budsjett-rettelser') return openFixes(j); P = readSetup(j); } catch (e) { return toast('Kunne ikke lese filen'); }
   if (!P) return toast('Dette er ikke en oppsettfil'); const n = setupCounts(P); if (!Object.values(n).some(Boolean)) return toast('Oppsettfilen er tom');
-  ui.setup = P; ui.sheet = '__setup'; const own = !!S.adviser && Object.keys(P.adviser).length && JSON.stringify(S.adviser) !== JSON.stringify(P.adviser), clash = own || setupMaps(P).some(([g, o]) => { const c = g(); return Object.keys(o).some(k => c[k] !== undefined && c[k] !== o[k]); });
+  P.old = P.v !== 2; ui.setup = P; ui.sheet = '__setup'; const own = !!S.adviser && Object.keys(P.adviser).length && JSON.stringify(S.adviser) !== JSON.stringify(P.adviser), clash = own || setupMaps(P).some(([g, o]) => { const c = g(); return Object.keys(o).some(k => c[k] !== undefined && c[k] !== o[k]); });
   document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>Oppsettfil</h2><ul class="kv">${SETUP.filter(([k]) => n[k]).map(([k, l]) => `<li><span>${l}</span><b class="num">${n[k]}</b></li>`).join('')}</ul>
     ${clash ? '<p class="small muted" style="margin:14px 0 0">Noe er allerede satt opp på denne telefonen. Hva skal gjelde?</p>' : ''}<div class="sheet-actions">${clash ? '<button class="btn" data-setupadd="mine">Behold mine</button><button class="btn primary" data-setupadd="fil">Bruk filen</button>' : '<button class="btn" data-sclose>Avbryt</button><button class="btn primary" data-setupadd="fil">Legg til</button>'}</div>`;
   showSheet();
@@ -1698,7 +1788,7 @@ function addSetup(how) {
   if (!Object.keys(S.notes).length) delete S.notes;
   if (Object.keys(P.adviser).length && !(mine && S.adviser)) { S.adviser = P.adviser; if (Object.keys(P.voices).length) S.voices = P.voices; else delete S.voices; }
   else if (Object.keys(P.voices).length && S.adviser && !(mine && S.voices)) S.voices = P.voices;
-  S.logoV = 2; resetCaches(); closeSheet();
+  S.logoV = 2; resetCaches(); if (P.old) delete S.tidyV; tidy(); closeSheet();
   if (!save()) { S = JSON.parse(undoBuf); undoBuf = null; resetCaches(); save(); render(); return toast('Ikke plass til oppsettet på telefonen'); }
   render(); toast('Oppsettet er lagt inn', true);
 }
@@ -1799,6 +1889,7 @@ function insights(m) {
     if (t.amount >= 0 || t.oneoff || kindOf(t) !== 'exp') continue; const h = hist.get(brandOf(t).id) || []; if (h.length < 4) continue;
     const md = median(h); if (-t.amount >= md * 2.5 && -t.amount - md >= 300) out.push({ k: 'warn', w: -t.amount - md, title: `Uvanlig stort kjøp: ${niceName(t)}`, text: `${kr(-t.amount)}, vanligvis rundt ${kr(md)}`, tx: [t] });
   }
+  for (const t of inM) if (collects(t) && !givenName(t) && !t.memo) out.push({ k: 'warn', w: 700, title: `Hva gjaldt ${niceName(t)}?`, text: `${kr(-t.amount)}, ${shortDate(t.date)}`, tx: [t], mk: t.id });
   for (const x of detectDeals()) {
     if (x.change && x.change.date.startsWith(m)) out.push({ k: x.change.to > x.change.from ? 'warn' : 'good', w: 900, title: `Ny pris: ${x.name}`, text: `${kr(x.change.from)} → ${kr(x.change.to)}`, tx: x.tx.slice(-3).reverse(), deal: x.key });
     if (x.state === 'active' && !x.manual && x.tx[0]?.date.startsWith(m)) out.push({ k: 'warn', w: 800, title: `Ny avtale: ${x.name}`, text: `${kr(x.price)} ${EVERY[x.every] || ''}`, tx: x.tx.slice(-3).reverse(), deal: x.key });
@@ -1824,7 +1915,7 @@ function insightCards(m) {
 function openInsight(i) {
   const x = ui.ins[i]; if (!x) return; ui.sheet = '__ins';
   document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2 class="insh"><i class="${x.k}"></i>${esc(x.title)}</h2><p class="muted" style="margin:4px 0 14px">${esc(x.text)}</p>
-    ${x.tx.length ? tiles(x.tx.slice(0, 9)) : ''}<div class="stack" style="margin-top:14px">${x.cat ? `<button class="btn primary block" data-inscat="${x.cat}">${x.tx.length > 9 ? `Vis alle ${x.tx.length}` : 'Åpne i Aktivitet'}</button>` : ''}${x.deal ? `<button class="btn primary block" data-deal="${esc(x.deal)}">Åpne avtalen</button>` : ''}<button class="btn block" data-insok="${i}">Sjekket</button></div>`;
+    ${x.tx.length ? tiles(x.tx.slice(0, 9)) : ''}<div class="stack" style="margin-top:14px">${x.cat ? `<button class="btn primary block" data-inscat="${x.cat}">${x.tx.length > 9 ? `Vis alle ${x.tx.length}` : 'Åpne i Aktivitet'}</button>` : ''}${x.mk ? `<button class="btn primary block" data-mk="${esc(x.mk)}">Velg bedrift</button>` : ''}${x.deal ? `<button class="btn primary block" data-deal="${esc(x.deal)}">Åpne avtalen</button>` : ''}<button class="btn block" data-insok="${i}">Sjekket</button></div>`;
   showSheet();
 }
 
@@ -1912,7 +2003,7 @@ function partialNote(m) {
 }
 function ago(n) { return n <= 0 ? 'i dag' : n === 1 ? 'i går' : `${n} dager siden`; }
 function daysSince(iso) { return iso ? Math.floor((Date.now() - Date.parse(iso)) / 864e5) : null; }
-function bigTransfers() { return S.tx.filter(t => isPersonTransfer(t) && t.amount <= -5000 && !t.cat && !S.rules[t.key]); }
+function bigTransfers() { return S.tx.filter(t => isPersonTransfer(t) && t.amount <= -5000 && !t.cat && !ruleOf(t)); }
 function monthDiff(a, b) { return (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7)); }
 function median(a) { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; }
 
@@ -2001,27 +2092,46 @@ const MP = ['#2F6F9F', '#C2553D', '#6B5BB5', '#2B8573', '#B5487A', '#A9701A', '#
 // [id, navn, symbol eller bokstaver, farge, søkeord]. «*» = ingen ordgrense på den siden.
 function kwRe(kw) { return new RegExp(kw.map(k => kwToRegex(k).replace(/\*/g, '.{0,2}')).join('|')); }
 // Samme type sted, men ikke samme kjede: får likt symbol, men holdes hver for seg
-const GENERIC = new Set(['konsert', 'thai', 'bakeri', 'pub', 'festival', 'camping', 'taxi', 'eika', 'kommune', 'kultur', 'gjenvinning', 'avis', 'kort', 'kino', 'golf', 'bowling', 'fly', 'apotek2', 'oye', 'tann', 'frisor', 'trening', 'dekk', 'sport', 'blomst', 'renseri', 'krypto', 'supermarked', 'recharge', 'autosync']);
+const GENERIC = new Set(['konsert', 'thai', 'bakeri', 'pub', 'festival', 'camping', 'taxi', 'eika', 'kommune', 'kultur', 'gjenvinning', 'avis', 'kort', 'kino', 'golf', 'bowling', 'fly', 'apotek2', 'bedre', 'oye', 'tann', 'frisor', 'trening', 'dekk', 'sport', 'blomst', 'renseri', 'krypto', 'supermarked', 'recharge']);
 // Bare for å flytte logoer fra første prøveversjon
 const NEWID = new Set(['coop', 'sparkjop', 'kultur', 'helfo', 'gladkokken', 'boots', 'vitus', 'apotek2', 'dressmann', 'ice']), OLDKW = { extra: ['EXTRA', 'COOP'], kommune: ['KOMMUNE*', 'KULTURHUS*'], helse: ['HELSE*', 'HELFO*'], kokken: ['*GLADKOKKEN*', 'BAKEREN OG KOKKEN*'], tipping: ['NORSK TIPPING*', 'VINL*TTERI*', 'VINLOTTERI*'], apotek: ['APOTEK*', '*APOTEKET*', 'BOOTS*', 'VITUSAPOTEK*'], cubus: ['CUBUS*', 'DRESSMANN*'], telia: ['TELIA*', 'ICE NORGE*'] };
 const SHOPS = [
-  ['konsert', 'Konsert', 'music', 1, 'KONSERT*'], ['leker', 'Extra Leker', 'gift', 4, 'EXTRA LEKER'], ['kiwi', 'Kiwi', 'Ki', 2, 'KIWI'], ['rema', 'Rema 1000', 'Re', 5, 'REMA*'], ['meny', 'Meny', 'Me', 0, 'MENY'], ['bunnpris', 'Bunnpris', 'Bu', 3, 'BUNNPRIS'],
-  ['obsbygg', 'Obs Bygg', 'hammer', 5, 'OBS BYGG*'], ['obs', 'Obs', 'Ob', 9, 'OBS'], ['mega', 'Coop Mega', 'Cm', 8, 'COOP MEGA', 'MEGA'], ['prix', 'Coop Prix', 'Pr', 3, 'COOP PRIX'], ['extra', 'Coop Extra', 'Ex', 0, 'EXTRA', 'COOP EXTRA'], ['coop', 'Coop', 'Co', 9, 'COOP*'], ['sparkjop', 'Sparkjøp', 'tag', 1, 'SPAR KJØP*', 'SPARKJØP*', 'SPAR KJOP*'], ['spar', 'Spar', 'Sp', 5, 'SPAR'], ['joker', 'Joker', 'Jo', 3, 'JOKER'], ['gigaboks', 'Gigaboks', 'Gi', 4, 'GIGABOKS'], ['oda', 'Oda', 'Od', 2, 'ODA'],
-  ['pol', 'Vinmonopolet', 'wine', 4, 'VINMONOPOLET'], ['mcd', "McDonald's", 'burger', 7, 'MCD*', 'MCDONALD*'], ['bk', 'Burger King', 'burger', 9, 'BURGER KING'], ['bedre', 'Bedre Burger', 'burger', 3, 'BEDRE BURGER*'], ['dognvill', 'Døgnvill', 'burger', 1, 'DØGNVILL*', 'D@GNVILL*', 'DOGNVILL*', 'DGNVILL*'], ['shack', 'The Shack', 'burger', 8, 'BURGER HANA', 'THE SHACK', 'HEKKAN*'],
-  ['dominos', "Domino's", 'pizza', 6, 'DOMINO*'], ['pizzab', 'Pizzabakeren', 'pizza', 2, 'PIZZABAKEREN*', 'PIZZA KVADRAT*'], ['bankers', 'Bankers', 'pizza', 1, 'BANKERS'], ['dolly', 'Dolly Dimple’s', 'pizza', 4, 'DOLLY DIM*'], ['peppes', 'Peppes', 'pizza', 0, 'PEPPES'], ['foodora', 'Foodora', 'box', 0, 'FOODORA*'], ['wolt', 'Wolt', 'box', 8, 'WOLT'],
-  ['sabrura', 'Sabrura', 'bowl', 3, 'SABRURA*'], ['celesta', 'Celesta', 'bowl', 4, 'CELESTA*'], ['thai', 'Thai', 'bowl', 6, 'THAI', '*THAI'], ['cantina', 'Cantina', 'taco', 1, 'CANTINA*'], ['foodsted', 'Foodsted', 'taco', 2, 'FOODSTED*'], ['kfc', 'KFC', 'chicken', 6, 'KFC'], ['condi', 'Stavanger Condi', 'bread', 5, 'CONDI*'], ['bakeri', 'Bakeri', 'bread', 8, 'BAKERI*', 'DAMPBAKERI', 'CONDITORI', 'BAKER HANSEN'], ['starbucks', 'Starbucks', 'cup', 8, 'STARBUCKS'], ['espresso', 'Espresso House', 'cup', 4, 'ESPRESSO HOUSE'], ['sis', 'SiS Kafé', 'cup', 0, 'SIS KAFE*'], ['narvesen', 'Narvesen', 'Na', 0, 'NARVESEN*'], ['711', '7-Eleven', '7e', 2, '7-ELEVEN*', '7 ELEVEN*'],
-  ['cola', 'Coca-Cola-automat', 'can', 0, 'COCA*'], ['pub', 'Pub', 'beer', 5, 'PUB', 'STASJOEN*'], ['festival', 'Festival', 'music', 2, 'FESTIVAL*', 'HAVANNA*'], ['camping', 'Camping', 'tent', 6, 'CAMPING'], ['strand', 'Sola Strand', 'wine', 0, 'SOLASTRANDEN*', 'SOLA STRAND*'],
-  ['easypark', 'EasyPark', 'P', 6, 'EASYPARK*'], ['apcoa', 'Apcoa', 'P', 1, 'APCOA*'], ['autosync', 'Autosync', 'road', 7, 'AUTOSYNC*', 'AUTOPASS*'], ['ferde', 'Ferde', 'road', 3, 'FERDE'], ['ryde', 'Ryde', 'scooter', 2, 'RYDE*'], ['voi', 'Voi', 'scooter', 3, 'VOI*'], ['tier', 'Tier', 'scooter', 8, 'TIER'], ['kolumbus', 'Kolumbus', 'bus', 9, 'KOLUMBUS*'], ['vy', 'Vy', 'bus', 1, 'VY'], ['unox', 'Uno-X', 'fuel', 3, 'UNO-X*', 'UNOX*'], ['circlek', 'Circle K', 'fuel', 0, 'CIRCLE K*'], ['shell', 'Shell', 'fuel', 2, 'SHELL'], ['yx', 'YX', 'fuel', 5, 'YX'], ['esso', 'Esso', 'fuel', 6, 'ESSO'], ['elton', 'Elton', 'plug', 4, 'ELTON*'], ['powercharge', 'Powercharge', 'plug', 1, 'POWERCHARGE*'], ['tesla', 'Tesla', 'plug', 7, 'TESLA*'], ['recharge', 'Recharge', 'plug', 2, 'RECHARGE*', 'MER NORWAY*'],
-  ['kia', 'Kia', 'car', 0, 'KIA*'], ['bertel', 'Bertel O. Steen', 'wrench', 7, 'BERTEL O*'], ['autofiks', 'Autofiks', 'wrench', 1, 'AUTOFIKS*'], ['mekonomen', 'Mekonomen', 'wrench', 3, 'MEKONOMEN*'], ['glitra', 'Glitra', 'wash', 0, 'GLITRA*'], ['dekk', 'Alfa Dekk', 'tyre', 7, 'ALFA DEKK*', 'DEKK*'], ['biltema', 'Biltema', 'wrench', 5, 'BILTEMA*'], ['taxi', 'Taxi', 'car', 5, 'TAXI*', 'UBER', 'BOLT'],
-  ['lyse', 'Lyse', 'bolt', 5, 'LYSE*'], ['tibber', 'Tibber', 'bolt', 2, 'TIBBER*'], ['bate', 'Bate', 'block', 3, 'BATE*'], ['eika', 'Sparebank', 'town', 3, '*SPAREBANK*', 'EIKA*'], ['kommune', 'Kommune', 'town', 0, 'KOMMUNE*'], ['kultur', 'Kulturhus', 'music', 8, 'KULTURHUS*', 'KONSERTHUS*'], ['gjenvinning', 'Gjenvinning', 'recycle', 6, '*GJENVINN*'], ['nito', 'NITO', 'shield', 2, 'NITO*'], ['tryg', 'Tryg', 'shield', 3, 'TRYG', 'TRYG FORSIKRING*'], ['gjensidige', 'Gjensidige', 'shield', 0, 'GJENSIDIGE*'], ['if', 'If', 'shield', 4, 'IF SKADE*'], ['fremtind', 'Fremtind', 'shield', 8, 'FREMTIND*'],
+  ['steamcafe', 'Steam Kaffebar', 'cup', 6, { cat: 'mat/kafe' }, 'STEAM KAFFE*', 'STEAM CAF*'], ['konsert', 'Konsert', 'music', 1, 'KONSERT*'], ['leker', 'Extra Leker', 'gift', 4, 'EXTRA LEKER'], ['kiwi', 'Kiwi', 'Ki', 2, 'KIWI'], ['rema', 'Rema 1000', 'Re', 5, 'REMA*'], ['meny', 'Meny', 'Me', 0, 'MENY'], ['bunnpris', 'Bunnpris', 'Bu', 3, 'BUNNPRIS'],
+  ['obsbygg', 'Obs Bygg', 'hammer', 5, 'OBS BYGG*'], ['obs', 'Obs', 'Ob', 9, 'OBS'], ['mega', 'Coop Mega', 'Cm', 8, 'COOP MEGA', 'MEGA'], ['prix', 'Coop Prix', 'Pr', 3, 'COOP PRIX'], ['extra', 'Extra', 'Ex', 0, 'EXTRA', 'COOP EXTRA'], ['coop', 'Coop', 'Co', 9, 'COOP*'], ['sparkjop', 'Sparkjøp', 'tag', 1, 'SPAR KJØP*', 'SPARKJØP*', 'SPAR KJOP*'], ['spar', 'Spar', 'Sp', 5, 'SPAR'], ['joker', 'Joker', 'Jo', 3, 'JOKER'], ['gigaboks', 'Gigaboks', 'Gi', 4, 'GIGABOKS'], ['oda', 'Oda', 'Od', 2, 'ODA'],
+  ['pol', 'Vinmonopolet', 'wine', 4, 'VINMONOPOLET'], ['mcd', "McDonald's", 'burger', 7, 'MCD*', 'MCDONALD*'], ['bk', 'Burger King', 'burger', 9, 'BURGER KING'], ['hekkan', 'Hekkan Burger', 'burger', 5, 'HEKKAN*'], ['ouch', 'Ouch Burger', 'burger', 2, 'OUCH*'], ['bedre', 'Bedre Burger', 'burger', 3, 'BEDRE BURGER*'], ['dognvill', 'Døgnvill', 'burger', 1, 'DØGNVILL*', 'D@GNVILL*', 'DOGNVILL*', 'DGNVILL*'], ['shack', 'The Shack', 'burger', 8, 'BURGER HANA', 'THE SHACK*'],
+  ['dominos', "Domino's", 'pizza', 6, 'DOMINO*'], ['pizzab', 'Pizzabakeren', 'pizza', 2, 'PIZZABAKEREN*'], ['ladolce', 'La Dolce Pizzeria', 'pizza', 7, 'PIZZA KVADRAT*', 'LA DOLCE*'], ['bankers', 'Bankers Pizza', 'pizza', 1, 'BANKERS*', 'CELESTA AUSTR*', 'CELESTA GANDDAL*'], ['dolly', "Dolly Dimple's", 'pizza', 4, 'DOLLY DIM*'], ['peppes', 'Peppes', 'pizza', 0, 'PEPPES'], ['foodora', 'Foodora', 'box', 0, 'FOODORA*'], ['wolt', 'Wolt', 'box', 8, 'WOLT'],
+  ['sabrura', 'Sabrura', 'bowl', 3, 'SABRURA*'], ['thai', 'Thai', 'bowl', 6, 'THAI', '*THAI'], ['cantina', 'Cantina Mexicana', 'taco', 1, 'CANTINA*'], ['foodsted', 'Foodsted', 'taco', 2, 'FOODSTED*'], ['kfc', 'KFC', 'chicken', 6, 'KFC'], ['condi', 'Stavanger Conditori', 'bread', 5, 'STAVANGER CONDI*'], ['bakeri', 'Bakeri', 'bread', 8, 'BAKERI*', 'DAMPBAKERI', 'CONDITORI', 'BAKER HANSEN'], ['starbucks', 'Starbucks', 'cup', 8, 'STARBUCKS'], ['espresso', 'Espresso House', 'cup', 4, 'ESPRESSO HOUSE'], ['sis', 'SiS Kafé', 'cup', 0, 'SIS KAFE*'], ['narvesen', 'Narvesen', 'Na', 0, 'NARVESEN*'], ['711', '7-Eleven', '7e', 2, '7-ELEVEN*', '7 ELEVEN*'],
+  ['cola', 'Coca-Cola-automat', 'can', 0, 'COCA*'], ['pub', 'Pub', 'beer', 5, 'PUB', 'STASJOEN*'], ['festival', 'Festival', 'music', 2, 'FESTIVAL*', 'HAVANNA*'], ['camping', 'Camping', 'tent', 6, 'CAMPING'], ['strand', 'Sola Strand Hotel', 'wine', 0, 'SOLA STRAND*'], ['solagard', 'Solastranden Gård', 'wine', 6, 'SOLASTRANDEN*'],
+  ['easypark', 'EasyPark', 'P', 6, 'EASYPARK*'], ['apcoa', 'Apcoa Flow', 'P', 1, 'APCOA*'], ['autosync', 'AutoSync', 'road', 7, 'AUTOSYNC*', 'AUTOPASS*'], ['ferde', 'Ferde', 'road', 3, 'FERDE'], ['ryde', 'Ryde', 'scooter', 2, 'RYDE*'], ['voi', 'Voi', 'scooter', 3, 'VOI*'], ['tier', 'Tier', 'scooter', 8, 'TIER'], ['kolumbus', 'Kolumbus', 'bus', 9, 'KOLUMBUS*'], ['vy', 'Vy', 'bus', 1, 'VY'], ['unox', 'Uno-X', 'fuel', 3, 'UNO-X*', 'UNOX*'], ['circlek', 'Circle K', 'fuel', 0, 'CIRCLE K*'], ['shell', 'Shell', 'fuel', 2, 'SHELL'], ['yx', 'YX', 'fuel', 5, 'YX'], ['esso', 'Esso', 'fuel', 6, 'ESSO'], ['elton', 'Elton', 'plug', 4, 'ELTON*'], ['powercharge', 'Powercharge', 'plug', 1, 'POWERCHARGE*'], ['tesla', 'Tesla', 'plug', 7, 'TESLA*'], ['recharge', 'Recharge', 'plug', 2, 'RECHARGE*', 'MER NORWAY*'],
+  ['kia', 'Kia', 'car', 0, 'KIA*'], ['bertel', 'Bertel O. Steen', 'wrench', 7, 'BERTEL O*'], ['autofiks', 'Autofiks', 'wrench', 1, 'AUTOFIKS*'], ['mekonomen', 'Mekonomen', 'wrench', 3, 'MEKONOMEN*'], ['glitra', 'Glitra', 'wash', 0, 'GLITRA*'], ['alfadekk', 'Alfa Dekk', 'tyre', 7, 'ALFA DEKK*'], ['dekk', 'Dekk', 'tyre', 7, 'DEKK*'], ['biltema', 'Biltema', 'wrench', 5, 'BILTEMA*'], ['taxi', 'Taxi', 'car', 5, 'TAXI*', 'UBER', 'BOLT'],
+  ['boliggass', 'Boliggass', 'pot', 3, 'BOLIGGASS*'], ['lyse', 'Lyse', 'bolt', 5, 'LYSE*'], ['tibber', 'Tibber', 'bolt', 2, 'TIBBER*'], ['bate', 'Bate', 'block', 3, 'BATE*'], ['eika', 'Sparebank', 'town', 3, '*SPAREBANK*', 'EIKA*'], ['kommune', 'Kommune', 'town', 0, 'KOMMUNE*'], ['kultur', 'Kulturhus', 'music', 8, 'KULTURHUS*', 'KONSERTHUS*'], ['gjenvinning', 'Gjenvinning', 'recycle', 6, '*GJENVINN*'], ['nito', 'NITO', 'shield', 2, 'NITO*'], ['tryg', 'Tryg', 'shield', 3, 'TRYG', 'TRYG FORSIKRING*'], ['gjensidige', 'Gjensidige', 'shield', 0, 'GJENSIDIGE*'], ['if', 'If', 'shield', 4, 'IF SKADE*'], ['fremtind', 'Fremtind', 'shield', 8, 'FREMTIND*'],
   ['youtube', 'YouTube', 'screen', 2, 'YOUTUBE*', 'GOOGLE YOUTUBE*'], ['netflix', 'Netflix', 'film', 3, 'NETFLIX*'], ['spotify', 'Spotify', 'music', 4, 'SPOTIFY*'], ['tv2', 'TV 2', 'screen', 5, 'TV 2*', 'TV2*'], ['viaplay', 'Viaplay', 'screen', 3, 'VIAPLAY*'], ['hbo', 'Max', 'film', 5, 'HBO*', 'MAX.COM*'], ['disney', 'Disney+', 'film', 0, 'DISNEY*'], ['f1', 'F1 TV', 'chequer', 7, 'F1*', 'FORMULA*'], ['gone', 'Google One', 'cloud', 6, 'GOOGLE ONE*'], ['gplay', 'Google Play', 'apps', 9, 'GOOGLE*'], ['apple', 'Apple', 'apps', 7, 'APPLE*', 'ITUNES*'], ['chatgpt', 'ChatGPT', 'chat', 3, 'OPENAI*', 'CHATGPT*'], ['claude', 'Claude', 'chat', 9, 'ANTHROPIC*', 'CLAUDE*'], ['microsoft', 'Microsoft', 'laptop', 8, 'MICROSOFT*', 'MSFT*'], ['serverminer', 'Serverminer', 'server', 6, 'SERVERMINER*'], ['pluss', 'PlussMobil', 'phone', 4, 'PLUSSMOBIL*', 'ALLER MEDIA*'], ['telenor', 'Telenor', 'phone', 2, 'TELENOR*'], ['telia', 'Telia', 'phone', 5, 'TELIA*'], ['ice', 'Ice', 'phone', 0, 'ICE NORGE*'], ['nettavisen', 'Nettavisen', 'news', 7, 'NETTAVISEN*'], ['avis', 'Avis', 'news', 0, 'AFTENBLAD*', 'AFTENPOSTEN*', 'VG*'], ['kort', 'Bankkort', 'card', 7, 'ÅRSPRIS*'],
-  ['ps', 'PlayStation', 'pad', 5, 'PLAYSTATION*', 'SONY*'], ['steam', 'Steam', 'pad', 8, 'STEAM*'], ['wuwa', 'Wuthering Waves', 'pad', 2, 'WUTHERING*', 'KURO*'], ['nintendo', 'Nintendo', 'pad', 3, 'NINTENDO*'], ['xbox', 'Xbox', 'pad', 0, 'XBOX*'], ['tipping', 'Norsk Tipping', 'dice', 2, 'NORSK TIPPING*'], ['odeon', 'Odeon', 'film', 9, 'ODEON*'], ['kino', 'Kino', 'film', 1, 'KINO*', 'CHAINSAW MAN*'], ['golf', 'Golf', 'golf', 6, 'GOLF*'], ['bowling', 'Lucky Bowl', 'ball', 4, 'LUCKY BOWL*', 'BOWLING*'], ['fly', 'Flyplass', 'plane', 0, 'AEROPUERTO*', 'AVOLTA*', 'AVINOR*', 'NORWEGIAN*', 'SAS', 'WIDEROE*', 'WIDERØE*'],
+  ['ps', 'PlayStation', 'pad', 5, 'PLAYSTATION*', 'SONY*'], ['steam', 'Steam', 'pad', 8, 'STEAM*'], ['wuwa', 'Wuthering Waves', 'pad', 2, 'WUTHERING*', 'KURO*'], ['nintendo', 'Nintendo', 'pad', 3, 'NINTENDO*'], ['xbox', 'Xbox', 'pad', 0, 'XBOX*'], ['tipping', 'Norsk Tipping', 'dice', 2, 'NORSK TIPPING*'], ['odeon', 'Odeon', 'film', 9, 'ODEON*'], ['kino', 'Kino', 'film', 1, 'KINO*', 'CHAINSAW MAN*'], ['baerheim', 'Bærheim Golfpark', 'golf', 6, 'GOLF MANAGEMENT*', 'BÆRHEIM GOLF*'], ['golf', 'Golf', 'golf', 6, 'GOLF*'], ['lucky', 'Lucky Bowl', 'ball', 4, 'LUCKY BOWL*'], ['bowling', 'Bowling', 'ball', 4, 'BOWLING*'], ['fly', 'Flyplass', 'plane', 0, 'AEROPUERTO*', 'AVOLTA*', 'AVINOR*', 'NORWEGIAN*', 'SAS', 'WIDEROE*', 'WIDERØE*'],
   ['apotek', 'Apotek 1', 'cross', 9, 'APOTEK 1*'], ['boots', 'Boots', 'cross', 0, 'BOOTS*'], ['vitus', 'Vitusapotek', 'cross', 3, 'VITUSAPOTEK*'], ['apotek2', 'Apotek', 'cross', 8, 'APOTEK*', '*APOTEKET*'], ['oye', 'Øyeklinikk', 'eye', 3, '*EYEKLINIKK*', '*ØYEKLINIKK*'], ['helse', 'Helse Stavanger', 'pulse', 0, 'HELSE STA*'], ['helfo', 'Helfo', 'pulse', 5, 'HELFO*'], ['tann', 'Tannlege', 'pulse', 3, 'TANN*'], ['frisor', 'Frisør', 'scissors', 2, 'APPEAL*', 'FRIS*'], ['trening', 'Trening', 'pulse', 1, 'SATS', 'EVO*', 'FITNESS*'],
-  ['kid', 'Kid Interiør', 'bed', 2, 'KID', 'KID KVADRAT*'], ['kitchn', "Kitch'n", 'pot', 7, 'KITCH*'], ['tilbords', 'Tilbords', 'pot', 3, 'TILBORDS*'], ['kokken', 'Bakeren og Kokken', 'pot', 1, 'BAKEREN OG KOKKEN*'], ['gladkokken', 'Glad Kokken', 'pot', 4, '*GLADKOKKEN*'], ['nordicnest', 'Nordic Nest', 'sofa', 8, 'NORDICNEST*'], ['ikea', 'IKEA', 'sofa', 1, 'IKEA*'], ['jysk', 'JYSK', 'bed', 4, 'JYSK*'], ['princess', 'Princess', 'bed', 5, 'PRINCESS*'], ['design', 'Designforevig', 'sofa', 3, 'DESIGNFOREVIG*'],
-  ['power', 'Power', 'laptop', 2, 'POWER'], ['elkjop', 'Elkjøp', 'laptop', 5, 'ELKJ*'], ['kjell', 'Kjell & Company', 'plug', 7, 'KJELL*'], ['clas', 'Clas Ohlson', 'hammer', 3, 'CLAS OHL*'], ['proshop', 'Proshop', 'laptop', 1, 'PROSHOP*'], ['teknik', 'Teknikdelar', 'phone', 8, 'TEKNIKDELAR*'], ['komplett', 'Komplett', 'laptop', 0, 'KOMPLETT*'], ['jernia', 'Jernia', 'hammer', 0, 'JERNIA*'], ['normal', 'Normal', 'tag', 2, 'NORMAL*'], ['europris', 'Europris', 'tag', 0, 'EUROPRIS*'], ['cdon', 'CDON', 'box', 4, 'CDON*'], ['finn', 'FINN', 'tag', 3, '*FINN'], ['posten', 'Posten', 'box', 0, 'POST I BUTIKK*', '*POST I BUTIKK*', 'POSTEN*'], ['party', 'Partyland', 'party', 4, 'PARTYLAND*'], ['renseri', 'Renseri', 'hanger', 0, 'RENSERI*'],
+  ['kid', 'Kid Interiør', 'bed', 2, 'KID', 'KID KVADRAT*'], ['kitchn', "Kitch'n", 'pot', 7, 'KITCH*'], ['tilbords', 'Tilbords', 'pot', 3, 'TILBORDS*'], ['kokken', 'Bakeren og Kokken', 'pot', 1, 'BAKEREN OG KOKKEN*'], ['gladkokken', 'Glad Kokken', 'pot', 4, '*GLADKOKKEN*'], ['nordicnest', 'Nordic Nest', 'sofa', 8, 'NORDICNEST*'], ['ikea', 'IKEA', 'sofa', 1, 'IKEA*'], ['jysk', 'JYSK', 'bed', 4, 'JYSK*'], ['princess', 'Princess', 'bed', 5, 'PRINCESS*'], ['design', 'Brødrene Pedersen', 'sofa', 3, 'DESIGNFOREVIG*', 'BR*DR*P*EDERSEN*', 'BRØDRENE PEDERSEN*'],
+  ['power', 'Power', 'laptop', 2, 'POWER'], ['elkjop', 'Elkjøp', 'laptop', 5, 'ELKJ*'], ['kjell', 'Kjell & Company', 'plug', 7, 'KJELL*'], ['clas', 'Clas Ohlson', 'hammer', 3, 'CLAS OHL*'], ['proshop', 'Proshop', 'laptop', 1, 'PROSHOP*'], ['teknik', 'Teknikkdeler', 'phone', 8, 'TEKNIKDELAR*'], ['komplett', 'Komplett', 'laptop', 0, 'KOMPLETT*'], ['jernia', 'Jernia', 'hammer', 0, 'JERNIA*'], ['normal', 'Normal', 'tag', 2, 'NORMAL*'], ['europris', 'Europris', 'tag', 0, 'EUROPRIS*'], ['cdon', 'CDON', 'box', 4, 'CDON*'], ['finn', 'FINN', 'tag', 3, '*FINN'], ['posten', 'Posten', 'box', 0, '*POST I BUTIKK*', 'POSTEN*'], ['party', 'Partyland', 'party', 4, 'PARTYLAND*'], ['renseri', 'Renseri', 'hanger', 0, 'RENSERI*'],
   ['carlings', 'Carlings', 'shirt', 0, 'CARLINGS*'], ['topman', 'Top Man', 'shirt', 7, 'TOP MAN*'], ['nike', 'Nike', 'shoe', 1, 'NIKE*'], ['zalando', 'Zalando', 'shirt', 3, 'ZALANDO*'], ['hm', 'H&M', 'hanger', 2, 'H & M*', 'H&M*'], ['cubus', 'Cubus', 'hanger', 8, 'CUBUS*'], ['dressmann', 'Dressmann', 'hanger', 7, 'DRESSMANN*'], ['xxl', 'XXL', 'ski', 5, 'XXL*'], ['anton', 'Anton Sport', 'ski', 3, 'ANTON SPORT*'], ['sport', 'Sport', 'ski', 1, 'SPORTSHOP*', 'SPORT 1*', 'INTERSPORT*'], ['barnas', 'Barnas Hus', 'gift', 5, 'BARNAS HUS*'], ['my1', 'My1ofnorway', 'gift', 7, 'MY1OF*'], ['blomst', 'Blomst', 'flower', 4, 'BLOMST*', 'MESTER GRØNN*'],
   ['uis', 'Universitetet i Stavanger', 'cap', 2, 'UNIVERSITET*'], ['plagiat', 'Plagiatkontroll', 'book', 1, 'PLAGIAT*'], ['laanekassen', 'Lånekassen', 'cap', 5, '*L*NEKASSE*'], ['klarna', 'Klarna', 'card', 2, 'KLARNA*'], ['riverty', 'Riverty', 'card', 3, 'RIVERTY*'], ['nordnet', 'Nordnet', 'chart', 3, 'NORDNET*'], ['skagen', 'Skagen', 'chart', 1, 'SKAGEN*'], ['krypto', 'Krypto', 'coin', 5, 'CRYPTO*', 'COINBASE*', 'FIRI*'], ['skatt', 'Skatteetaten', 'town', 7, 'SKATTE*', '*SKATTEETATEN*'], ['supermarked', 'Supermarked', 'Su', 1, 'SUPERMERCADO*'],
-].map(([id, name, g, c, ...kw]) => ({ id, name, g, c: MP[c], re: kwRe(kw), gen: GENERIC.has(id), nw: NEWID.has(id), old: OLDKW[id] && kwRe(OLDKW[id]) }));
+  // Kjeder med egen kategori. Navnet treffer selv om banken forkorter det.
+  ...[
+    ['fredrik', 'Fredrik & Louisa', 'scissors', 4, 'helse/pleie', '*FREDRIK & LO*', 'FREDRIK OG LO*'], ['kicks', 'KICKS', 'scissors', 1, 'helse/pleie', 'KICKS*'], ['lyko', 'Lyko', 'scissors', 3, 'helse/pleie', 'LYKO*'], ['blivakker', 'Blivakker', 'scissors', 7, 'helse/pleie', 'BLIVAKKER*'], ['vita', 'VITA', 'scissors', 5, 'helse/pleie', 'VITA AS', 'VITA KVADRAT*', 'VITA MAXI*'], ['bodyshop', 'The Body Shop', 'scissors', 6, 'helse/pleie', 'BODY SHOP*', 'THE BODY SHOP*'], ['rituals', 'Rituals', 'scissors', 2, 'helse/pleie', 'RITUALS*'], ['cutters', 'Cutters', 'scissors', 8, 'helse/pleie', 'CUTTERS*'], ['nikita', 'Nikita Hair', 'scissors', 0, 'helse/pleie', 'NIKITA*'], ['farmasiet', 'Farmasiet', 'cross', 1, 'helse/apotek', 'FARMASIET*'], ['ditt', 'Ditt Apotek', 'cross', 6, 'helse/apotek', 'DITT APOTEK*'], ['specsavers', 'Specsavers', 'eye', 2, 'helse/lege', 'SPECSAVERS*'], ['brilleland', 'Brilleland', 'eye', 4, 'helse/lege', 'BRILLELAND*'], ['synsam', 'Synsam', 'eye', 7, 'helse/lege', 'SYNSAM*'], ['volvat', 'Volvat', 'pulse', 1, 'helse/lege', 'VOLVAT*'], ['aleris', 'Aleris', 'pulse', 2, 'helse/lege', 'ALERIS*'], ['drdropin', 'Dr.Dropin', 'pulse', 6, 'helse/lege', 'DR DROPIN*', 'DR.DROPIN*', 'DRDROPIN*'], ['kry', 'Kry', 'pulse', 8, 'helse/lege', 'KRY', 'KRY NORGE*'], ['oral', 'Oris Dental', 'pulse', 3, 'helse/lege', 'ORIS DENTAL*'],
+    ['sats', 'SATS', 'pulse', 7, 'helse/trening', 'SATS*'], ['evo', 'EVO', 'pulse', 5, 'helse/trening', 'EVO', 'EVO FITNESS*'], ['fresh', 'Fresh Fitness', 'pulse', 2, 'helse/trening', 'FRESH FITNESS*'], ['actic', 'Actic', 'pulse', 0, 'helse/trening', 'ACTIC*'],
+    ['lidl', 'Lidl', 'Li', 3, 'mat/dagligvarer', 'LIDL*'], ['matkroken', 'Matkroken', 'Ma', 1, 'mat/dagligvarer', 'MATKROKEN*'], ['naerb', 'Nærbutikken', 'Næ', 6, 'mat/dagligvarer', 'NÆRBUTIKKEN*'], ['coopmarked', 'Coop Marked', 'Cm', 9, 'mat/dagligvarer', 'COOP MARKED*'], ['holdbart', 'Holdbart', 'Ho', 5, 'mat/dagligvarer', 'HOLDBART*'], ['havaristen', 'Havaristen', 'Ha', 4, 'mat/dagligvarer', 'HAVARISTEN*'], ['toogood', 'Too Good To Go', 'box', 3, 'mat/takeaway', 'TOO GOOD*', 'TOOGOODTOGO*'], ['hellofresh', 'HelloFresh', 'box', 6, 'mat/dagligvarer', 'HELLOFRESH*', 'HELLO FRESH*'], ['adams', 'Adams Matkasse', 'box', 5, 'mat/dagligvarer', 'ADAMS MAT*'], ['godtlevert', 'Godtlevert', 'box', 1, 'mat/dagligvarer', 'GODTLEVERT*'],
+    ['maxb', 'MAX Burgers', 'burger', 0, 'mat/takeaway', 'MAX BURGERS*', 'MAX HAMBURGER*'], ['bigbite', 'Big Bite', 'bread', 6, 'mat/takeaway', 'BIG BITE*'], ['subway', 'Subway', 'bread', 3, 'mat/takeaway', 'SUBWAY*'], ['sams', 'Sams Sandwich', 'bread', 1, 'mat/takeaway', 'SAMS SANDWICH*', 'SAM S SANDWICH*'], ['yips', 'Yips', 'bowl', 4, 'mat/takeaway', 'YIPS*'], ['sabi', 'Sabi Sushi', 'bowl', 0, 'mat/restaurant', 'SABI SUSHI*', 'SABI'], ['sumo', 'Sumo', 'bowl', 1, 'mat/restaurant', 'SUMO SANDNES*', 'SUMO STAVANGER*', 'SUMO REST*', 'SUMO KVADRAT*'], ['wok', 'Wok to Go', 'bowl', 5, 'mat/takeaway', 'WOK TO GO*'], ['justeat', 'Just Eat', 'box', 1, 'mat/takeaway', 'JUST EAT*', 'JUST-EAT*'], ['mano', 'Mano Pizza', 'pizza', 3, 'mat/takeaway', 'MANO PIZZA*', 'MANO SANDNES*'], ['digg', 'Digg Pizza', 'pizza', 5, 'mat/takeaway', 'DIGG PIZZA*'], ['flychicken', 'Fly Chicken', 'chicken', 1, 'mat/takeaway', 'FLY CHICKEN*'], ['ladymacbeth', 'Lervig', 'beer', 2, 'mat/bar', 'LERVIG*'],
+    ['egon', 'Egon', 'bowl', 7, 'mat/restaurant', 'EGON*'], ['olivia', 'Olivia', 'bowl', 2, 'mat/restaurant', 'OLIVIA SANDNES*', 'OLIVIA STAVANGER*', 'OLIVIA RESTAURANT*'], ['matvaerket', 'Matværket', 'bowl', 8, 'mat/restaurant', 'MATVÆRKET*', 'MATVAERKET*'], ['bigh', 'Big Horn Steak House', 'bowl', 9, 'mat/restaurant', 'BIG HORN*'], ['tgi', "TGI Fridays", 'bowl', 0, 'mat/restaurant', 'TGI F*'], ['jafs', 'Jafs', 'burger', 1, 'mat/takeaway', 'JAFS*'],
+    ['joe', 'Joe & The Juice', 'cup', 7, 'mat/kafe', 'JOE & THE*', 'JOE THE JUICE*'], ['kaffebr', 'Kaffebrenneriet', 'cup', 1, 'mat/kafe', 'KAFFEBRENNERIET*'], ['godtbrod', 'Godt Brød', 'bread', 4, 'mat/kafe', 'GODT BRØD*', 'GODT BROED*'], ['waynes', "Wayne's Coffee", 'cup', 5, 'mat/kafe', 'WAYNES*', 'WAYNE S COFFEE*'], ['mixk', 'MIX', 'Mi', 1, 'mat/kafe', 'MIX KIOSK*'], ['deli', 'Deli de Luca', 'cup', 3, 'mat/kafe', 'DELI DE LUCA*'], ['selecta', 'Selecta', 'can', 5, 'mat/kafe', 'SELECTA*'], ['backstube', 'Backstube', 'bread', 0, 'mat/kafe', 'BACKSTUBE*'], ['ostehuset', 'Ostehuset', 'bread', 2, 'mat/kafe', 'OSTEHUSET*'], ['romsoe', 'Romsøes Conditori', 'bread', 7, 'mat/kafe', 'ROMSØE*', 'ROMSOE*'],
+    ['st1', 'St1', 'fuel', 1, 'transport/drivstoff', 'ST1*'], ['best', 'Best', 'fuel', 7, 'transport/drivstoff', 'BEST STASJON*', 'BEST HOVE*'], ['tanken', 'Tanken', 'fuel', 8, 'transport/drivstoff', 'TANKEN*'], ['haltbakk', 'Haltbakk Express', 'fuel', 4, 'transport/drivstoff', 'HALTBAKK*'], ['ionity', 'Ionity', 'plug', 3, 'transport/drivstoff', 'IONITY*'], ['eviny', 'Eviny', 'plug', 5, 'transport/drivstoff', 'EVINY*', 'BKK LADING*'], ['mer', 'Mer', 'plug', 6, 'transport/drivstoff', 'MER NORWAY*', 'MER CHARG*'], ['onepark', 'Onepark', 'P', 3, 'transport/parkering', 'ONEPARK*', 'ONE PARK*'], ['aimo', 'Aimo Park', 'P', 0, 'transport/parkering', 'AIMO*'], ['stavpark', 'Stavanger Parkering', 'P', 5, 'transport/parkering', 'STAVANGER PARK*', 'STAV PARK*'], ['flyt', 'Flyt', 'road', 2, 'transport/bom', 'FLYT', 'FLYT AS*', 'SKYTTELPASS*'], ['norled', 'Norled', 'road', 5, 'transport/bom', 'NORLED*'], ['fjord1', 'Fjord1', 'road', 8, 'transport/bom', 'FJORD1*'], ['entur', 'Entur', 'bus', 4, 'transport/kollektiv', 'ENTUR*'], ['ruter', 'Ruter', 'bus', 0, 'transport/kollektiv', 'RUTER*'], ['skyss', 'Skyss', 'bus', 1, 'transport/kollektiv', 'SKYSS*'], ['gahead', 'Go-Ahead', 'bus', 6, 'transport/kollektiv', 'GO-AHEAD*', 'GO AHEAD*'], ['flybussen', 'Flybussen', 'bus', 7, 'transport/kollektiv', 'FLYBUSS*'], ['naf', 'NAF', 'shield', 1, 'transport/vedlikehold', 'NAF', 'NAF SENTER*'], ['vianor', 'Vianor', 'tyre', 2, 'transport/dekk', 'VIANOR*'], ['dekkmann', 'Dekkmann', 'tyre', 3, 'transport/dekk', 'DEKKMANN*'], ['meca', 'MECA', 'wrench', 0, 'transport/vedlikehold', 'MECA*'], ['bilxtra', 'BilXtra', 'wrench', 2, 'transport/vedlikehold', 'BILXTRA*'], ['thansen', 'Thansen', 'wrench', 8, 'transport/vedlikehold', 'THANSEN*'], ['getaround', 'Getaround', 'car', 4, 'transport/kollektiv', 'GETAROUND*', 'NABOBIL*'],
+    ['maxbo', 'Maxbo', 'hammer', 2, 'shopping/bygg', 'MAXBO*'], ['byggmax', 'Byggmax', 'hammer', 1, 'shopping/bygg', 'BYGGMAX*'], ['byggm', 'Byggmakker', 'hammer', 5, 'shopping/bygg', 'BYGGMAKKER*'], ['monter', 'Montér', 'hammer', 7, 'shopping/bygg', 'MONTER*', 'MONTÉR*'], ['xlbygg', 'XL-BYGG', 'hammer', 4, 'shopping/bygg', 'XL-BYGG*', 'XL BYGG*'], ['fargerike', 'Fargerike', 'hammer', 6, 'shopping/bygg', 'FARGERIKE*'], ['jula', 'Jula', 'hammer', 8, 'shopping/bygg', 'JULA', 'JULA AS*', 'JULA NORGE*', 'JULA FORUS*'], ['megaflis', 'MegaFlis', 'hammer', 9, 'shopping/bygg', 'MEGAFLIS*'], ['felleskjop', 'Felleskjøpet', 'flower', 3, 'shopping/diverse', 'FELLESKJØP*', 'FELLESKJOEP*', 'FK BUTIKK*'], ['plantasjen', 'Plantasjen', 'flower', 6, 'shopping/interior', 'PLANTASJEN*'], ['mestergr', 'Mester Grønn', 'flower', 2, 'gaver/blomster', 'MESTER GR*', 'MESTERGR*'], ['interflora', 'Interflora', 'flower', 1, 'gaver/blomster', 'INTERFLORA*'],
+    ['rusta', 'Rusta', 'tag', 5, 'shopping/diverse', 'RUSTA*'], ['nille', 'Nille', 'tag', 4, 'shopping/diverse', 'NILLE*'], ['flyingt', 'Flying Tiger', 'tag', 1, 'shopping/diverse', 'FLYING TIGER*', 'TIGER KVADRAT*'], ['sostrene', 'Søstrene Grene', 'sofa', 2, 'shopping/interior', 'SØSTRENE GR*', 'SOSTRENE GR*', 'SOESTRENE*'], ['kremmer', 'Kremmerhuset', 'sofa', 5, 'shopping/interior', 'KREMMERHUSET*'], ['glasmag', 'Christiania Glasmagasin', 'pot', 5, 'shopping/interior', 'CHRISTIANIA GL*', 'CG GLASMAGASIN*', 'GLASMAGASINET*'], ['bohus', 'Bohus', 'sofa', 7, 'shopping/interior', 'BOHUS*'], ['skeidar', 'Skeidar', 'sofa', 4, 'shopping/interior', 'SKEIDAR*'], ['fagmob', 'Fagmøbler', 'sofa', 0, 'shopping/interior', 'FAGMØBLER*'], ['bolia', 'Bolia', 'sofa', 6, 'shopping/interior', 'BOLIA*'], ['hoie', 'Høie', 'bed', 3, 'shopping/interior', 'HØIE*'],
+    ['hmhome', 'H&M Home', 'sofa', 9, 'shopping/interior', 'H&M HOME*', 'H & M HOME*'], ['bikbok', 'Bik Bok', 'hanger', 1, 'shopping/klaer', 'BIK BOK*', 'BIKBOK*'], ['volt', 'Volt', 'shirt', 4, 'shopping/klaer', 'VOLT', 'VOLT KVADRAT*'], ['jackj', 'Jack & Jones', 'shirt', 5, 'shopping/klaer', 'JACK & J*', 'JACK JONES*'], ['only', 'ONLY', 'hanger', 3, 'shopping/klaer', 'ONLY KVADRAT*', 'ONLY SANDNES*', 'ONLY STAVANGER*'], ['veromoda', 'Vero Moda', 'hanger', 4, 'shopping/klaer', 'VERO MODA*'], ['ginatricot', 'Gina Tricot', 'hanger', 6, 'shopping/klaer', 'GINA TRICOT*'], ['kappahl', 'KappAhl', 'hanger', 5, 'shopping/klaer', 'KAPPAHL*', 'KAPP AHL*'], ['lindex', 'Lindex', 'hanger', 0, 'shopping/klaer', 'LINDEX*'], ['zara', 'Zara', 'hanger', 7, 'shopping/klaer', 'ZARA*'], ['weekday', 'Weekday', 'hanger', 9, 'shopping/klaer', 'WEEKDAY*'], ['uniqlo', 'Uniqlo', 'hanger', 1, 'shopping/klaer', 'UNIQLO*'], ['matchf', 'Match', 'shirt', 6, 'shopping/klaer', 'MATCH FASHION*', 'MATCH KVADRAT*'], ['follestad', 'Follestad', 'shirt', 8, 'shopping/klaer', 'FOLLESTAD*'], ['hoyer', 'Høyer', 'shirt', 9, 'shopping/klaer', 'HØYER*', 'HOYER*'], ['boozt', 'Boozt', 'shirt', 1, 'shopping/klaer', 'BOOZT*'], ['aboutyou', 'About You', 'shirt', 2, 'shopping/klaer', 'ABOUT YOU*', 'ABOUTYOU*'], ['adidas', 'adidas', 'shoe', 7, 'shopping/klaer', 'ADIDAS*'], ['skoringen', 'Skoringen', 'shoe', 4, 'shopping/klaer', 'SKORINGEN*'], ['ecco', 'ECCO', 'shoe', 5, 'shopping/klaer', 'ECCO*'], ['eurosko', 'Eurosko', 'shoe', 3, 'shopping/klaer', 'EUROSKO*', 'EURO SKO*'], ['dna', 'DNA', 'shoe', 8, 'shopping/klaer', 'DNA SKO*', 'DNA KVADRAT*'], ['footlocker', 'Foot Locker', 'shoe', 0, 'shopping/klaer', 'FOOT LOCKER*', 'FOOTLOCKER*'], ['barnasko', 'Name it', 'hanger', 2, 'shopping/klaer', 'NAME IT*'],
+    ['intersport', 'Intersport', 'ski', 0, 'shopping/sport', 'INTERSPORT*'], ['sport1', 'Sport 1', 'ski', 2, 'shopping/sport', 'SPORT 1*'], ['milslukern', 'Milslukern', 'ski', 6, 'shopping/sport', 'MILSLUKER*'], ['fjellsport', 'Fjellsport', 'ski', 4, 'shopping/sport', 'FJELLSPORT*'], ['decathlon', 'Decathlon', 'ski', 7, 'shopping/sport', 'DECATHLON*'], ['torshov', 'Torshov Sport', 'ski', 8, 'shopping/sport', 'TORSHOV SPORT*'], ['stadium', 'Stadium', 'ski', 9, 'shopping/sport', 'STADIUM*'],
+    ['netonnet', 'NetOnNet', 'laptop', 7, 'shopping/elektronikk', 'NETONNET*'], ['multicom', 'Multicom', 'laptop', 4, 'shopping/elektronikk', 'MULTICOM*'], ['dustin', 'Dustin', 'laptop', 6, 'shopping/elektronikk', 'DUSTIN*'], ['eplehuset', 'Eplehuset', 'laptop', 9, 'shopping/elektronikk', 'EPLEHUSET*'], ['mytrend', 'MyTrendyPhone', 'phone', 1, 'shopping/elektronikk', 'MYTRENDY*'], ['amazon', 'Amazon', 'box', 5, 'shopping/diverse', 'AMAZON*', 'AMZN*'], ['temu', 'Temu', 'box', 1, 'shopping/diverse', 'TEMU*'], ['aliexp', 'AliExpress', 'box', 0, 'shopping/diverse', 'ALIEXPRESS*', 'ALI EXPRESS*'], ['shein', 'SHEIN', 'hanger', 8, 'shopping/klaer', 'SHEIN*'], ['ebay', 'eBay', 'box', 6, 'shopping/diverse', 'EBAY*'], ['tise', 'Tise', 'tag', 6, 'shopping/klaer', 'TISE*'], ['ark', 'ARK', 'book', 5, 'shopping/diverse', 'ARK', 'ARK BOKHANDEL*', 'ARK KVADRAT*'], ['norli', 'Norli', 'book', 2, 'shopping/diverse', 'NORLI*'], ['akademika', 'Akademika', 'book', 3, 'utdanning/annet', 'AKADEMIKA*'], ['panduro', 'Panduro', 'gift', 6, 'fritid/hobby', 'PANDURO*'], ['outland', 'Outland', 'book', 8, 'fritid/hobby', 'OUTLAND*'], ['spaceworld', 'Spaceworld', 'pad', 6, 'fritid/spill', 'SPACEWORLD*', 'GAMEZONE*'], ['gamestop', 'GameStop', 'pad', 1, 'fritid/spill', 'GAMESTOP*'], ['epic', 'Epic Games', 'pad', 7, 'fritid/spill', 'EPIC GAMES*'], ['riot', 'Riot Games', 'pad', 0, 'fritid/spill', 'RIOT*'], ['blizzard', 'Blizzard', 'pad', 9, 'fritid/spill', 'BLIZZARD*'], ['hoyoverse', 'HoYoverse', 'pad', 4, 'fritid/spill', 'HOYOVERSE*', 'COGNOSPHERE*', 'MIHOYO*'],
+    ['gullfunn', 'Gullfunn', 'gift', 1, 'shopping/diverse', 'GULLFUNN*'], ['thune', 'Thune', 'gift', 3, 'shopping/diverse', 'THUNE KVADRAT*', 'THUNE GULL*'], ['mestergull', 'Mestergull', 'gift', 5, 'shopping/diverse', 'MESTERGULL*'], ['bjorklund', 'Bjørklund', 'gift', 2, 'shopping/diverse', 'BJØRKLUND*'], ['pandora', 'Pandora', 'gift', 7, 'shopping/diverse', 'PANDORA*'], ['lekekassen', 'Lekekassen', 'gift', 0, 'gaver/gaver', 'LEKEKASSEN*'], ['ringo', 'Ringo', 'gift', 8, 'gaver/gaver', 'RINGO*'], ['sprell', 'Sprell', 'gift', 9, 'gaver/gaver', 'SPRELL*'], ['lego', 'LEGO', 'gift', 4, 'gaver/gaver', 'LEGO*'], ['musti', 'Musti', 'tag', 7, 'shopping/diverse', 'MUSTI*'], ['petxl', 'PetXL', 'tag', 8, 'shopping/diverse', 'PETXL*'], ['buddy', 'Buddy', 'tag', 9, 'shopping/diverse', 'BUDDY DYRE*'],
+    ['ticketm', 'Ticketmaster', 'music', 5, 'fritid/opplevelser', 'TICKETMASTER*'], ['tikkio', 'Tikkio', 'music', 3, 'fritid/opplevelser', 'TIKKIO*'], ['ebillett', 'eBillett', 'music', 6, 'fritid/opplevelser', 'EBILLETT*'], ['kongeparken', 'Kongeparken', 'party', 2, 'fritid/opplevelser', 'KONGEPARKEN*'], ['rush', 'Rush Trampolinepark', 'party', 6, 'fritid/opplevelser', 'RUSH TRAMP*'], ['konserthus', 'Stavanger Konserthus', 'music', 9, 'fritid/opplevelser', 'STAVANGER KONSERT*'], ['viking', 'Viking FK', 'ball', 3, 'fritid/opplevelser', 'VIKING FOTBALL*', 'VIKING FK*'],
+    ['ryanair', 'Ryanair', 'plane', 3, 'fritid/reise', 'RYANAIR*'], ['klm', 'KLM', 'plane', 2, 'fritid/reise', 'KLM*'], ['booking', 'Booking.com', 'bed', 6, 'fritid/reise', 'BOOKING.COM*', 'BOOKING COM*', '*BOOKING.COM'], ['airbnb', 'Airbnb', 'bed', 0, 'fritid/reise', 'AIRBNB*'], ['hotels', 'Hotels.com', 'bed', 1, 'fritid/reise', 'HOTELS.COM*', 'HOTELS COM*'], ['thon', 'Thon Hotels', 'bed', 9, 'fritid/reise', 'THON HOT*'], ['scandic', 'Scandic', 'bed', 8, 'fritid/reise', 'SCANDIC*'], ['tui', 'TUI', 'plane', 1, 'fritid/reise', 'TUI*'], ['dnt', 'DNT', 'tent', 3, 'fritid/hobby', 'DNT', 'DEN NORSKE TURIST*', 'STAVANGER TURIST*'],
+    ['prime', 'Amazon Prime', 'film', 2, 'abonnement/strommetjenester', 'AMAZON PRIME*', 'PRIMEVIDEO*', 'PRIME VIDEO*'], ['tidal', 'Tidal', 'music', 0, 'abonnement/strommetjenester', 'TIDAL*'], ['skyshowtime', 'SkyShowtime', 'film', 6, 'abonnement/strommetjenester', 'SKYSHOWTIME*'], ['crunchyroll', 'Crunchyroll', 'film', 7, 'abonnement/strommetjenester', 'CRUNCHYROLL*'], ['twitch', 'Twitch', 'screen', 7, 'abonnement/strommetjenester', 'TWITCH*'], ['patreon', 'Patreon', 'screen', 0, 'abonnement/strommetjenester', 'PATREON*'], ['discord', 'Discord', 'chat', 5, 'abonnement/programvare', 'DISCORD*'], ['github', 'GitHub', 'server', 7, 'abonnement/programvare', 'GITHUB*'], ['adobe', 'Adobe', 'laptop', 1, 'abonnement/programvare', 'ADOBE*'], ['dropbox', 'Dropbox', 'cloud', 3, 'abonnement/programvare', 'DROPBOX*'], ['nordvpn', 'NordVPN', 'shield', 6, 'abonnement/programvare', 'NORDVPN*'], ['storytel', 'Storytel', 'book', 4, 'abonnement/strommetjenester', 'STORYTEL*'], ['audible', 'Audible', 'book', 6, 'abonnement/strommetjenester', 'AUDIBLE*'], ['talkmore', 'Talkmore', 'phone', 3, 'abonnement/mobil', 'TALKMORE*'], ['mycall', 'MyCall', 'phone', 6, 'abonnement/mobil', 'MYCALL*'], ['onecall', 'OneCall', 'phone', 7, 'abonnement/mobil', 'ONECALL*', 'ONE CALL*'], ['altibox', 'Altibox', 'phone', 9, 'abonnement/mobil', 'ALTIBOX*'], ['fjordkraft', 'Fjordkraft', 'bolt', 0, 'bolig/strom', 'FJORDKRAFT*'], ['ivar', 'IVAR', 'recycle', 3, 'bolig/annet', 'IVAR IKS*', 'IVAR*'], ['anticimex', 'Anticimex', 'shield', 5, 'bolig/annet', 'ANTICIMEX*'], ['verisure', 'Verisure', 'shield', 7, 'bolig/annet', 'VERISURE*'], ['sector', 'Sector Alarm', 'shield', 9, 'bolig/annet', 'SECTOR ALARM*'],
+  ].map(([id, name, g, c, cat, ...kw]) => [id, name, g, c, { cat }, ...kw]),
+].map(([id, name, g, c, ...kw]) => { const cat = kw[0].cat; if (cat) kw.shift(); return { id, name, g, cat, c: MP[c], re: kwRe(kw), gen: GENERIC.has(id), nw: NEWID.has(id), old: OLDKW[id] && kwRe(OLDKW[id]) }; });
 // Faste poster som banken navngir etter hva de er, ikke hvem
 const CAT_MARK = { 'bolig/laan': ['house', 0], 'bolig/felles': ['block', 3], 'transport/billan': ['car', 1], 'bolig/strom': ['bolt', 5], 'bolig/annet': ['house', 7], 'inntekt/lonn': ['brief', 3] };
 let markMemo = new Map();
@@ -2034,15 +2144,25 @@ function bankText(t) {
 function brandOf(t) {
   if (markMemo.has(t.id)) return markMemo.get(t.id);
   const n = autoName(t), person = isPersonTransfer(t) && !/\b(AS|ASA|HF|SA|DA|ANS|KOMMUNE)\b/i.test(t.desc), cat = /lønn/i.test(t.type) && t.amount > 0 ? 'inntekt/lonn' : baseCat(t), loan = cat === 'bolig/laan' || cat === 'transport/billan';
-  const sh = person || loan ? null : SHOPS.find(s => s.re.test(bankText(t))) || null, x = 'x:' + shopKey(t);
+  let sh = person || loan ? null : shopOf(t), x = 'x:' + shopKey(t), own = false, via = false;
+  const g = person || loan ? '' : givenName(t), j = g && (firmIndex().get(normName(g)) || { shops: new Set(), chains: new Map(), sh: null, rep: null });
+  if (g) {
+    const raw = sh, one = j.chains.size === 1 ? [...j.chains.values()][0] : null;
+    if (collects(t)) sh = null;
+    sh = SHOPS.find(s => !s.gen && flatName(s.name) === flatName(g)) || one || sh || j.sh;
+    own = !one && j.shops.size > 1 && !(sh && !sh.gen && flatName(sh.name) === flatName(g));
+    via = !!t.alias && (sh !== raw || !!j.rep && shopKey(j.rep) !== shopKey(t)); x = 'x:' + normName(g);
+  }
   let b;
-  if (sh) b = { id: sh.gen ? x : sh.id, sid: sh.id, name: sh.gen ? n : sh.name, g: sh.id === 'biltema' && cat === 'mat/kafe' ? 'cup' : sh.g, c: sh.c, known: true, chain: !sh.gen };
+  if (own) b = { id: x, name: g, g: sh ? sh.g : null, c: sh?.c, cat, known: !!sh, chain: true, own };
+  else if (sh) b = { id: sh.gen ? x : sh.id, sid: sh.id, name: sh.gen ? n : sh.name, g: sh.id === 'biltema' && cat === 'mat/kafe' ? 'cup' : sh.g, c: sh.c, known: true, chain: !sh.gen };
   else if (CAT_MARK[cat] && !person) b = { id: 'c:' + cat, name: niceName(t), g: CAT_MARK[cat][0], c: MP[CAT_MARK[cat][1]], known: true };
   else {
     const w = n.split(/\s+/).filter(x => /^[A-ZÆØÅ]/.test(x));
     if (person) { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; b = { id: x, name: n, g: w.length ? w[0][0] + (w.length > 1 ? w.at(-1)[0] : '') : 'V', c: MP[h % MP.length], person: true }; }
     else b = { id: x, name: n, g: null, cat };
   }
+  if (g) b.given = true; if (via) b.via = true;
   markMemo.set(t.id, b); return b;
 }
 function badge(t, size = '') {
@@ -2060,7 +2180,12 @@ function ownMark(t, size = '') {
 function shopKey(t) { return autoName(t).toUpperCase().replace(/Æ/g, 'AE').replace(/Ø|OE/g, 'O').replace(/Å|AA/g, 'A').replace(/\s+/g, ' ').trim(); }
 function logoRef(t) {
   const L = S.logos || {}, b = brandOf(t);
-  return t.logo ?? L['x:' + shopKey(t)] ?? L['e:' + exactKey(t)] ?? L[b.id] ?? (b.person ? L.vipps : undefined);
+  return t.logo ?? (b.via ? undefined : L['x:' + shopKey(t)] ?? L['e:' + exactKey(t)]) ?? L[b.id] ?? (b.person ? L.vipps : b.given || b.chain ? firmLogo(b.id) : undefined);
+}
+// En butikk som kobles til en bedrift, får logoen bedriften alt har
+function firmLogo(id) {
+  if (!grpLogo) { grpLogo = new Map(); const L = S.logos || {}; for (const x of S.tx) { const b = brandOf(x); if (b.person || b.via || grpLogo.has(b.id)) continue; const r = L['x:' + shopKey(x)] ?? L['e:' + exactKey(x)]; if (r && r !== '-') grpLogo.set(b.id, r); } }
+  return grpLogo.get(id);
 }
 function imgData(ref) { return !ref || ref === '-' ? null : ref.startsWith('data:') ? ref : (S.imgs || {})[ref] || null; }
 function addImg(data) {
@@ -2084,11 +2209,67 @@ function applyLogo(t, scope, ref) {
 function applyName(t, scope, v) {
   const clean = v.trim();
   if (scope === 'one') { delete t.alias; if (clean && clean !== niceName(t)) t.alias = clean; return; }
-  S.nameShop = S.nameShop || {}; S.namesExact = S.namesExact || {};
-  const list = scope === 'shop' ? sameShop(t) : sameGroup(t), set = clean && (scope !== 'shop' || clean !== autoName(t));
+  S.nameShop = S.nameShop || {}; S.namesExact = S.namesExact || {}; S.nameLike = S.nameLike || {};
+  const b = brandOf(t), old = shopName(t), pre = likePrefix(t), wide = scope === 'chain' || scope === 'like';
+  const list = scope === 'shop' ? sameShop(t) : scope === 'like' ? sameLike(t) : sameGroup(t).filter(x => !x.alias);
   delete t.alias;
   for (const x of list) { delete S.namesExact[exactKey(x)]; delete S.nameShop[shopKey(x)]; }
-  for (const x of list) if (set || niceName(x) !== autoName(x)) { const n = clean || autoName(x); S.namesExact[exactKey(x)] = n; S.nameShop[shopKey(x)] = n; }
+  if (scope === 'like') setRef(S.nameLike, 's:' + pre, clean || undefined);
+  if (scope === 'chain') { if (!b.own) setRef(S.nameLike, 'b:' + b.id, clean || undefined); else for (const k in S.nameLike) if (S.nameLike[k] === old) setRef(S.nameLike, k, clean || undefined); }
+  for (const x of list) { const n = clean || autoLabel(x); if (wide ? clean && niceName(x) !== clean : niceName(x) !== n) { S.namesExact[exactKey(x)] = n; S.nameShop[shopKey(x)] = n; } }
+}
+// «Golf Management» for «Golf Management Sola», så nye avdelinger også treffer
+function likePrefix(t) {
+  const k = shopKey(t), w = k.split(' '), kin = w.length > 1 && S.tx.some(x => !isPayee(x) && shopKey(x) !== k && startsAs(shopKey(x), w.slice(0, -1).join(' ')));
+  if (w.length > 2 || kin || /\d/.test(w.at(-1)) && w.length > 1) w.pop();
+  const p = w.join(' '); return p.length > 3 && !/^(STAVANGER|SANDNES|HELSE|HOTEL|HOTELL|CAFE|KAFE|RESTAURANT|NORSK|NORGE|THE)$/.test(p) ? p : '';
+}
+// Retter gamle valg etter at kjente bedrifter ble skilt bedre. Ingen kjøp bytter kategori av dette.
+const NAME_TIDY = { 'Ouch-burger': 'Ouch Burger', 'La dolce Pizzeria': 'La Dolce Pizzeria', 'Kid interiør': 'Kid Interiør' };
+function tidy() {
+  if (S.tidyV === 1) return false;
+  const L = S.logos = S.logos || {}, was = JSON.stringify([L, S.nameShop, S.namesExact, S.rules]), move = (a, b) => { if (L[a] && L[a] !== '-') L[b] = L[b] ?? L[a]; delete L[a]; };
+  move('bedre', 'x:BEDRE BURGER 1'); move('celesta', 'bankers');
+  if (L.pizzab && L.pizzab === L['x:PIZZA KVADRAT A']) move('pizzab', 'ladolce');
+  if (L.tipping && L.tipping === L.vipps) delete L.tipping;
+  if (L['c:bolig/annet'] && !L.boliggass) move('c:bolig/annet', 'boliggass');
+  for (const o of [S.nameShop, S.namesExact]) for (const k in o || {}) if (NAME_TIDY[o[k]]) o[k] = NAME_TIDY[o[k]];
+  resetCaches();
+  const drop = Object.entries(S.rules).filter(([k, c]) => c === 'gaver/gaver' && !/MY1OF/.test(k) || COLLECTOR.test(k) || /^− BILTEMA/.test(k) && c === 'mat/kafe').map(([k]) => k), keep = [];
+  for (const k of drop) for (const t of S.tx) if (!t.cat && (ruleKey(t) === k || t.key === k && !S.rules[ruleKey(t)])) keep.push([t, S.rules[k]]);
+  const gift = new Set(drop.filter(k => /BILTEMA/.test(k) || COLLECTOR.test(k) || S.tx.some(t => (ruleKey(t) === k || t.key === k) && !/^(gaver|ukat)\//.test(autoOf(t)))));
+  for (const k of gift) delete S.rules[k]; resetCaches();
+  for (const [t, c] of keep) if (baseCat(t) !== c) t.cat = c;
+  if (S.tx.length) S.tidyV = 1;
+  resetCaches(); return S.tidyV === 1 || JSON.stringify([L, S.nameShop, S.namesExact, S.rules]) !== was;
+}
+// Eldre navn gjaldt de to første ordene og smittet over på nye butikker, som fra Bedre Burger 7 til Bedre Burger 3
+function splitOldNames() {
+  for (const [k, v] of Object.entries(S.names || {})) {
+    const m = new Map(); for (const t of S.tx) if (t.key === k) m.set(shopKey(t), t);
+    if (m.size < 2 && ![...m.keys()].some(x => /\d/.test(x))) continue;
+    S.nameShop = S.nameShop || {}; for (const [x, t] of m) if (!S.nameShop[x] && !(S.namesExact || {})[exactKey(t)]) S.nameShop[x] = v;
+    delete S.names[k];
+  }
+}
+const sameLike = t => { const p = likePrefix(t); return S.tx.filter(x => !isPayee(x) && startsAs(shopKey(x), p)); };
+// Lik kategori i hele bedriften følger med til nye butikker
+function firmRule(t) {
+  const k = ruleKey(t); if (!/^. [@#]/.test(k) || S.rules[k] || t.amount >= 0) return;
+  const c = new Set(S.tx.filter(x => x.amount < 0 && ruleKey(x) === k && x !== t && shopKey(x) !== shopKey(t)).map(baseCat)); c.delete('ukat/ukat'); if (c.size === 1) S.rules[k] = [...c][0];
+}
+// Navn og logo på én betaling gjelder heretter alle fra samme sted
+function promoteMark(t) {
+  if (!t) return; const n = niceName(t), l = t.logo; delete t.logo;
+  applyName(t, 'shop', n); for (const x of sameShop(t)) { delete x.alias; delete x.logo; } resetCaches();
+  if (l) applyLogo(t, 'shop', l); firmRule(t); resetCaches();
+}
+function nameHints() {
+  const e = ui.ed, t = txById(e.id), b = brandOf(t), q = flatName(e.name), typed = e.name.trim() !== e.name0, L = new Map(), add = n => { const f = flatName(n); if (f && f !== q && !L.has(f)) L.set(f, n); };
+  if (b.person || e.scope === 'vipps') return '';
+  if (b.chain && !typed) add(b.name);
+  if (typed && q.length > 1) { const hit = n => flatName(n).startsWith(q) || q.length > 2 && flatName(n).includes(q); for (const o of firmIndex().values()) if (hit(o.name)) add(o.name); for (const s of SHOPS) if (!s.gen && hit(s.name)) add(s.name); }
+  return [...L.values()].slice(0, 5).map(n => `<button class="chip" data-firm="${esc(n)}">${esc(n)}</button>`).join('');
 }
 // Logoer lagt inn før butikkene ble skilt fra hverandre, flyttes til riktig butikk
 function migrateLogos() {
@@ -2120,9 +2301,9 @@ function openMark(id, from, focusName) {
   const live = new Set(Object.values(S.logos || {}).concat(S.tx.map(x => x.logo))); for (const k in S.imgs || {}) if (!live.has(k)) delete S.imgs[k];
   const b = brandOf(t), shops = new Map();
   if (!b.person && b.chain) for (const x of sameGroup(t)) shops.set(shopKey(x), x);
-  const multi = shops.size > 1;
-  const scope = from === 'chain' ? (multi ? 'chain' : 'shop') : from === 'vipps' ? 'vipps' : from === 'shop' ? 'shop' : t.alias || t.logo ? 'one' : b.person && !focusName ? 'vipps' : 'shop';
-  ui.ed = { id, from, scope, name: from === 'chain' && multi ? b.name : niceName(t), ref: undefined, multi, shops: [...shops.values()] }; ui.ed.name0 = ui.ed.name;
+  const multi = shops.size > 1, only = !t.alias && collects(t) && !shopName(t);
+  const scope = from === 'chain' ? (multi ? 'chain' : 'shop') : from === 'vipps' ? 'vipps' : from === 'shop' ? 'shop' : t.alias || t.logo || only ? 'one' : b.own ? 'chain' : b.person && !focusName ? 'vipps' : 'shop';
+  ui.ed = { id, from, scope, name: from === 'chain' && multi ? b.name : niceName(t), ref: undefined, multi, shops: [...shops.values()] }; ui.ed.name0 = ui.ed.name; ui.ed.scope0 = scope;
   ui.sheet = '__logo'; drawMark(); showSheet(); document.getElementById('sheet').scrollTop = 0;
 }
 function edBadge(size) {
@@ -2135,12 +2316,14 @@ function drawMark() {
   const names = [...new Set(e.shops.map(niceName))], list = names.slice(0, 6).join(', ') + (names.length > 6 ? ` og ${names.length - 6} til` : '');
   const used = [...new Set(Object.values(S.logos || {}).concat(S.tx.map(x => x.logo)).filter(r => r && imgData(r)))].reverse(), cur = e.ref === undefined ? logoRef(t) : e.ref;
   document.getElementById('sheet').innerHTML = `<div class="grip"></div><div class="mkhead"><label for="fileLogo" class="mbtn" aria-label="Velg bilde">${edBadge('xl')}</label>
-      ${nm ? `<div><h2>${esc(e.from === 'vipps' ? 'Vipps mellom personer' : b.name)}</h2><div class="muted small">${sameGroup(t).length} transaksjoner</div></div>` : `<div class="form"><label>Navn<input id="rnName" value="${esc(e.name)}" placeholder="${esc(autoName(t))}" ${e.scope === 'vipps' ? 'disabled' : ''}></label></div>`}</div>
+      ${nm ? `<div><h2>${esc(e.from === 'vipps' ? 'Vipps mellom personer' : b.name)}</h2><div class="muted small">${sameGroup(t).length} transaksjoner</div></div>` : `<div class="form"><label>Navn<input id="rnName" value="${esc(e.name)}" placeholder="${esc(autoLabel(t))}" ${e.scope === 'vipps' ? 'disabled' : ''}></label></div>`}</div>
+    ${nm ? '' : `<div class="chips firmhints" id="rnHints">${nameHints()}</div>`}
     <div class="two"><label class="btn block" for="fileLogo">Velg bilde</label><button class="btn block" data-edref="-" ${imgData(cur) ? '' : 'disabled'}>Appens merke</button></div>
     ${used.length ? `<div class="strip" role="group" aria-label="Dine logoer">${used.map(r => `<button data-edref="${esc(r)}" aria-pressed="${r === cur}" aria-label="Bruk denne logoen"><span class="mb img lg"><img src="${esc(imgData(r))}" alt=""></span></button>`).join('')}</div>` : ''}
     ${nm ? '' : `<p class="small muted" style="margin:12px 0 0">Gjelder</p>
     ${opt('shop', `Alle ${b.person ? 'med' : 'fra'} «${esc(lab)}»`, sameShop(t).length)}
-    ${e.multi ? opt('chain', `Hele kjeden ${esc(b.name)}`, sameGroup(t).length, list) : ''}
+    ${b.chain && (b.own || !collects(t)) ? opt('chain', b.own ? `Alle koblet til ${esc(b.name)}` : `Hele kjeden ${esc(b.name)}, også nye butikker`, sameGroup(t).length, e.multi ? list : '') : ''}
+    ${!b.person && (!b.chain || b.own) && !collects(t) && likePrefix(t) ? opt('like', `Alle som starter med «${esc(prettyKey('  ' + likePrefix(t)))}», også nye`, sameLike(t).length, [...new Set(sameLike(t).map(niceName))].slice(0, 6).join(', ')) : ''}
     ${b.person ? opt('vipps', 'All Vipps mellom personer', sameGroup(t).length, 'Bare logoen') : ''}
     ${e.from === 'shop' ? '' : opt('one', 'Bare denne betalingen')}`}
     ${nm && e.multi ? `<div class="sub">Butikker</div><ul class="acts">${e.shops.map(x => `<li><button class="go mkrow" data-mkshop="${esc(x.id)}">${badge(x, 'sm')}<span>${esc(niceName(x))}</span></button></li>`).join('')}</ul>` : ''}
@@ -2148,17 +2331,29 @@ function drawMark() {
 }
 function keepDraft() { const i = document.getElementById('rnName'); if (i && ui.ed) ui.ed.name = i.value; }
 function edBack() { const e = ui.ed; ui.ed = ui.crop = null; if (!e || e.from) return closeSheet(); ui.sheet = e.id; renderSheet(); }
+// Logoen bedriften har fra andre butikker enn denne
+function logoFor(t) { const L = S.logos || {}, b = brandOf(t); return L[b.id] || S.tx.some(x => shopKey(x) !== shopKey(t) && brandOf(x).id === b.id && imgData(logoRef(x))); }
 function saveMark() {
   keepDraft(); const e = ui.ed, t = txById(e?.id); if (!t) return;
-  const nn = e.name.trim() !== e.name0 && e.scope !== 'vipps', nl = e.ref !== undefined;
+  const nl = e.ref !== undefined, wide = e.scope === 'chain' || e.scope === 'like', nn = e.scope !== 'vipps' && (e.name.trim() !== e.name0 || wide && !nl && e.scope !== e.scope0);
   if (nn || nl) {
     const img = (S.imgs || {})[e.ref]; mark();
     // «Angre» skal gi tilbake slik det var før bildet ble lagt til
     if (img && e.fresh === e.ref) { const u = JSON.parse(undoBuf); delete u.imgs[e.ref]; undoBuf = JSON.stringify(u); }
-    if (nn) applyName(t, e.scope, e.name); if (nl) applyLogo(t, e.scope, e.ref);
+    if (nn) {
+      const was = logoRef(t), lone = wide || new Set(sameGroup(t).map(shopKey)).size < 2;
+      applyName(t, e.scope, e.name); resetCaches();
+      const o = firmIndex().get(normName(niceName(t))), joined = !!o && [...S.tx].some(x => !isPayee(x) && shopKey(x) !== shopKey(t) && brandOf(x).id === brandOf(t).id) && !wide && !brandOf(t).person && normName(e.name) !== normName(e.name0);
+      if (!nl && joined && logoFor(t)) { if (e.scope === 'one') delete t.logo; else for (const x of sameShop(t)) { delete S.logos['x:' + shopKey(x)]; delete S.logos['e:' + exactKey(x)]; } }
+      else if (!nl && was && lone && logoRef(t) !== was) applyLogo(t, e.scope, was);
+      firmRule(t); resetCaches();
+    }
+    if (nl) applyLogo(t, e.scope, e.ref);
     if (!save()) { S = JSON.parse(undoBuf); undoBuf = null; resetCaches(); save(); return toast('Ikke plass til flere bilder på telefonen'); }
   }
-  render(); edBack(); if (nn || nl) toast(nn && nl ? 'Navn og logo er lagret' : nn ? 'Navn lagret' : 'Logo lagret', true);
+  const kin = (nn || nl) && e.scope === 'one' && !brandOf(t).person && !collects(t) ? sameShop(t).length : 0;
+  render(); edBack(); if (kin > 1) { toast('Bare denne'); const x = document.getElementById('toast'); x.classList.add('act'); x.insertAdjacentHTML('beforeend', `<button data-markall="${esc(t.id)}">Bruk på alle ${kin}</button>`); return; }
+  if (nn || nl) toast(nn && nl ? 'Navn og logo er lagret' : nn ? 'Navn lagret' : 'Logo lagret', true);
 }
 
 // ===== Tilpass bilde =====
@@ -2261,7 +2456,9 @@ function fixedCosts() {
     if (t.amount >= 0 || t.oneoff || (back.get(t.id) || 0) >= -t.amount - .01) continue;
     const cat = catOf(t);
     if (kindOf(t, cat) !== 'exp' || !(FIXED_MAINS.has(mainOf(cat)) || FIXED_CATS.has(cat))) continue;
-    const g = groups.get(t.key) || { key: t.key, tx: [] }; g.tx.push(t); g.cat = cat; groups.set(t.key, g);
+    // Kortkjøp og regninger fra samme mottaker er ikke samme utgift, som billetter og kommunale avgifter
+    if (collects(t) && !givenName(t)) continue; // ulike kjøp via samme innkrever er ikke en fast utgift
+    const gk = payKey(t) + (/varekjøp/i.test(t.type) ? '|kort' : ''), g = groups.get(gk) || { key: t.key, tx: [] }; g.tx.push(t); g.cat = cat; groups.set(gk, g);
   }
   const endM = (dataSpan().to || '').slice(0, 7), out = [];
   for (const g of groups.values()) {
@@ -2275,7 +2472,7 @@ function fixedCosts() {
     if (every === 1 && ms.length < 3) continue;
     if (monthDiff(ms.at(-1), endM) > every + 1) continue; // ser ut til å ha stoppet
     const last = g.tx.reduce((a, t) => t.date > a.date ? t : a, g.tx[0]);
-    out.push({ key: g.key, cat: g.cat, name: niceName(last), every, perMonth: median([...byM.values()]) / every, last: last.date });
+    out.push({ key: g.key, cat: g.cat, name: niceName(last), every, perMonth: median([...byM.values()]) / every, last: last.date, lastTx: last });
   }
   return out.sort((a, b) => b.perMonth - a.perMonth);
 }
@@ -2458,7 +2655,7 @@ function filteredTx() {
     if (ui.kind === 'transfer' && k !== 'transfer') return false;
     if (ui.kind === 'oneoff' && !t.oneoff) return false;
     if (ui.kind === 'stor' && !bigIds.has(t.id)) return false;
-    if (q && !(niceName(t) + ' ' + t.desc + ' ' + t.msg + ' ' + (t.memo || '') + ' ' + catLabel(cat) + ' ' + t.amount).toLowerCase().includes(q)) return false;
+    if (q && ui.qx === ui.q ? niceName(t) !== ui.q : q && !(niceName(t) + ' ' + t.desc + ' ' + t.msg + ' ' + (t.memo || '') + ' ' + catLabel(cat) + ' ' + t.amount).toLowerCase().includes(q)) return false;
     return true;
   }).sort((a, b) => b.date.localeCompare(a.date) || a.amount - b.amount);
 }
@@ -2680,11 +2877,13 @@ function addMonthsISO(iso, n) { const d = new Date(iso + 'T12:00'); d.setMonth(d
 let dealCache = null;
 function detectDeals() {
   if (dealCache) return dealCache;
-  const end = dataSpan().to || today(), groups = new Map();
+  const end = dataSpan().to || today(), groups = new Map(), firmKey = new Map();
+  for (const t of S.tx) { const rk = payKey(t); if (rk !== t.key && S.deals[t.key] && !firmKey.has(rk)) firmKey.set(rk, t.key); }
   for (const t of S.tx) {
     if (t.amount >= 0 || t.oneoff) continue;
     const cat = catOf(t), g = DEAL_CATS[cat]; if (!g) continue;
-    const e = groups.get(t.key) || { key: t.key, cat, g, tx: [] }; e.tx.push(t); e.cat = cat; e.g = g; groups.set(t.key, e);
+    const rk = payKey(t), dk = rk === t.key ? rk : firmKey.get(rk) || t.key; if (rk !== t.key) firmKey.set(rk, dk);
+    const e = groups.get(dk) || { key: dk, cat, g, tx: [] }; e.tx.push(t); e.cat = cat; e.g = g; groups.set(dk, e);
   }
   const out = [];
   // Betalingsformidlere (Google Play, App Store, PayPal) samler flere abonnementer under ett navn.
@@ -2754,7 +2953,7 @@ function viewDeals() {
   const end = dataSpan().to;
   let html = `<div class="networth"><span>Per måned</span><strong>${kr(mSum)}</strong></div><div class="figures" style="grid-template-columns:1fr 1fr">
     <div><span>Per år</span><strong>${kr(mSum * 12)}</strong></div><div><span>Fritt etter faste</span><strong class="${inc - mSum >= 0 ? 'pos' : 'neg'}">${kr(inc - mSum)}</strong></div></div>`;
-  if (FA.bills.length) html += `<div class="section"><div class="section-head"><h2>Regninger</h2><span class="num">${kr(FA.bills.reduce((a, f) => a + f.perMonth, 0))} / mnd</span></div><ul class="list">${FA.bills.map(f => { const t = S.tx.filter(x => x.key === f.key).at(-1); return `<li><button class="row cat" data-fixedq="${esc(f.name)}">${t ? badge(t) : icon(f.cat)}<span class="name">${esc(f.name)}</span><span class="num">${kr(f.perMonth)}</span><span class="spread">${EVERY[f.every]}</span></button></li>`; }).join('')}</ul></div>`;
+  if (FA.bills.length) html += `<div class="section"><div class="section-head"><h2>Regninger</h2><span class="num">${kr(FA.bills.reduce((a, f) => a + f.perMonth, 0))} / mnd</span></div><ul class="list">${FA.bills.map(f => { const t = f.lastTx || S.tx.filter(x => x.key === f.key).at(-1); return `<li><button class="row cat" data-fixedq="${esc(f.name)}">${t ? badge(t) : icon(f.cat)}<span class="name">${esc(f.name)}</span><span class="num">${kr(f.perMonth)}</span><span class="spread">${f.every > 1 ? `${kr(f.perMonth * f.every)} ` : ''}${EVERY[f.every]}</span></button></li>`; }).join('')}</ul></div>`;
   const changes = active.filter(x => x.change);
   if (changes.length) html += `<div class="match" style="border-left-color:var(--warn)">${changes.map(x => `<b>${esc(x.name)}</b> endret pris fra ${kr(x.change.from)} til ${kr(x.change.to)} (${shortDate(x.change.date)}).`).join('<br>')}</div>`;
   const row = x => {
@@ -3316,11 +3515,18 @@ function txHead(t) {
     <div class="muted small">${longDate(realDate(t))}${noteOf(t) ? ` · ${esc(noteOf(t))}` : ''}</div>${ui.review && t.memo ? `<div class="small memo">${esc(t.memo)}</div>` : ''}</div></div>`;
 }
 function fmt2(n) { return (Number.isInteger(n) ? Math.abs(n).toLocaleString('nb-NO') : Math.abs(n).toLocaleString('nb-NO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })).replace(/\u00a0/g, ' ').replace(/^/, n < 0 ? '−' : '') + ' kr'; }
+// Gateadressen i kortkjøp sier hvilken filial det er
+const PLACES = [[/GAMLE STOKKA|KVADRAT/i, 'Kvadrat'], [/GRAVARSV|GVARVSV|MAXI/i, 'Maxi Sandnes'], [/LAGERVEI|TVEDT/i, 'Tvedtsenteret']];
+function placeOf(t) {
+  if (!/varekjøp/i.test(t.type)) return ''; const p = PLACES.find(([re]) => re.test(t.desc)); if (p) return p[1];
+  const m = t.desc.match(/^\d{2}\.\d{2}\s+(.*)$/); if (!m || m[1][15] !== ' ') return '';
+  return m[1].slice(16).replace(/\s+/g, ' ').trim().toLowerCase().replace(/(^|[\s\-/.])([a-zæøå])/g, (x, a, b) => a + b.toUpperCase());
+}
 // Alt banken oppga om transaksjonen
 function bankRows(t) {
   const r = [], add = (k, v) => { if (v) r.push([k, v]); }, bd = bankDate(t), out = t.amount < 0;
   const fx = t.msg.match(/\*(\d{4}) \d{2}\.\d{2} ([A-Z]{3}) ([\d.]+) .*Kurs: ([\d.]+)/), nk = v => String(v).replace('.', ',');
-  if (realDate(t) !== bd && !t.dateEdited) add('Kjøpt', longDate(realDate(t)));
+  if (realDate(t) !== bd && !t.dateEdited) add(out ? 'Kjøpt' : 'Refundert', longDate(realDate(t)));
   add('Trekkdato', longDate(bd));
   if (t.booked && t.booked !== bd) add('Bokført', longDate(t.booked));
   if (t.value && t.value !== bd) add('Rentedato', longDate(t.value));
@@ -3331,6 +3537,7 @@ function bankRows(t) {
   if (fx) { add('Kort', '•••• ' + fx[1]); if (fx[2] !== 'NOK') { add('Valutabeløp', `${(+fx[3]).toLocaleString('nb-NO')} ${fx[2]}`); add('Kurs', nk(fx[4])); } }
   else if (t.cur && t.cur !== 'NOK') add('Valuta', t.cur);
   if (!fx && t.msg && t.msg !== t.desc.replace(/\s+/g, ' ')) add('Melding', t.lines || t.msg);
+  add('Sted', placeOf(t));
   add('Tekst i banken', t.desc);
   return r;
 }
@@ -3454,7 +3661,7 @@ function restoreTx(id) {
   if (S.tx.some(x => x.id === id)) return save();
   S.tx.push(t); save(); render(); toast('Transaksjonen er gjenopprettet.');
 }
-function isBig(t) { return isPersonTransfer(t) && t.amount <= -5000 && !t.cat && !S.rules[t.key]; }
+function isBig(t) { return isPersonTransfer(t) && t.amount <= -5000 && !t.cat && !ruleOf(t); }
 function bigBox(t) {
   if (!isBig(t)) return '';
   return `<div class="match" style="border-left-color:var(--warn)">Kjøp eller overføring?
@@ -3606,11 +3813,11 @@ function renderSheet() {
 // Velg kategori: ett trykk på hovedkategori, ett på underkategori, så er det lagret
 function openPicker() {
   const t = S.tx.find(x => x.id === ui.sheet); if (!t && !ui.rule) return;
-  if (!ui.rule) { ui.pickAll = !isPersonTransfer(t) && !t.cat; }
+  if (!ui.rule) { ui.pickAll = !isPersonTransfer(t) && !t.cat && !(collects(t) && !givenName(t)); ui.pickSet = false; }
   ui.sheetMain = null; renderPicker(); document.getElementById('sheet').scrollTop = 0;
 }
 function renderPicker() {
-  const t = ui.rule ? null : S.tx.find(x => x.id === ui.sheet), key = ui.rule || t.key, cur = ui.rule ? S.rules[ui.rule] : catOf(t), n = S.tx.filter(x => x.key === key).length;
+  const t = ui.rule ? null : S.tx.find(x => x.id === ui.sheet), key = ui.rule || t.key, cur = ui.rule ? S.rules[ui.rule] : catOf(t), n = S.tx.filter(x => t ? ruleKey(x) === ruleKey(t) : x.key === key).length;
   const use = new Map(); for (const x of S.tx) if (!t || (x.amount < 0) === (t.amount < 0)) { const c = catOf(x); if (c !== 'ukat/ukat' && c !== cur) use.set(c, (use.get(c) || 0) + 1); }
   const top = [...use].sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]), M = ui.sheetMain && CATS[ui.sheetMain];
   const scope = !t || n < 2 ? '' : `<div class="seg2" role="group" aria-label="Gjelder"><button data-scope="one" aria-selected="${!ui.pickAll}">Bare denne</button><button data-scope="all" aria-selected="${!!ui.pickAll}">Alle ${n} lignende</button></div>`;
@@ -3625,8 +3832,9 @@ function saveCat(cat) {
   if (ui.rule) { S.rules[ui.rule] = cat; ui.rule = null; save(); closeSheet(); render(); return toast('Regelen er endret', true); }
   const t = S.tx.find(x => x.id === ui.sheet); if (!t) return;
   delete t.link; if (isBig(t)) t.oneoff = true;
-  if (ui.pickAll) { S.rules[t.key] = cat; delete t.cat; } else t.cat = cat;
-  const n = ui.pickAll ? S.tx.filter(x => x.key === t.key && !x.cat).length : 1; save();
+  if (cat.startsWith('gaver/') && !ui.pickSet && !autoOf(t).startsWith('gaver/')) ui.pickAll = false; // en gave fra Clas Ohlson gjør ikke alt derfra til gaver
+  if (ui.pickAll) { S.rules[ruleKey(t)] = cat; delete t.cat; } else t.cat = cat;
+  const n = ui.pickAll ? S.tx.filter(x => ruleKey(x) === ruleKey(t) && !x.cat).length : 1; save();
   if (ui.review) doneSheet(); else { renderSheet(); render(); }
   toast(n > 1 ? `${n} flyttet til ${catLabel(cat)}` : `Flyttet til ${catLabel(cat)}`, true);
 }
@@ -3661,7 +3869,7 @@ async function importTexts(items) {
         S.control = cov.open != null && cov.balance ? { from: cov.from, to: cov.to, open: cov.open, close: cov.balance.amount, pending: pending.reduce((a, t) => a + t.amount, 0), account: cov.account } : null;
       }
       if (!S.owner) S.owner = detectOwner(tx);
-      S.lastImport = new Date().toISOString(); resetCaches();
+      S.lastImport = new Date().toISOString(); resetCaches(); tidy();
       const uk = R.added.filter(t => catOf(t) === 'ukat/ukat').length, st = [['Nye', R.added.length], ['Fantes fra før', R.known]];
       if (gone.size) st.push(['Doble eller foreløpige, fjernet', gone.size]);
       if (pending.length) st.push(['Venter på bokføring', pending.length]);
@@ -3714,8 +3922,8 @@ async function restoreBackup(f) {
     mark();
     if (!confirm(`Erstatte dagens data med ${s.tx.length} transaksjoner fra sikkerhetskopien?`)) return;
     const kl = keepLogos();
-    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, seen: s.seen, setupPick: s.setupPick, logoV: s.logoV, nameShop: s.nameShop || {}, buckets: s.buckets || {}, plan: s.plan || null };
-    migrate(); resetCaches(); kl(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet', true);
+    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, seen: s.seen, setupPick: s.setupPick, logoV: s.logoV, nameShop: s.nameShop || {}, nameLike: s.nameLike || {}, tidyV: s.tidyV, buckets: s.buckets || {}, plan: s.plan || null };
+    migrate(); resetCaches(); splitOldNames(); resetCaches(); kl(); tidy(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet', true);
   } catch (e) { toast(e.message); }
 }
 
@@ -3759,7 +3967,7 @@ document.addEventListener('click', e => {
   const d = el.dataset;
   if ('undoimport' in d) {
     const p = prevImport(); if (!p || !confirm(`Gå tilbake til slik appen var før importen ${shortDate(p.at.slice(0, 10))}? Endringer du har gjort etterpå, forsvinner.`)) return;
-    mark(); const kl = keepLogos(), cur = S; S = JSON.parse(p.json); for (const k of ['rules', 'names', 'namesExact', 'nameShop', 'buckets', 'setupPick']) if (cur[k]) S[k] = cur[k]; resetCaches(); kl(); if (!S.payslips) S.payslips = {}; try { localStorage.removeItem(LS + '.prev'); } catch (e2) {}
+    mark(); const kl = keepLogos(), cur = S; S = JSON.parse(p.json); for (const k of ['rules', 'names', 'namesExact', 'nameShop', 'nameLike', 'buckets', 'setupPick']) if (cur[k]) S[k] = cur[k]; resetCaches(); kl(); if (!S.payslips) S.payslips = {}; try { localStorage.removeItem(LS + '.prev'); } catch (e2) {}
     resetCaches(); save(); render(); return toast('Importen er angret', true);
   }
   if ('undo' in d) { if (!undoBuf) return; S = JSON.parse(undoBuf); undoBuf = null; ui.review = null; resetCaches(); save(); if (ui.sheet) closeSheet(); render(); return toast('Angret'); }
@@ -3788,6 +3996,8 @@ document.addEventListener('click', e => {
   if ('txview' in d) { S.settings.txView = S.settings.txView === 'list' ? 'grid' : 'list'; save(); return render(); }
   if (d.mk) return openMark(d.mk, d.mkfrom || null);
   if (d.mkshop) return openMark(d.mkshop, 'shop');
+  if (d.markall) { mark(); promoteMark(txById(d.markall)); save(); render(); return toast('Navn og logo gjelder alle', true); }
+  if (d.firm) { ui.ed.name = d.firm; const b = brandOf(txById(ui.ed.id)); if (b.chain && flatName(b.name) === flatName(d.firm)) ui.ed.scope = 'chain'; return drawMark(); }
   if (d.edref) { keepDraft(); ui.ed.ref = d.edref; const p = document.querySelector('.strip'), x = p?.scrollLeft; drawMark(); const q = document.querySelector('.strip'); if (q) q.scrollLeft = x; return; }
   if ('edback' in d) return edBack();
   if (d.cropfit) return cropFit(d.cropfit === '1');
@@ -3827,8 +4037,9 @@ document.addEventListener('click', e => {
   if ('rnsave' in d) return saveMark();
   if (d.delname) { delete S.names[d.delname]; save(); return render(); }
   if (d.delnames) { mark(); for (const t of S.tx) if (shopKey(t) === d.delnames) delete S.namesExact[exactKey(t)]; delete S.nameShop[d.delnames]; save(); render(); return toast('Bankens navn brukes igjen', true); }
+  if (d.dellike) { mark(); delete S.nameLike[d.dellike]; save(); render(); return toast('Bankens navn brukes igjen', true); }
   if (d.delnamex) { delete S.namesExact[d.delnamex]; save(); return render(); }
-  if (d.fixedq) { ui.q = d.fixedq; ui.kind = 'alle'; ui.cat = null; return go('tx'); }
+  if (d.fixedq) { ui.q = ui.qx = d.fixedq; ui.kind = 'alle'; ui.cat = null; return go('tx'); }
   if (d.budperiod) { ui.budPeriod = d.budperiod; return render(); }
   if (d.mode) { ui.mode = d.mode; ui.drill = null; ui.avgDrill = null; render(); return window.scrollTo(0, 0); }
   if ('oneoffoff' in d) { S.settings.oneoffInAvg = false; save(); toast('Engangsposter holdes nå utenfor snittet'); return render(); }
@@ -3875,7 +4086,7 @@ document.addEventListener('click', e => {
   if (d.delslip) { mark(); delete S.payslips[d.delslip]; save(); render(); return toast('Lønnsslippen er fjernet', true); }
   if ('pick' in d) return openPicker();
   if ('smain' in d) { ui.sheetMain = d.smain || null; renderPicker(); document.getElementById('sheet').scrollTop = 0; return; }
-  if (d.scope) { ui.pickAll = d.scope === 'all'; return renderPicker(); }
+  if (d.scope) { ui.pickSet = true; ui.pickAll = d.scope === 'all'; return renderPicker(); }
   if (d.ssub) return saveCat(d.ssub);
   if (d.editrule) { ui.rule = d.editrule; ui.sheet = '__rule'; openPicker(); return showSheet(); }
   if ('review' in d) return openReview();
@@ -3898,6 +4109,7 @@ document.addEventListener('click', e => {
   if ('sreset' in d) { const t = S.tx.find(x => x.id === ui.sheet); if (t) { mark(); delete t.cat; delete t.link; save(); toast('Automatisk kategori', true); } renderSheet(); return render(); }
   if ('export' in d) return exportBackup();
   if ('wipe' in d) { if (confirm('Slette alle transaksjoner, regler og budsjett på denne enheten?')) { mark(); S = blank(); resetCaches(); save(); render(); toast('Alle data er slettet', true); } return; }
+  if ('fixgo' in d) return applyFixes();
   if (d.delrule) { mark(); delete S.rules[d.delrule]; save(); render(); return toast('Regelen er fjernet', true); }
   if ('fillbudget' in d) {
     const acc = currentAverages().byMain;
@@ -3907,6 +4119,7 @@ document.addEventListener('click', e => {
 });
 document.getElementById('overlay').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.sheet) closeSheet(); });
+document.addEventListener('input', e => { if (e.target.id === 'rnName' && ui.ed) { keepDraft(); const h = document.getElementById('rnHints'); if (h) h.innerHTML = nameHints(); } });
 document.addEventListener('input', e => {
   if (e.target.id === 'lkSearch') return lkRefresh();
   if (e.target.id === 'wRate') return wealthHint();
@@ -3956,6 +4169,8 @@ if (S.settings.theme) document.documentElement.dataset.theme = S.settings.theme;
 restoreNavOnLoad();
 applyThemeColor();
 if (migrateLogos()) save();
+if (Object.keys(S.names || {}).length) { const a = JSON.stringify(S.names); splitOldNames(); if (JSON.stringify(S.names) !== a) { resetCaches(); save(); } }
+if (tidy()) save();
 render();
 
 // ===== PWA: offline og varig lagring =====
