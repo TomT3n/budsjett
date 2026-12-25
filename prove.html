@@ -1080,8 +1080,8 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 </script>
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
-const LS = 'budsjett.prove', LS_EKTE = 'budsjett.v1', IKKE_KOPI = ['notes', 'adviser', 'voices']; // prøven har sin egen kopi
-const APP_VERSION = 'Prøve 4 (2026-12-25h)';
+const LS = 'budsjett.prove', LS_EKTE = 'budsjett.v1', inApp = typeof BudsjettApp === 'object', IKKE_KOPI = inApp ? [] : ['notes', 'adviser', 'voices']; // prøven har sin egen kopi
+const APP_VERSION = 'Prøve 5 (2026-12-25h)';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1421,12 +1421,12 @@ function viewSettings() {
   const bAge = daysSince(S.lastBackup), old = S.tx.length && (bAge == null || bAge > 30);
   const go = (tab, l, v = '') => `<li><button class="go" data-tab="${tab}">${l}<span class="v">${v}</span></button></li>`;
   return `<div class="card">
-      ${harProve() ? `<div class="setrow">Versjon<div class="seg2 th" style="grid-template-columns:1fr 1fr" role="group" aria-label="Versjon">${[['', 'Vanlig'], ['prove', 'Prøve']].map(([k, l]) => `<button data-visning="${k}" aria-selected="${erProve === !!k}">${l}</button>`).join('')}</div></div>` : ''}
+      ${!inApp && harProve() ? `<div class="setrow">Versjon<div class="seg2 th" style="grid-template-columns:1fr 1fr" role="group" aria-label="Versjon">${[['', 'Vanlig'], ['prove', 'Prøve']].map(([k, l]) => `<button data-visning="${k}" aria-selected="${erProve === !!k}">${l}</button>`).join('')}</div></div>` : ''}
       <div class="setrow">Tema<div class="seg2 th" role="group" aria-label="Tema">${[['auto', 'Auto'], ['light', 'Lyst'], ['dark', 'Mørkt']].map(([k, l]) => `<button data-theme-set="${k}" aria-selected="${(S.settings.theme || 'auto') === k}">${l}</button>`).join('')}</div></div>
       <div class="setrow">Dra til forrige måned<div class="seg2 th" style="grid-template-columns:1fr 1fr" role="group" aria-label="Dra til forrige måned">${[['left', '←', 'Mot venstre'], ['right', '→', 'Mot høyre']].map(([k, l, n]) => `<button data-swipe="${k}" aria-label="${n}" aria-selected="${(S.settings.swipeBack || 'right') === k}">${l}</button>`).join('')}</div></div>
       <label class="setrow">Ta med engangsposter i snittet<input type="checkbox" class="sw" data-setting="oneoffInAvg" ${S.settings.oneoffInAvg ? 'checked' : ''}></label>
     </div>
-    <ul class="acts">${go('kopi', 'Sikkerhetskopi', S.lastBackup ? `<span class="${old ? 'w' : ''}">${ago(bAge)}</span>` : old ? '<span class="w">Aldri tatt</span>' : '')}${go('oppsett', 'Oppsett')}${go('slettet', 'Slettede transaksjoner', (S.trash || []).length || '')}</ul>
+    <ul class="acts">${go('klubb', 'Kundeklubber', Object.values(klubb).some(x => x.ut) ? '<span class="w">Logg inn på nytt</span>' : Object.values(klubb).filter(x => x.paa).length ? `${Object.values(klubb).filter(x => x.paa).length} tilkoblet` : '')}${inApp || !S.tx.length ? `<li><button class="go" data-bank>Bank<span class="v">${bank.okt ? 'Tilkoblet' : 'Ikke tilkoblet'}</span></button></li>` : ''}${go('kopi', 'Sikkerhetskopi', S.lastBackup ? `<span class="${old ? 'w' : ''}">${ago(bAge)}</span>` : old ? '<span class="w">Aldri tatt</span>' : '')}${go('oppsett', 'Oppsett')}${go('slettet', 'Slettede transaksjoner', (S.trash || []).length || '')}</ul>
     <ul class="acts">${go('hjelp', 'Slik regner appen')}</ul>
     <p class="muted small" style="text-align:center;margin-top:16px">Versjon ${APP_VERSION}</p>`;
 }
@@ -1455,7 +1455,7 @@ function viewBackup() {
 
 // ===== Nødvendig og valgfritt =====
 function viewPlan() {
-  const p = plan(), A = currentAverages(), b = { need: 0, want: 0 }; for (const [c, v] of Object.entries(A.bySub)) if (CATS[mainOf(c)]?.type === 'exp') b[bucketOf(c)] += v;
+  const p = plan(), A = currentAverages(), b = { need: 0, want: 0 }; for (const [c, v] of Object.entries(A.bySub)) if (CATS[mainOf(c)]?.type === 'exp') b[bucketOf(c)] += v; { const w = avgWindow(S.settings.avgN || 6), k = w.reduce((a, m) => a + kosI(m, S.settings.oneoffInAvg), 0) / (w.length || 1); b.need -= k; b.want += k; }
   const step = (k, v) => `<span class="step"><button data-plan="${k}:-5" aria-label="Mindre">−</button><b class="num">${v} %</b><button data-plan="${k}:5" aria-label="Mer">+</button></span>`;
   const row = (k, r) => `<div class="setrow"><i class="bdot" style="background:${BUCKETS[k].c}"></i>${BUCKETS[k].name}${r}</div>`;
   const cats = Object.entries(CATS).filter(([, c]) => c.type === 'exp').map(([k, c]) => ({ k, c, sum: A.byMain[k] || 0 })).sort((a, b) => b.sum - a.sum);
@@ -1759,7 +1759,7 @@ function setupFile() {
   return { app: 'budsjett-oppsett', version: 2, exported: today(), parts: P };
 }
 function addImgTo(o, data) { const had = S.imgs?.[data]; if (had) { o[data] = had; return data; } const keep = S.imgs, id = addImg(data); S.imgs = keep || S.imgs; o[id] = data; return id; }
-function saveFile(name, obj) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+function saveFile(name, obj) { if (inApp) return BudsjettApp.lagre(name, JSON.stringify(obj)); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
 function setupCounts(P) {
   return { logos: Object.keys(P.logos?.imgs || {}).length, names: new Set(Object.keys(P.names?.nameShop || {})).size, rules: Object.keys(P.rules || {}).length, buckets: Object.keys(P.buckets || {}).length, notes: Object.keys(P.notes || {}).length, adviser: Object.keys(P.adviser || {}).length, voices: Object.keys(P.voices || {}).length };
 }
@@ -1896,7 +1896,7 @@ function fixedLeft(m) {
 }
 function monthFacts(m) {
   const T = totals(m), wage = expectedWage(m), left = fixedLeft(m), leftSum = left.reduce((a, f) => a + f.sum, 0), pend = partialNote(m) && m === monthsInData().at(-1) ? (S.pending || []).filter(t => t.date.startsWith(m) && t.amount < 0) : [], pendSum = pend.reduce((a, t) => a - t.amount, 0), inc = T.inc + wage, free = inc - T.exp - leftSum - pendSum;
-  const N = totals(m, { noOneoff: true }), b = { need: 0, want: 0 }; for (const [c, v] of Object.entries(N.bySub)) b[bucketOf(c)] += v;
+  const N = totals(m, { noOneoff: true }), b = { need: 0, want: 0 }; for (const [c, v] of Object.entries(N.bySub)) b[bucketOf(c)] += v; { const k = kosI(m); b.need -= k; b.want += k; }
   for (const f of left) b[bucketOf(f.cat)] += f.sum;
   for (const t of pend) b[bucketOf(autoCategory({ ...t, type: 'Varekjøp', sub: '', recv: '', msg: '' }, S.owner))] -= t.amount;
   return { T, wage, pendSum, left, leftSum, inc, free, b: { ...b, save: inc - b.need - b.want } };
@@ -1951,8 +1951,8 @@ function openInsight(i) {
 
 // ===== Transaksjoner som ruter =====
 function tile(t) {
-  const cat = catOf(t), k = kindOf(t, cat), uk = cat === 'ukat/ukat', dot = k === 'exp' ? `<i style="background:${BUCKETS[bucketOf(cat)].c}"></i>` : '';
-  return `<li><button class="tile ${uk ? 'uk' : ''} ${t.amount > 0 ? 'in' : ''}" data-tx="${esc(t.id)}"><span class="r1">${badge(t)}<span class="d">${dot}${shortDate(t.date).replace('.', '')}</span></span><span class="who">${esc(niceName(t))}</span>${t.memo ? `<span class="memo">${esc(t.memo)}</span>` : ''}<strong class="num">${t.amount > 0 ? '+' : ''}${kr(t.amount)}</strong></button></li>`;
+  const cat = catOf(t), k = kindOf(t, cat), uk = cat === 'ukat/ukat', dot = k === 'exp' ? `<i style="background:${BUCKETS[ui.kind === 'want' ? 'want' : bucketOf(cat)].c}"></i>` : '';
+  return `<li><button class="tile ${uk ? 'uk' : ''} ${t.amount > 0 ? 'in' : ''}" data-tx="${esc(t.id)}"><span class="r1">${badge(t)}<span class="d">${dot}${shortDate(t.date).replace('.', '')}</span></span><span class="who">${esc(niceName(t))}</span>${t.memo ? `<span class="memo">${esc(t.memo)}</span>` : ''}<strong class="num">${t.amount > 0 ? '+' : ''}${kr(visBelop(t))}</strong></button></li>`;
 }
 function tiles(list) { return `<ul class="tiles">${list.map(tile).join('')}</ul>`; }
 
@@ -2341,6 +2341,7 @@ function edBadge(size) {
   return im ? `<span class="mb img ${size}"><img src="${esc(im)}" alt=""></span>` : ownMark(t, size);
 }
 function drawMark() {
+  if (ui.ed?.klubb) { const k = ui.ed.klubb; if (ui.ed.ref) { mark(); (S.logos = S.logos || {})['klubb-' + k] = ui.ed.ref; save(); toast('Logo lagret', true); render(); } return openKlubb(k); }
   const e = ui.ed, t = txById(e.id), b = brandOf(t), nm = e.from === 'chain' && e.multi || e.from === 'vipps';
   const lab = b.person ? autoName(t) : autoName(t), opt = (v, l, n, sub) => `<label class="check"><input type="radio" name="rnScope" value="${v}" ${e.scope === v ? 'checked' : ''}><span>${l}${n != null ? ` <span class="muted small">(${n})</span>` : ''}${sub ? `<br><span class="muted small">${esc(sub)}</span>` : ''}</span></label>`;
   const names = [...new Set(e.shops.map(niceName))], list = names.slice(0, 6).join(', ') + (names.length > 6 ? ` og ${names.length - 6} til` : '');
@@ -2598,7 +2599,7 @@ function doneSheet() { if (ui.review) { render(); return nextReview(); } closeSh
 function emptyState() {
   return `<div class="empty"><h2>Ingen transaksjoner ennå</h2>
     <p class="muted">Last ned kontoutskriften som CSV fra nettbanken og importer den her. Alt lagres bare på denne enheten.</p>
-    <div class="stack" style="max-width:320px;margin:0 auto"><label class="btn primary block" for="fileCsv">Velg CSV-fil</label><button class="btn block" data-paste>Lim inn tekst i stedet</button>${S.imgs && Object.keys(S.imgs).length || S.adviser || Object.keys(S.nameShop || {}).length ? '<p class="okline" style="justify-content:center">Oppsettet er lagt inn</p>' : '<label class="btn block" for="fileSetup">Hent oppsettfil</label>'}</div></div>`;
+    <div class="stack" style="max-width:320px;margin:0 auto">${inApp ? '<label class="btn primary block" for="fileBackup">Hent sikkerhetskopi</label>' : ''}<label class="btn ${inApp ? '' : 'primary'} block" for="fileCsv">Velg CSV-fil</label><button class="btn block" data-paste>Lim inn tekst i stedet</button>${S.imgs && Object.keys(S.imgs).length || S.adviser || Object.keys(S.nameShop || {}).length ? '<p class="okline" style="justify-content:center">Oppsettet er lagt inn</p>' : '<label class="btn block" for="fileSetup">Hent oppsettfil</label>'}</div></div>`;
 }
 
 function viewHome() {
@@ -2680,12 +2681,12 @@ function filteredTx() {
     if (ui.kind === 'ukat' && cat !== 'ukat/ukat') return false;
     if (ui.kind === 'antatt' && !matchOf(t) && !refundIndex_.has(t.id)) return false;
     if (ui.kind === 'exp' && k !== 'exp') return false;
-    if ((ui.kind === 'need' || ui.kind === 'want') && (k !== 'exp' || bucketOf(cat) !== ui.kind || (ui.bkMonth && !t.date.startsWith(ui.bkMonth)))) return false;
+    if ((ui.kind === 'need' || ui.kind === 'want') && (k !== 'exp' || bucketOf(cat) !== ui.kind && !(ui.kind === 'want' && kosAv(t, refundIndex_) >= 1) || ui.kind === 'need' && S.kvitt && t.amount < 0 && -t.amount - kosAv(t, refundIndex_) < 1 || (ui.bkMonth && !t.date.startsWith(ui.bkMonth)))) return false;
     if (ui.kind === 'inc' && k !== 'inc') return false;
     if (ui.kind === 'transfer' && k !== 'transfer') return false;
     if (ui.kind === 'oneoff' && !t.oneoff) return false;
     if (ui.kind === 'stor' && !bigIds.has(t.id)) return false;
-    if (q && ui.qx === ui.q ? niceName(t) !== ui.q : q && !(niceName(t) + ' ' + t.desc + ' ' + t.msg + ' ' + (t.memo || '') + ' ' + catLabel(cat) + ' ' + t.amount).toLowerCase().includes(q)) return false;
+    if (q && ui.qx === ui.q ? niceName(t) !== ui.q : q && !(niceName(t) + ' ' + t.desc + ' ' + t.msg + ' ' + (t.memo || '') + ' ' + catLabel(cat) + ' ' + t.amount + (q.length > 2 && S.kvitt ? ' ' + (kvFor(t)?.varer.map(v => v.navn).join(' ') || '') : '')).toLowerCase().includes(q)) return false;
     return true;
   }).sort((a, b) => b.date.localeCompare(a.date) || a.amount - b.amount);
 }
@@ -2730,7 +2731,7 @@ function viewTx() {
   const mSum = new Map();
   for (const t of list) {
     const m = t.date.slice(0, 7), o = mSum.get(m) || { inn: 0, ut: 0, n: 0 }, k = kindOf(t);
-    o.n++; if (k === 'inc') o.inn += t.amount; else if (k === 'exp') o.ut -= t.amount; mSum.set(m, o);
+    o.n++; if (k === 'inc') o.inn += t.amount; else if (k === 'exp') o.ut -= visBelop(t); mSum.set(m, o);
   }
   let open = false, lastMonth = '';
   for (const t of shown) {
@@ -2749,8 +2750,8 @@ function viewTx() {
     }
     const cat = catOf(t), uk = cat === 'ukat/ukat';
     html += `<li><button class="tx ${uk ? 'ukat' : ''}" data-tx="${esc(t.id)}">
-      ${badge(t)}<span class="who">${esc(niceName(t))}</span><span class="amt num ${t.amount > 0 ? 'pos' : ''}">${t.amount > 0 ? '+' : ''}${kr(t.amount)}</span>
-      <span class="cat">${esc(CATS[mainOf(cat)]?.subs[cat.split('/')[1]] || catLabel(cat))}${t.memo ? ` · <span class="memo">${esc(t.memo)}</span>` : noteOf(t) ? ` · ${esc(noteOf(t))}` : ''}${t.oneoff ? ' <span class="flag">engangs</span>' : ''}${matchOf(t) ? ' <span class="flag">antatt</span>' : ''}${refundIndex_.has(t.id) ? ` <span class="flag">din andel ${kr(-t.amount - refundIndex_.get(t.id))}</span>` : ''}</span></button></li>`;
+      ${badge(t)}<span class="who">${esc(niceName(t))}</span><span class="amt num ${t.amount > 0 ? 'pos' : ''}">${t.amount > 0 ? '+' : ''}${kr(visBelop(t))}</span>
+      <span class="cat">${esc(CATS[mainOf(cat)]?.subs[cat.split('/')[1]] || catLabel(cat))}${t.memo ? ` · <span class="memo">${esc(t.memo)}</span>` : noteOf(t) ? ` · ${esc(noteOf(t))}` : ''}${t.oneoff ? ' <span class="flag">engangs</span>' : ''}${matchOf(t) ? ' <span class="flag">antatt</span>' : ''}${ui.kind !== 'want' && kosAv(t, refundIndex_) >= 1 ? ` <span class="flag">kos ${kr(kosAv(t, refundIndex_))}</span>` : ''}${refundIndex_.has(t.id) ? ` <span class="flag">din andel ${kr(-t.amount - refundIndex_.get(t.id))}</span>` : ''}</span></button></li>`;
   }
   if (open) html += '</ul>';
   if (list.length > ui.limit) html += `<button class="more" data-more>Vis flere (${list.length - ui.limit} igjen)</button>`;
@@ -3801,7 +3802,7 @@ window.addEventListener('popstate', e => {
 });
 // Hovedfaner: bytte fane legger ikke til steg i historikken. Historikken bygges på nytt
 // for fanen du går til, så tilbake-bevegelsen bare går opp i lagene i den fanen.
-const MAIN_TABS = ['hjem', 'oversikt', 'tx', 'formue'], PARENT = { mat: 'oversikt', budsjett: 'oversikt', avtaler: 'oversikt', inntekt: 'oversikt', snitt: 'oversikt', plan: 'hjem', data: 'hjem', innst: 'hjem', kopi: 'hjem', merker: 'hjem', navn: 'hjem', regler: 'hjem', slettet: 'hjem', tavle: 'hjem', oppsett: 'hjem', oppsettvalg: 'hjem', sedler: 'hjem', hjelp: 'hjem' };
+const MAIN_TABS = ['hjem', 'oversikt', 'tx', 'formue'], PARENT = { klubb: 'hjem', mat: 'oversikt', budsjett: 'oversikt', avtaler: 'oversikt', inntekt: 'oversikt', snitt: 'oversikt', plan: 'hjem', data: 'hjem', innst: 'hjem', kopi: 'hjem', merker: 'hjem', navn: 'hjem', regler: 'hjem', slettet: 'hjem', tavle: 'hjem', oppsett: 'hjem', oppsettvalg: 'hjem', sedler: 'hjem', hjelp: 'hjem' };
 function layersFor() {
   const cur = navState(), base = { ...cur, mode: null, drill: null, avgDrill: null, cat: null }, L = [base];
   if (cur.tab === 'oversikt') {
@@ -3833,7 +3834,7 @@ function bankSave() { try { localStorage.setItem(BLS, JSON.stringify(bank)); } c
 let bankBusy = false, bankErr = '';
 const klokke = iso => new Date(iso).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
 function bankWhen() { if (!bank.sist) return ''; const d = daysSince(new Date(bank.sist).toDateString()); return d <= 0 ? klokke(bank.sist) : `${shortDate(bank.sist.slice(0, 10))} ${klokke(bank.sist)}`; }
-function bankPill() { return `<button class="asofpill ${bankErr || !bank.okt ? 'old' : ''}" data-bank>${svg('M20 11a8 8 0 1 0-2.300 5.700M20 5v6h-6')}Prøve · ${bankBusy ? 'Henter …' : !bank.okt ? 'Koble til banken' : bankErr ? 'Ikke oppdatert' : bank.sist ? 'Oppdatert ' + bankWhen() : 'Hent fra banken'}</button>`; }
+function bankPill() { return `<button class="asofpill ${bankErr || !bank.okt ? 'old' : ''}" data-bank>${svg('M20 11a8 8 0 1 0-2.300 5.700M20 5v6h-6')}${inApp ? '' : 'Prøve · '}${bankBusy ? 'Henter …' : !bank.okt ? 'Koble til banken' : bankErr ? 'Ikke oppdatert' : bank.sist ? 'Oppdatert ' + bankWhen() : 'Hent fra banken'}</button>`; }
 
 async function bankKall(sti, data = {}) {
   let r;
@@ -3845,11 +3846,15 @@ async function bankKall(sti, data = {}) {
 }
 
 // Tilbake fra BankID: resultatet ligger bak # i adressen, og fjernes derfra med en gang
-function bankReturn() {
-  const m = location.hash.match(/^#bank=([\w-]+)$/); if (!m) return false;
-  history.replaceState(history.state, '', location.pathname);
+let bankTilApp = '';
+function bankFraApp(d) { if (!/^[\w-]+$/.test(d)) return; bankReturn('#bank=' + d); openBank(); if (bank.okt && bank.konto != null && !bankErr) bankHent(); }
+function tilAppArk() { const u = `intent://bank?d=${bankTilApp}#Intent;scheme=budsjett;package=no.budsjett.app;end`; ui.sheet = '__tilapp'; document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>Innloggingen er ferdig</h2><div class="section"><a class="btn primary block" href="${u}">Åpne Budsjett</a></div>`; showSheet(); }
+function bankReturn(hash = location.hash) {
+  const m = hash.match(/^#bank=([\w-]+)$/); if (!m) return false;
+  if (location.hash) history.replaceState(history.state, '', location.pathname);
   try {
     const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+    if (!inApp && String(o.n || '').startsWith('app')) { bankTilApp = m[1]; return true; } // startet i Budsjett-appen, og skal tilbake dit
     if (o.feil) bankErr = o.feil;
     else if (!bank.n || o.n !== bank.n) bankErr = 'Innloggingen ble startet et annet sted. Prøv igjen herfra.';
     else { bank.okt = o.okt; bank.til = o.til; bank.kontoer = o.kontoer; const k = bankMainAcct().replace(/\D/g, '').slice(-4), i = o.kontoer.findIndex(x => k && x.slutt === k); bank.konto = i >= 0 ? i : o.kontoer.length === 1 ? 0 : null; delete bank.sist; bankErr = ''; }
@@ -3963,7 +3968,7 @@ function bankSheet() {
       <div class="section"><button class="btn primary block" data-bkhent ${bankBusy ? 'disabled' : ''}>${bankBusy ? 'Henter …' : 'Hent nå'}</button></div>
       ${r?.ulik?.length ? `<div class="sub">Fikk en annen kategori</div><ul class="kv">${r.ulik.map(([a, b]) => rad(esc(a), esc(b))).join('')}</ul>` : ''}`;
   }
-  h += `<div class="section stack">${bank.okt ? '<button class="btn block" data-bkstopp>Koble fra banken</button>' : ''}<button class="btn danger block" data-bkslett>Slett prøven</button></div>`;
+  h += `<div class="section stack">${bank.okt ? '<button class="btn block" data-bkstopp>Koble fra banken</button>' : ''}${inApp ? '' : '<button class="btn danger block" data-bkslett>Slett prøven</button>'}</div>`;
   const top = el.scrollTop; el.innerHTML = h; el.scrollTop = top;
 }
 function openBank() { bankSheet(); showSheet(); }
@@ -3978,7 +3983,7 @@ document.addEventListener('click', e => {
     bank.kode = k; return bankDo(async () => { await bankKall('sjekk'); bank.klar = true; bankSave(); });
   }
   if ('bkoppsett' in d) { bank.klar = false; bankErr = ''; bankSave(); return bankSheet(); }
-  if ('bkstart' in d) return bankDo(async () => { bank.n = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); bankSave(); const r = await bankKall('start', { n: bank.n }); if (!/^https:\/\//.test(r.url)) throw new Error('Fikk ingen gyldig innloggingsside.'); location.href = r.url; });
+  if ('bkstart' in d) return bankDo(async () => { bank.n = (inApp ? 'app' : '') + [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); bankSave(); const r = await bankKall('start', { n: bank.n }); if (!/^https:\/\//.test(r.url)) throw new Error('Fikk ingen gyldig innloggingsside.'); if (inApp) BudsjettApp.aapne(r.url); else location.href = r.url; });
   if (d.bkkonto) { bank.konto = +d.bkkonto; bankSave(); bankSheet(); return bankHent(); }
   if ('bkhent' in d) return bankHent();
   if ('bkstopp' in d) return confirm('Koble fra banken?') && bankDo(async () => { await bankStopp(); render(); });
@@ -4179,9 +4184,9 @@ function kvKart() {
   return kvMemo = { tx: S.tx, n: S.tx.length, kv: S.kvitt, tilTx: kv, tilKv: tx };
 }
 function kvFor(t) { return S.kvitt ? kvKart().tilKv.get(t.id) : null; }
-function kvImport(o) {
+function kvImport(o, stille) {
   if (o?.app !== 'budsjett-kvitteringer' || !Array.isArray(o.kvitteringer)) throw new Error('Dette er ikke en kvitteringsfil.');
-  mark(); const før = S.kvitt || {}, ny = { ...før }; let n = 0; const tekst = (x, m) => String(x ?? '').slice(0, m), tall = x => Number.isFinite(+x) ? +x : 0;
+  if (!stille) mark(); const før = S.kvitt || {}, ny = { ...før }; let n = 0; const tekst = (x, m) => String(x ?? '').slice(0, m), tall = x => Number.isFinite(+x) ? +x : 0;
   for (const k of o.kvitteringer) {
     if (!k?.id || !/^\d{4}-\d\d-\d\d/.test(k.tid) || !Array.isArray(k.varer) || !Number.isFinite(+k.sum)) continue;
     const id = tekst(o.kilde, 20) + ':' + tekst(k.id, 60); if (!før[id]) n++; if (før[id]?.varer.length && !k.varer.length) continue;
@@ -4192,7 +4197,7 @@ function kvImport(o) {
 async function kvFil(files) {
   let siste = null, feil = '';
   for (const f of files) try { siste = kvImport(JSON.parse(await f.text())); } catch (e) { feil = e instanceof SyntaxError ? 'Dette er ikke en kvitteringsfil.' : e.message; }
-  if (!siste) return toast(feil || 'Fant ingen kvitteringer'); ui.matP = '12m'; if (ui.tab !== 'mat') openHub('mat'); else render(); toast(`${siste.nye} nye, ${siste.koblet} av ${siste.alle} koblet`, true);
+  if (!siste) return toast(feil || 'Fant ingen kvitteringer'); ui.matP = '12m'; if (ui.sheet) closeSheet(); if (ui.tab !== 'mat') setTimeout(() => openHub('mat'), 60); else render(); toast(`${siste.nye} nye, ${siste.koblet} av ${siste.alle} koblet`, true);
 }
 
 // ---- Innsikt > Mat ----
@@ -4209,7 +4214,7 @@ function matTall(L) {
 }
 const eProsent = N => { const k = N[1] * 4 + N[2] * 4 + N[4] * 9 + N[6] * 2; return k ? { p: N[1] * 400 / k, c: (N[2] * 4 + N[6] * 2) * 100 / k, f: N[4] * 900 / k, s: N[3] * 400 / k, m: N[5] * 900 / k, fib: N[6] / (k * .004184) } : null; };
 function viewMat() {
-  if (!Object.keys(S.kvitt || {}).length) return `<div class="empty card" style="text-align:center;margin-top:14px"><p style="margin:0 0 14px"><b>Ingen kvitteringer ennå</b></p><label class="btn primary block" for="fileKv">Velg kvitteringsfil</label></div>`;
+  if (!Object.keys(S.kvitt || {}).length) return `<div class="empty card" style="text-align:center;margin-top:14px"><p style="margin:0 0 14px"><b>Ingen kvitteringer ennå</b></p><button class="btn primary block" data-tab="klubb">Kundeklubber</button></div>`;
   const ms = [...new Set(Object.values(S.kvitt).map(k => k.dato.slice(0, 7)))].sort(), P = [...ms, '12m']; if (!P.includes(ui.matP)) ui.matP = '12m';
   const i = P.indexOf(ui.matP), L = kvPeriode(), T = matTall(L), pc = x => T.sum ? x / T.sum * 100 : 0, E = eProsent(T.N);
   const bank = S.tx.filter(t => t.amount < 0 && catOf(t) === 'mat/dagligvarer' && (ui.matP === '12m' ? bankDate(t) > addDays(L.reduce((a, k) => k.dato > a ? k.dato : a, ''), -365) : realDate(t).startsWith(ui.matP))).reduce((a, t) => a - t.amount, 0), kvS = L.reduce((a, k) => a + k.sum, 0);
@@ -4223,7 +4228,7 @@ function viewMat() {
     const rad = (n, v, lo, hi, max, enh = '%') => { const bad = v < lo - .5 || v > hi + .5; return `<li><span class="n">${n}</span><b class="num ${bad ? 'off' : ''}">${enh === '%' ? Math.round(v) : v.toFixed(1).replace('.', ',')} ${enh}</b><span class="nb"><i class="ok" style="left:${lo / max * 100}%;width:${(Math.min(hi, max) - lo) / max * 100}%"></i><u style="left:${Math.min(100, v / max * 100)}%"></u></span><small>${lo ? hi >= max ? `minst ${lo}` : `${lo}–${hi}` : `under ${hi}`}</small></li>`; };
     h += `<div class="section"><div class="section-head"><h2>Næring i maten du kjøper</h2></div><div class="card"><ul class="naer">${rad('Protein', E.p, 10, 20, 40)}${rad('Karbohydrater', E.c, 45, 60, 80)}${rad('Fett', E.f, 25, 40, 60)}${rad('Mettet fett', E.m, 0, 10, 25)}${rad('Tilsatt sukker', E.s, 0, 10, 25)}${rad('Fiber', E.fib, 3, 6, 6, 'g/MJ')}</ul><p class="muted small" style="margin:10px 0 2px">Prosent av energien. Anslag for ${Math.round(T.medN / T.mat * 100)} % av matkronene</p></div></div>`;
   }
-  return h + `<div class="section"><label class="btn block" for="fileKv">Legg til kvitteringer</label></div>`;
+  return h;
 }
 function vareRad([key, V]) { const c = vareKlasse(V.navn, V.mva); return `<li><button class="go" data-vare="${esc(key)}"><i class="matdot" style="background:${VAREKLASSER[c]?.[1] || 'var(--line)'}"></i><span class="vn">${esc(vareNavn(V.navn))}${V.n > 1 ? ` <small>${V.n} stk</small>` : ''}</span><span class="v num">${kr(V.sum)}</span></button></li>`; }
 function openGruppe(g) {
@@ -4251,6 +4256,63 @@ document.addEventListener('click', e => {
   if (d.vkl) { mark(); const L = S.vareKl || (S.vareKl = {}), k = ui.vare, std = Object.values(S.kvitt).flatMap(x => x.varer).find(v => vareKey(v.navn) === k); if (VAREGRUPPER[vareType(std.navn, std.mva).g][1] === d.vkl) delete L[k]; else L[k] = d.vkl; save(); openVare(k); if (ui.tab === 'mat') render(); }
 });
 document.addEventListener('change', e => { if (e.target.id === 'fileKv' && e.target.files.length) { kvFil([...e.target.files]); e.target.value = ''; } });
+
+// ===== Kundeklubber og Android-appen =====
+// Budsjett-appen for Android legger inn BudsjettApp. I en vanlig nettleser finnes den ikke, og da brukes filer.
+const KLUBBER = { trumf: { navn: 'Trumf', logo: ['klubb-trumf'], klar: true }, rema: { navn: 'Rema 1000', logo: ['klubb-rema', 'rema'] }, coop: { navn: 'Coop', logo: ['klubb-coop', 'coop', 'extra'] } };
+const KLS = 'budsjett.klubb';
+let klubb = (() => { try { return JSON.parse(localStorage.getItem(KLS)) || {}; } catch (e) { return {}; } })();
+const klubbGar = {}; // det som hentes akkurat nå, lagres ikke
+function klubbSave() { try { localStorage.setItem(KLS, JSON.stringify(klubb)); } catch (e) {} }
+function klubbBadge(k, size = '') { const im = KLUBBER[k].logo.map(id => imgData((S.logos || {})[id]) || (/^klubb-/.test(id) ? null : imgData(firmLogo(id)))).find(Boolean); return im ? `<span class="mb img ${size}"><img src="${esc(im)}" alt=""></span>` : `<span class="mb ${size}" style="--m:${{ trumf: '#2B7A4B', rema: '#1E4E9C', coop: '#B4464B' }[k]}"><b>${KLUBBER[k].navn[0]}</b></span>`; }
+function klubbAntall(k) { return Object.values(S.kvitt || {}).filter(x => x.kilde === k).length; }
+function klubbStatus(k) { const x = klubb[k], g = klubbGar[k]; return g ? (g.av ? `Henter ${g.n} av ${g.av}` : 'Henter …') : !KLUBBER[k].klar ? 'Ikke støttet ennå' : x?.ut ? '<span class="w">Logg inn på nytt</span>' : x?.paa ? 'Tilkoblet' : klubbAntall(k) ? `${klubbAntall(k)} kvitteringer` : 'Ikke tilkoblet'; }
+function viewKlubb() { return `<ul class="acts">${Object.keys(KLUBBER).map(k => `<li><button class="go klrow" data-klubb="${k}">${klubbBadge(k)}<span>${KLUBBER[k].navn}</span><span class="v">${klubbStatus(k)}</span></button></li>`).join('')}</ul>`; }
+function openKlubb(k) {
+  const K = KLUBBER[k], x = klubb[k] || {}, g = klubbGar[k], n = klubbAntall(k); ui.sheet = '__klubb'; ui.klubb = k; ui.ed = null;
+  const rad = (a, b) => `<li><span>${a}</span><b class="num">${b}</b></li>`, koblet = n ? [...kvKart().tilTx.keys()].filter(id => id.startsWith(k + ':')).length : 0, sist = Object.values(S.kvitt || {}).filter(v => v.kilde === k).reduce((a, v) => v.dato > a ? v.dato : a, '');
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div><div class="mkhead"><label for="fileLogo" class="mbtn" aria-label="Velg logo">${klubbBadge(k, 'xl')}</label><div><h2>${K.navn}</h2><div class="muted small">${klubbStatus(k)}</div></div></div>
+    ${x.feil ? `<p class="neg" role="alert" style="margin:12px 0">${esc(x.feil)}</p>` : ''}
+    ${n ? `<ul class="kv" style="margin-top:12px">${x.sist ? rad('Sist hentet', `${shortDate(x.sist.slice(0, 10))} ${klokke(x.sist)}`) : ''}${rad('Kvitteringer', n)}${rad('Koblet til kjøp', koblet)}${rad('Nyeste', shortDate(sist))}</ul>` : ''}
+    <div class="section stack">${!K.klar ? '' : inApp ? (x.paa && !x.ut ? `<button class="btn primary block" data-klhent ${g ? 'disabled' : ''}>${g ? 'Henter …' : 'Hent nå'}</button>` : `<button class="btn primary block" data-klkoble ${g ? 'disabled' : ''}>${x.ut ? 'Logg inn på nytt' : 'Koble til'}</button>`) : '<label class="btn primary block" for="fileKv">Legg til kvitteringsfil</label>'}
+    <label class="btn block" for="fileLogo">${KLUBBER[k].logo.some(id => (S.logos || {})[id]) ? 'Bytt logo' : 'Legg til logo'}</label>${x.paa || x.ut ? '<button class="btn danger block" data-klfra>Koble fra</button>' : ''}</div>`;
+  ui.klubbLogo = k; showSheet();
+}
+function klubbHent(k) { if (!inApp || klubbGar[k]) return; klubbGar[k] = { n: 0, av: 0 }; delete klubb[k]?.feil; BudsjettApp.hent(k, JSON.stringify(Object.keys(S.kvitt || {}).filter(id => id.startsWith(k + ':') && S.kvitt[id].varer.length).map(id => id.slice(k.length + 1)))); klubbTegn(); }
+function klubbTegn() { if (ui.sheet === '__klubb') openKlubb(ui.klubb); if (ui.tab === 'klubb') render(); }
+// Svar fra Android-appen
+window.appSvar = o => {
+  if (o.t === 'lagret') return toast(o.ok ? 'Filen er lagret' : 'Filen ble ikke lagret');
+  if (o.t === 'bank') return bankFraApp(String(o.d || ''));
+  if (o.t !== 'klubb' || !KLUBBER[o.k]) return;
+  const x = klubb[o.k] || (klubb[o.k] = {});
+  if (o.s === 'gar') { klubbGar[o.k] = { n: o.n || 0, av: o.av || 0 }; return klubbTegn(); }
+  delete klubbGar[o.k];
+  if (o.s === 'ok') {
+    try { const r = kvImport(o.fil, true); x.paa = true; delete x.ut; delete x.feil; x.sist = new Date().toISOString(); if (r.nye) toast(`${r.nye} ${r.nye === 1 ? 'ny kvittering' : 'nye kvitteringer'} fra ${KLUBBER[o.k].navn}`); else if (ui.sheet === '__klubb') toast('Ingen nye kvitteringer'); if (!ui.sheet) render(); }
+    catch (e) { x.feil = 'Kvitteringene kunne ikke leses.'; }
+  } else if (o.s === 'ute') { if (x.paa) x.ut = true; } else if (o.s === 'feil') x.feil = o.info || 'Fikk ikke hentet kvitteringer.';
+  klubbSave(); klubbTegn();
+};
+function klubbAuto() { if (!inApp) return; for (const k in KLUBBER) { const x = klubb[k]; if (x?.paa && !x.ut && (!x.sist || Date.now() - Date.parse(x.sist) > 6 * 36e5)) klubbHent(k); } }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.klubb) return openKlubb(d.klubb);
+  if ('klkoble' in d) { klubbGar[ui.klubb] = undefined; return BudsjettApp.koble(ui.klubb, JSON.stringify(Object.keys(S.kvitt || {}).filter(id => id.startsWith(ui.klubb + ':') && S.kvitt[id].varer.length).map(id => id.slice(ui.klubb.length + 1)))); }
+  if ('klhent' in d) return klubbHent(ui.klubb);
+  if ('klfra' in d && confirm(`Koble fra ${KLUBBER[ui.klubb].navn}? Kvitteringene du har hentet, blir værende.`)) { if (inApp) BudsjettApp.frakoble(ui.klubb); delete klubb[ui.klubb]; delete klubbGar[ui.klubb]; klubbSave(); klubbTegn(); }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) klubbAuto(); });
+
+// ---- Varene inn i resten av appen ----
+// Kos på en dagligvarekvittering regnes som valgfritt, resten av kjøpet som nødvendig
+function kosAv(t, idx) {
+  const k = t.amount < 0 ? kvFor(t) : null; if (!k || bucketOf(catOf(t)) !== 'need') return 0;
+  const kl = matTall([k]).kl, sum = kl.n + kl.k + kl.h, netto = Math.max(0, -t.amount - ((idx || refundIndex()).get(t.id) || 0)); return sum > 0 && kl.k > 0 ? netto * Math.min(1, kl.k / sum) : 0;
+}
+function kosI(m, medEngangs) { if (!S.kvitt) return 0; let s = 0; const idx = refundIndex(); for (const [id] of kvKart().tilKv) { const t = txById(id); if (t && t.date.startsWith(m) && (medEngangs || !t.oneoff) && kindOf(t) === 'exp') s += kosAv(t, idx); } return s; }
+// Beløpet slik det teller i filteret Nødvendig eller Valgfritt
+function visBelop(t) { if (ui.kind !== 'need' && ui.kind !== 'want' || !S.kvitt) return t.amount; const k = kosAv(t); return !k ? t.amount : ui.kind === 'want' ? -k : t.amount + k; }
 
 function restoreNavOnLoad() {
   const h = history.state;
@@ -4378,6 +4440,7 @@ async function exportBackup() {
     const dl = window.claude?.use ? await window.claude.use('downloads') : null;
     if (dl) { await dl.save({ filename: name, data }); S.lastBackup = new Date().toISOString(); save(); render(); toast('Sikkerhetskopi lagret'); return; }
   } catch (e) { if (e?.code === 'declined') return; }
+  if (inApp) { BudsjettApp.lagre(name, data); save(); return render(); }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   S.lastBackup = new Date().toISOString(); save(); render();
@@ -4389,7 +4452,7 @@ async function restoreBackup(f) {
     mark();
     if (!confirm(`Erstatte dagens data med ${s.tx.length} transaksjoner fra sikkerhetskopien?`)) return;
     const kl = keepLogos();
-    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, seen: s.seen, setupPick: s.setupPick, logoV: s.logoV, nameShop: s.nameShop || {}, nameLike: s.nameLike || {}, tidyV: s.tidyV, buckets: s.buckets || {}, plan: s.plan || null };
+    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, seen: s.seen, setupPick: s.setupPick, logoV: s.logoV, nameShop: s.nameShop || {}, nameLike: s.nameLike || {}, tidyV: s.tidyV, buckets: s.buckets || {}, plan: s.plan || null, kvitt: s.kvitt || {}, vareKl: s.vareKl || {}, ...(s.csvTo ? { csvTo: s.csvTo } : {}) };
     migrate(); resetCaches(); splitOldNames(); resetCaches(); kl(); tidy(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet', true);
   } catch (e) { toast(e.message); }
 }
@@ -4402,7 +4465,7 @@ function toast(msg, undo) {
   el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), undo ? 6000 : 3200);
 }
 
-const TITLES = { hjem: 'Hjem', plan: 'Nødvendig og valgfritt', merker: 'Logoer', navn: 'Egne navn', regler: 'Lærte kategorier', slettet: 'Slettede transaksjoner', tavle: 'Tavla', oppsett: 'Oppsett', oppsettvalg: 'Butikker i filen', sedler: 'Sedler og rådgiver', kopi: 'Sikkerhetskopi', oversikt: 'Innsikt', snitt: 'Innsikt', tx: 'Aktivitet', avtaler: 'Innsikt', budsjett: 'Innsikt', mat: 'Innsikt', formue: 'Formue', data: 'Importer', innst: 'Innstillinger', hjelp: 'Slik regner appen', inntekt: 'Innsikt' };
+const TITLES = { hjem: 'Hjem', plan: 'Nødvendig og valgfritt', merker: 'Logoer', navn: 'Egne navn', regler: 'Lærte kategorier', slettet: 'Slettede transaksjoner', tavle: 'Tavla', oppsett: 'Oppsett', oppsettvalg: 'Butikker i filen', sedler: 'Sedler og rådgiver', kopi: 'Sikkerhetskopi', oversikt: 'Innsikt', snitt: 'Innsikt', tx: 'Aktivitet', avtaler: 'Innsikt', budsjett: 'Innsikt', mat: 'Innsikt', klubb: 'Kundeklubber', formue: 'Formue', data: 'Importer', innst: 'Innstillinger', hjelp: 'Slik regner appen', inntekt: 'Innsikt' };
 function menuAlert() {
   if (!S.tx.length) return false;
   const bAge = daysSince(S.lastBackup);
@@ -4415,7 +4478,7 @@ function appBar() {
 }
 function render() {
   if (!ui.period || (ui.period !== '12m' && !ui.period.startsWith('r:') && !monthsInData().includes(ui.period))) ui.period = monthsInData().at(-1) || null;
-  const v = { hjem: viewStart, plan: viewPlan, merker: viewMarks, navn: viewNames, regler: viewRules, slettet: viewTrash, oppsett: viewSetup, oppsettvalg: viewSetupPick, tavle: viewBoard, sedler: viewNotes, kopi: viewBackup, oversikt: viewHome, snitt: viewHome, tx: viewTx, budsjett: viewBudget, formue: viewWealth, avtaler: viewDeals, data: viewData, innst: viewSettings, hjelp: viewHelp, inntekt: viewIncome, mat: viewMat }[ui.tab];
+  const v = { hjem: viewStart, plan: viewPlan, merker: viewMarks, navn: viewNames, regler: viewRules, slettet: viewTrash, oppsett: viewSetup, oppsettvalg: viewSetupPick, tavle: viewBoard, sedler: viewNotes, kopi: viewBackup, oversikt: viewHome, snitt: viewHome, tx: viewTx, budsjett: viewBudget, formue: viewWealth, avtaler: viewDeals, data: viewData, innst: viewSettings, hjelp: viewHelp, inntekt: viewIncome, mat: viewMat, klubb: viewKlubb }[ui.tab];
   const cs = document.querySelector('.chips')?.scrollLeft;
   document.getElementById('app').innerHTML = ui.tab === 'hjem' ? v() : (syncHistory(), appBar() + (HUB_TABS.includes(ui.tab) && S.tx.length ? hubBar() : '') + v());
   document.body.classList.toggle('onboard', ui.tab === 'tavle' && !!completeMonths().length);
@@ -4618,7 +4681,7 @@ document.addEventListener('change', e => {
   if (el.dataset.setup) { const o = S.settings.setupOff = { ...(S.settings.setupOff || {}) }; if (el.checked) delete o[el.dataset.setup]; else o[el.dataset.setup] = true; return void save(); }
   if (el.dataset.setuppick) { (S.setupPick = S.setupPick || {})[el.dataset.setuppick] = el.checked; return void save(); }
   if (el.id === 'fileSetup' && el.files[0]) { openSetup(el.files[0]); el.value = ''; }
-  if (el.id === 'fileLogo' && el.files[0]) { setLogo(el.files[0]); el.value = ''; }
+  if (el.id === 'fileLogo' && el.files[0]) { if (ui.sheet === '__klubb') ui.ed = { klubb: ui.klubb }; setLogo(el.files[0]); el.value = ''; }
   if (el.id === 'fileCsv' && el.files.length) { importFiles([...el.files]); el.value = ''; }
   if (el.id === 'filePdf' && el.files.length) { importPayslips([...el.files]); el.value = ''; }
   if (el.id === 'fileBackup' && el.files[0]) { restoreBackup(el.files[0]); el.value = ''; }
@@ -4631,6 +4694,7 @@ function applyThemeColor() {
   // Statuslinjen dempes sammen med resten når et ark er åpent
   const dim = document.getElementById('sheet').classList.contains('open') || ui.sheetOpening ? [12, 20, 22] : null;
   document.getElementById('themeColor').setAttribute('content', dim ? '#' + [1, 3, 5].map((p, i) => Math.round(parseInt(hex.slice(p, p + 2), 16) * .54 + dim[i] * .46).toString(16).padStart(2, '0')).join('') : hex);
+  if (inApp) BudsjettApp.farge(document.getElementById('themeColor').getAttribute('content'), dark);
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThemeColor);
 if (S.settings.theme) document.documentElement.dataset.theme = S.settings.theme;
@@ -4645,7 +4709,8 @@ render();
 // ===== PWA: offline og varig lagring =====
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
-if (bankTilbake || !bank.okt) openBank();
+if (bankTilApp) tilAppArk(); else if (bankTilbake || !bank.okt && !(inApp && !S.tx.length)) openBank();
+klubbAuto();
 if (bank.okt && bank.konto != null && (!bank.sist || Date.now() - Date.parse(bank.sist) > 36e5)) bankHent(!bankTilbake);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && bank.okt && bank.konto != null && bank.sist && Date.now() - Date.parse(bank.sist) > 36e5) bankHent(true); });
 </script>
