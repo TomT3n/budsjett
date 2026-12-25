@@ -526,6 +526,8 @@ body.onboard{background:#F4B72E; padding:0; overflow:hidden} body.onboard nav.ta
 .tvgo .adv{height:98px; align-self:flex-end; filter:none; margin:0} .advpick{display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:end; padding:16px 16px 0; overflow:hidden; margin-bottom:14px} .advpick .adv{height:150px; filter:none} .advpick .pig{width:120px} .advpick>div{align-self:center; display:grid; gap:10px; padding-bottom:16px}
 .insrow{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; border-radius:16px; background:var(--surface)} .ins .insrow button{background:none}
 .ins .insok{width:56px; height:100%; min-height:56px; padding:0; display:grid; place-items:center; align-self:stretch} .insok svg{width:32px; height:32px; padding:5px; border-radius:50%; border:1.500px solid var(--line); fill:none; stroke:var(--muted); stroke-width:2.200; stroke-linecap:round; stroke-linejoin:round; transition:background-color .15s,stroke .15s} .insok:active svg,.insok:disabled svg{background:var(--good); border-color:var(--good); stroke:#fff}
+.setup li{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; padding-right:14px} .setup .sw{margin-left:6px}
+.setuplist .pick{display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; padding:10px 14px; width:100%} .setuplist b{display:block; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap} .setuplist small{color:var(--muted); font-size:.82rem}
 </style>
 </head>
 <body>
@@ -544,7 +546,7 @@ body.onboard{background:#F4B72E; padding:0; overflow:hidden} body.onboard nav.ta
 <input type="file" id="fileCsv" class="vh" accept=".csv,text/csv,text/comma-separated-values,text/plain,*/*" multiple tabindex="-1">
 <input type="file" id="filePdf" class="vh" accept="application/pdf,.pdf" multiple tabindex="-1">
 <input type="file" id="fileLogo" class="vh" accept="image/*,.svg,image/svg+xml" tabindex="-1">
-<input type="file" id="fileMarks" class="vh" accept=".json,application/json,*/*" tabindex="-1">
+<input type="file" id="fileSetup" class="vh" accept=".json,application/json,*/*" tabindex="-1">
 <input type="file" id="fileBackup" class="vh" accept=".json,application/json,*/*" tabindex="-1">
 
 <script>
@@ -1049,7 +1051,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = '2026-12-24j';
+const APP_VERSION = '2026-12-25a';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1318,15 +1320,14 @@ function saveWealthUpdate() {
 
 // ===== Innstillinger, delt i egne sider =====
 function viewSettings() {
-  const n = Object.keys(S.names || {}).length + Object.keys(S.nameShop || {}).length + looseNames().length, bAge = daysSince(S.lastBackup), old = S.tx.length && (bAge == null || bAge > 30);
+  const bAge = daysSince(S.lastBackup), old = S.tx.length && (bAge == null || bAge > 30);
   const go = (tab, l, v = '') => `<li><button class="go" data-tab="${tab}">${l}<span class="v">${v}</span></button></li>`;
   return `<div class="card">
       <div class="setrow">Tema<div class="seg2 th" role="group" aria-label="Tema">${[['auto', 'Auto'], ['light', 'Lyst'], ['dark', 'Mørkt']].map(([k, l]) => `<button data-theme-set="${k}" aria-selected="${(S.settings.theme || 'auto') === k}">${l}</button>`).join('')}</div></div>
       <div class="setrow">Dra til forrige måned<div class="seg2 th" style="grid-template-columns:1fr 1fr" role="group" aria-label="Dra til forrige måned">${[['left', '←', 'Mot venstre'], ['right', '→', 'Mot høyre']].map(([k, l, n]) => `<button data-swipe="${k}" aria-label="${n}" aria-selected="${(S.settings.swipeBack || 'right') === k}">${l}</button>`).join('')}</div></div>
       <label class="setrow">Ta med engangsposter i snittet<input type="checkbox" class="sw" data-setting="oneoffInAvg" ${S.settings.oneoffInAvg ? 'checked' : ''}></label>
     </div>
-    <ul class="acts">${go('kopi', 'Sikkerhetskopi', S.lastBackup ? `<span class="${old ? 'w' : ''}">${ago(bAge)}</span>` : old ? '<span class="w">Aldri tatt</span>' : '')}</ul>
-    <ul class="acts">${go('merker', 'Logoer', Object.keys(S.imgs || {}).length || '')}${go('sedler', 'Sedler og rådgiver')}${go('navn', 'Egne navn', n || '')}${go('regler', 'Lærte kategorier', Object.keys(S.rules).length || '')}${go('slettet', 'Slettede transaksjoner', (S.trash || []).length || '')}</ul>
+    <ul class="acts">${go('kopi', 'Sikkerhetskopi', S.lastBackup ? `<span class="${old ? 'w' : ''}">${ago(bAge)}</span>` : old ? '<span class="w">Aldri tatt</span>' : '')}${go('oppsett', 'Oppsett')}${go('slettet', 'Slettede transaksjoner', (S.trash || []).length || '')}</ul>
     <ul class="acts">${go('hjelp', 'Slik regner appen')}</ul>
     <p class="muted small" style="text-align:center;margin-top:16px">Versjon ${APP_VERSION}</p>`;
 }
@@ -1609,6 +1610,97 @@ async function setNote(d, file) {
   while (x0 < W * .45 && line(y1 - y0, i => bg(x0, y0 + i))) x0++; while (x1 > W * .55 && line(y1 - y0, i => bg(x1 - 1, y0 + i))) x1--;
   const o = document.createElement('canvas'); o.width = 396; o.height = 180; const x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, x0, y0, x1 - x0, y1 - y0, 0, 0, 396, 180);
   mark(); S.notes = { ...(S.notes || {}), [d]: o.toDataURL('image/webp', .86) }; if (!save()) { S = JSON.parse(undoBuf); resetCaches(); save(); return toast('Ikke plass til bildet'); } render(); toast('Seddelen er lagret', true);
+}
+
+// ===== Oppsett: alt som er gjort for å få appen til å se riktig ut, uten økonomien =====
+const SETUP = [['logos', 'Logoer', 'merker'], ['names', 'Navn på butikker', 'navn'], ['rules', 'Kategorier', 'regler'], ['buckets', 'Nødvendig og valgfritt', 'plan'], ['notes', 'Sedler', 'sedler'], ['adviser', 'Rådgiver', 'sedler'], ['voices', 'Lyd til rådgiver', 'sedler']];
+const PRIVATE_MAIN = /^(bolig|finans|inntekt|overforing|ukat)\//;
+// Butikker med eget navn, egen logo eller egen kategori. Betalinger mellom personer er aldri med.
+function setupItems() {
+  const m = new Map(), people = new Set(), pkeys = new Set(), L = S.logos || {};
+  for (const t of S.tx) if (brandOf(t).person || isPersonTransfer(t)) { people.add(shopKey(t)); pkeys.add(t.key); }
+  if (S.owner) people.add(S.owner.toUpperCase());
+  for (const t of S.tx) {
+    const k = shopKey(t); if (brandOf(t).person || isPersonTransfer(t)) continue;
+    let o = m.get(k); if (!o) m.set(k, o = { k, t, b: brandOf(t), keys: new Set(), ex: new Set(), cats: new Set(), card: false, manual: [] });
+    o.keys.add(t.key); o.ex.add(exactKey(t)); o.cats.add(baseCat(t)); if (/varekjøp/i.test(t.type)) o.card = true; if (t.amount < 0) o.manual.push(t.cat || '');
+  }
+  const priv = s => { const u = ` ${s.toUpperCase()} `; for (const p of people) if (p.length > 4 && p.includes(' ') && (u.includes(p) || u.includes(p.split(' ').slice(0, 2).join(' ')))) return true; return false; };
+  const out = [];
+  for (const o of m.values()) {
+    const ex = [...o.ex], keys = [...o.keys].filter(k => !pkeys.has(k));
+    o.name = (S.nameShop || {})[o.k] ?? ex.map(e => (S.namesExact || {})[e]).find(Boolean) ?? keys.map(k => (S.names || {})[k]).find(Boolean);
+    o.logo = L['x:' + o.k] ?? ex.map(e => L['e:' + e]).find(Boolean);
+    o.rules = keys.filter(k => S.rules[k]).map(k => [k, S.rules[k]]);
+    // Samme kategori valgt for hånd hver gang er i praksis en regel
+    if (!o.rules.length && keys.length === 1 && o.manual.length > 1 && o.manual[0] && o.manual.every(c => c === o.manual[0])) o.rules = [[keys[0], o.manual[0]]];
+    if (!(o.name || o.logo || o.rules.length) || priv(o.k) || priv(o.name || '')) continue;
+    o.std = ![...o.cats].some(c => PRIVATE_MAIN.test(c) || c === 'transport/billan') && (o.card || !!o.b.chain);
+    o.on = (S.setupPick || {})[o.k] ?? o.std; out.push(o);
+  }
+  return out.sort((a, b) => niceName(a.t).localeCompare(niceName(b.t), 'nb'));
+}
+const setupOn = k => !(S.settings.setupOff || {})[k];
+function setupFile() {
+  const it = setupItems().filter(o => o.on), P = {}, L = S.logos || {}, safe = k => !/\d{5,}/.test(k);
+  if (setupOn('logos')) {
+    const logos = {}, chain = {};
+    for (const [k, v] of Object.entries(L)) if (k === 'vipps' || k.startsWith('c:') || SHOPS.some(s => s.id === k)) logos[k] = v;
+    for (const o of it) if (o.logo) { logos['x:' + o.k] = o.logo; for (const e of o.ex) if (safe(e)) logos['e:' + e] = o.logo; if (o.b.chain && o.logo !== '-') { const c = chain[o.b.id] = chain[o.b.id] || {}; c[o.logo] = (c[o.logo] || 0) + 1; } }
+    // Andre handler i andre filialer, så logoen gjelder hele kjeden
+    for (const [id, c] of Object.entries(chain)) if (!imgData(logos[id])) logos[id] = Object.entries(c).sort((a, b) => b[1] - a[1])[0][0];
+    const imgs = {}; for (const k in logos) { const v = logos[k]; if (v === '-') continue; if (v.startsWith('data:')) { const id = addImgTo(imgs, v); logos[k] = id; } else if (S.imgs?.[v]) imgs[v] = S.imgs[v]; else delete logos[k]; }
+    P.logos = { imgs, logos };
+  }
+  if (setupOn('names')) { const nameShop = {}, namesExact = {}; for (const o of it) if (o.name) { nameShop[o.k] = o.name; for (const e of o.ex) if (safe(e)) namesExact[e] = o.name; } P.names = { nameShop, namesExact }; }
+  if (setupOn('rules')) { P.rules = {}; for (const o of it) for (const [k, c] of o.rules) if (safe(k)) P.rules[k] = c; }
+  if (setupOn('buckets')) P.buckets = { ...(S.buckets || {}) };
+  for (const k of ['notes', 'adviser', 'voices']) if (setupOn(k) && S[k]) P[k] = S[k];
+  return { app: 'budsjett-oppsett', version: 1, exported: today(), parts: P };
+}
+function addImgTo(o, data) { const had = S.imgs?.[data]; if (had) { o[data] = had; return data; } const keep = S.imgs, id = addImg(data); S.imgs = keep || S.imgs; o[id] = data; return id; }
+function saveFile(name, obj) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+function setupCounts(P) {
+  return { logos: Object.keys(P.logos?.imgs || {}).length, names: new Set(Object.keys(P.names?.nameShop || {})).size, rules: Object.keys(P.rules || {}).length, buckets: Object.keys(P.buckets || {}).length, notes: Object.keys(P.notes || {}).length, adviser: Object.keys(P.adviser || {}).length, voices: Object.keys(P.voices || {}).length };
+}
+function viewSetup() {
+  const it = setupItems(), on = it.filter(o => o.on).length, off = S.settings.setupOff; S.settings.setupOff = {}; const n = setupCounts(setupFile().parts); S.settings.setupOff = off;
+  return `<ul class="acts setup">${SETUP.map(([k, l, tab]) => `<li><button class="go" data-tab="${tab}">${l}<span class="v">${n[k] || ''}</span></button><input type="checkbox" class="sw" data-setup="${k}" aria-label="${l} med i filen" ${setupOn(k) ? 'checked' : ''}></li>`).join('')}</ul>
+    <ul class="acts"><li><button class="go" data-tab="oppsettvalg">Butikker i filen<span class="v">${on} av ${it.length}</span></button></li></ul>
+    <div class="stack" style="margin-top:18px"><button class="btn primary block" data-setupsave>Lagre oppsettfil</button><label class="btn block" for="fileSetup">Hent oppsettfil</label></div>`;
+}
+function viewSetupPick() {
+  const it = setupItems(); if (!it.length) return none('Ingen egne valg ennå');
+  const row = o => `<li><label class="pick">${badge(o.t)}<span><b>${esc(niceName(o.t))}</b><small>${[o.name && 'navn', o.logo && 'logo', o.rules.length && catLabel(o.rules[0][1])].filter(Boolean).map(esc).join(' · ')}</small></span><input type="checkbox" class="sw" data-setuppick="${esc(o.k)}" ${o.on ? 'checked' : ''}></label></li>`;
+  const A = it.filter(o => o.std), B = it.filter(o => !o.std);
+  return `${A.length ? `<ul class="list setuplist">${A.map(row).join('')}</ul>` : ''}${B.length ? `<div class="section"><div class="section-head"><h2>Trolig private</h2></div><ul class="list setuplist">${B.map(row).join('')}</ul></div>` : ''}`;
+}
+// Filen kan komme fra andre, så bare kjente felt med riktig form slipper inn
+function readSetup(j) {
+  const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? Object.entries(o).filter(([k]) => k.length < 200 && !/^(__proto__|constructor|prototype)$/.test(k)) : [], pic = v => typeof v === 'string' && /^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/.test(v), str = v => typeof v === 'string' && v.trim() && v.length < 120, cat = c => typeof c === 'string' && !!CATS[mainOf(c)]?.subs[c.split('/')[1]];
+  const p = j?.app === 'budsjett-oppsett' ? j.parts || {} : j?.app === 'budsjett-raadgiver' ? { adviser: j.faces, voices: j.voices } : j?.app === 'budsjett-logoer' ? { logos: { imgs: j.imgs, logos: j.logos }, names: { nameShop: j.nameShop, namesExact: j.namesExact } } : null; if (!p) return null;
+  const F = (o, f) => Object.fromEntries(obj(o).filter(([k, v]) => f(v, k))), imgs = F(p.logos?.imgs, pic);
+  return { logos: { imgs, logos: F(p.logos?.logos, v => v === '-' || !!imgs[v]) }, names: { nameShop: F(p.names?.nameShop, str), namesExact: F(p.names?.namesExact, str) }, rules: F(p.rules, cat), buckets: F(p.buckets, (v, k) => cat(k) && (v === 'need' || v === 'want')), notes: F(p.notes, (v, k) => /^(1000|500)$/.test(k) && pic(v)), adviser: F(p.adviser, (v, k) => /^[a-z]+$/.test(k) && pic(v)), voices: F(p.voices, (v, k) => /^[a-z]+$/.test(k) && typeof v === 'string' && /^data:audio\/(mp4|mpeg|webm|ogg);base64,[\w+/=]+$/.test(v)) };
+}
+const setupMaps = P => [[() => S.logos = S.logos || {}, P.logos.logos], [() => S.nameShop = S.nameShop || {}, P.names.nameShop], [() => S.namesExact = S.namesExact || {}, P.names.namesExact], [() => S.rules, P.rules], [() => S.buckets = S.buckets || {}, P.buckets], [() => S.notes = S.notes || {}, P.notes]];
+async function openSetup(f) {
+  let P; try { P = readSetup(JSON.parse(await f.text())); } catch (e) { return toast('Kunne ikke lese filen'); }
+  if (!P) return toast('Dette er ikke en oppsettfil'); const n = setupCounts(P); if (!Object.values(n).some(Boolean)) return toast('Oppsettfilen er tom');
+  ui.setup = P; ui.sheet = '__setup'; const own = !!S.adviser && Object.keys(P.adviser).length && JSON.stringify(S.adviser) !== JSON.stringify(P.adviser), clash = own || setupMaps(P).some(([g, o]) => { const c = g(); return Object.keys(o).some(k => c[k] !== undefined && c[k] !== o[k]); });
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>Oppsettfil</h2><ul class="kv">${SETUP.filter(([k]) => n[k]).map(([k, l]) => `<li><span>${l}</span><b class="num">${n[k]}</b></li>`).join('')}</ul>
+    ${clash ? '<p class="small muted" style="margin:14px 0 0">Noe er allerede satt opp på denne telefonen. Hva skal gjelde?</p>' : ''}<div class="sheet-actions">${clash ? '<button class="btn" data-setupadd="mine">Behold mine</button><button class="btn primary" data-setupadd="fil">Bruk filen</button>' : '<button class="btn" data-sclose>Avbryt</button><button class="btn primary" data-setupadd="fil">Legg til</button>'}</div>`;
+  showSheet();
+}
+function addSetup(how) {
+  const P = ui.setup; if (!P) return; ui.setup = null; mark(); const mine = how === 'mine';
+  S.imgs = { ...(S.imgs || {}), ...P.logos.imgs };
+  for (const [g, o] of setupMaps(P)) { const c = g(); for (const k in o) if (!mine || c[k] === undefined) c[k] = o[k]; }
+  if (!Object.keys(S.notes).length) delete S.notes;
+  if (Object.keys(P.adviser).length && !(mine && S.adviser)) { S.adviser = P.adviser; if (Object.keys(P.voices).length) S.voices = P.voices; else delete S.voices; }
+  else if (Object.keys(P.voices).length && S.adviser && !(mine && S.voices)) S.voices = P.voices;
+  S.logoV = 2; resetCaches(); closeSheet();
+  if (!save()) { S = JSON.parse(undoBuf); undoBuf = null; resetCaches(); save(); render(); return toast('Ikke plass til oppsettet på telefonen'); }
+  render(); toast('Oppsettet er lagt inn', true);
 }
 
 // ===== Perioder =====
@@ -2154,30 +2246,11 @@ function viewMarks() {
   for (const t of S.tx) { const b = brandOf(t); if (b.person) { vip = vip || t; nv++; continue; } const o = m.get(b.id) || { b, t, n: 0, k: new Set() }; o.n++; o.k.add(shopKey(t)); if (t.date > o.t.date) o.t = t; m.set(b.id, o); }
   const L = [...m.values()].sort((a, b) => b.n - a.n), tile = (t, from, name, own, html) => `<li data-n="${esc(name.toUpperCase())}" data-own="${own ? 1 : 0}"><button data-mk="${esc(t.id)}" data-mkfrom="${from}">${html}<span>${esc(name)}</span></button></li>`;
   const vi = imgData((S.logos || {}).vipps);
-  const nOwn = Object.keys(S.imgs || {}).length;
   return `<input type="search" id="mkQ" placeholder="Søk" aria-label="Søk i butikker" value="${esc(ui.mkQ || '')}"><div class="seg2 mkf" role="group" aria-label="Vis">${[['', 'Alle'], ['0', 'Uten bilde'], ['1', 'Med bilde']].map(([k, l]) => `<button data-mkf="${k}" aria-selected="${(ui.mkF || '') === k}">${l}</button>`).join('')}</div>
   <ul class="markgrid">${vip ? tile(vip, 'vipps', 'Vipps mellom personer', vi, vi ? `<span class="mb img lg"><img src="${esc(vi)}" alt=""></span>` : `<span class="mb lg" style="--m:${MP[7]}">${svg(G.phone)}</span>`) : ''}${L.map(o => tile(o.t, o.b.chain ? 'chain' : 'shop', o.b.chain && o.k.size > 1 ? o.b.name : niceName(o.t), imgData(logoRef(o.t)), badge(o.t, 'lg'))).join('')}</ul>
-  <div class="section stack"><div class="section-head"><h2>Logoer og navn</h2><span class="muted small">${nOwn ? nOwn + ' bilder' : ''}</span></div><button class="btn block" data-logoexp>Last ned (.json)</button><label class="btn block" for="fileMarks">Hent fra fil</label></div>`;
+`;
 }
 function filterMarks() { const q = (ui.mkQ || '').trim().toUpperCase(), f = ui.mkF || ''; document.querySelectorAll('.markgrid li').forEach(l => { l.hidden = !(l.dataset.n.includes(q) && (!f || l.dataset.own === f)); }); }
-// Filen har bildene, hva de er koblet til, og hvilke butikker appen har samlet
-function logoFile() {
-  const g = new Map(); for (const t of S.tx) { const b = brandOf(t), k = b.person ? 'vipps' : b.id, o = g.get(k) || { nokkel: k, navn: b.person ? 'Vipps mellom personer' : b.name, type: b.person ? 'person' : b.chain ? 'kjede' : 'butikk', butikker: {}, }; const s = shopKey(t), r = logoRef(t); o.butikker[s] = { navn: niceName(t), logo: r && r !== '-' ? r : null, banktekst: [...new Set([...(o.butikker[s]?.banktekst || []), exactKey(t)])] }; g.set(k, o); }
-  return { app: 'budsjett-logoer', version: 2, exported: new Date().toISOString(), imgs: S.imgs || {}, logos: S.logos || {}, names: S.names || {}, namesExact: S.namesExact || {}, nameShop: S.nameShop || {},
-    single: S.tx.filter(t => t.logo || t.alias).map(t => ({ id: t.id, date: t.date, amount: t.amount, desc: t.desc, logo: t.logo, alias: t.alias })), grupper: [...g.values()] };
-}
-async function exportLogos() {
-  const name = `budsjett-logoer-${new Date().toISOString().slice(0, 10)}.json`, a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(logoFile())], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('Logoer og navn er lastet ned');
-}
-async function importLogos(f) {
-  let s; try { s = JSON.parse(await f.text()); } catch (e) { return toast('Kunne ikke lese filen'); }
-  if (!s.imgs || !s.logos) return toast('Filen inneholder ingen logoer');
-  mark(); for (const k of ['imgs', 'logos', 'names', 'namesExact', 'nameShop']) S[k] = { ...(S[k] || {}), ...(s[k] || {}) };
-  for (const x of s.single || (s.tx || []).filter(t => t.logo || t.alias)) { const t = txById(x.id); if (!t) continue; if (x.logo) t.logo = x.logo; if (x.alias) t.alias = x.alias; }
-  S.logoV = 2; resetCaches(); if (!save()) { S = JSON.parse(undoBuf); undoBuf = null; resetCaches(); save(); return toast('Ikke plass til bildene på telefonen'); }
-  render(); toast(`${Object.keys(s.imgs).length} bilder hentet`, true);
-}
 // Logoer på telefonen skal aldri forsvinne når data byttes ut
 function keepLogos() { const o = { notes: S.notes, adviser: S.adviser, voices: S.voices, logos: S.logos, imgs: S.imgs, v: S.logoV, one: S.tx.filter(t => t.logo).map(t => [t.id, t.logo]) }; return () => { migrateLogos(); if (o.adviser && !S.adviser) S.adviser = o.adviser; if (o.voices && !S.voices) S.voices = o.voices; if (o.notes) S.notes = { ...o.notes, ...(S.notes || {}) }; if (o.v !== 2) return; S.logos = { ...o.logos, ...S.logos }; S.imgs = { ...o.imgs, ...S.imgs }; const m = new Map(S.tx.map(t => [t.id, t])); for (const [id, l] of o.one) { const t = m.get(id); if (t && !t.logo) t.logo = l; } }; }
 const FIXED_MAINS = new Set(['bolig', 'finans', 'abonnement']);
@@ -2298,7 +2371,7 @@ function doneSheet() { if (ui.review) { render(); return nextReview(); } closeSh
 function emptyState() {
   return `<div class="empty"><h2>Ingen transaksjoner ennå</h2>
     <p class="muted">Last ned kontoutskriften som CSV fra nettbanken og importer den her. Alt lagres bare på denne enheten.</p>
-    <div class="stack" style="max-width:320px;margin:0 auto"><label class="btn primary block" for="fileCsv">Velg CSV-fil</label><button class="btn block" data-paste>Lim inn tekst i stedet</button></div></div>`;
+    <div class="stack" style="max-width:320px;margin:0 auto"><label class="btn primary block" for="fileCsv">Velg CSV-fil</label><button class="btn block" data-paste>Lim inn tekst i stedet</button>${S.imgs && Object.keys(S.imgs).length || S.adviser || Object.keys(S.nameShop || {}).length ? '<p class="okline" style="justify-content:center">Oppsettet er lagt inn</p>' : '<label class="btn block" for="fileSetup">Hent oppsettfil</label>'}</div></div>`;
 }
 
 function viewHome() {
@@ -3229,6 +3302,7 @@ function viewHelp() {
     ${h('Kommende store trekk', 'Regnet ut fra forrige trekk. Setter du av beløpet hver måned, har du pengene når regningen kommer.')}
     ${h('Bil', 'Verdien synker litt hver dag, regnet fra dagen du sist bekreftet den. Prosenten virker på det som er over laveste verdi, så fallet blir mindre med årene. Hvert halvår spør appen om den fortsatt stemmer.')}
     ${h('Tavla', 'Snitt per måned for de seks siste hele månedene. Alt rundes opp til nærmeste 500. Røde sedler er penger du bruker utover inntekten. Du kan også dra røde sedler fra Lån for å teste en ny utgift, eller levere dem tilbake dit. Alt som ikke passer i de andre postene, ligger under Annet. Boliglån ligger under Bolig og billån under Transport. Gjeld er studielån, kreditt og annen usikret gjeld. Flytter du sedler, endres bare tavla.')}
+    ${h('Oppsett', 'Oppsettfilen har logoer, navn, kategorier, sedler og rådgiver, men ingen transaksjoner, beløp, lån eller lønn. Betalinger mellom personer er aldri med. Sikkerhetskopien har alt og bør ikke deles.')}
     ${h('Lån', 'Saldoen du la inn, minus avdrag på betalinger etterpå. Oppgir ikke banken avdraget, regnes det som betaling minus renter.')}
     ${h('Buffer', 'Hvor mange måneder pengene på brukskontoen varer med vanlig forbruk.')}
     ${h('Lønnsslipp', 'PDF-en leses på telefonen, og kan ha én slipp eller mange. Bare tallene lagres, og de må gå opp før slippen legges inn.')}
@@ -3481,7 +3555,7 @@ window.addEventListener('popstate', e => {
 });
 // Hovedfaner: bytte fane legger ikke til steg i historikken. Historikken bygges på nytt
 // for fanen du går til, så tilbake-bevegelsen bare går opp i lagene i den fanen.
-const MAIN_TABS = ['hjem', 'oversikt', 'tx', 'formue'], PARENT = { budsjett: 'oversikt', avtaler: 'oversikt', inntekt: 'oversikt', snitt: 'oversikt', plan: 'hjem', data: 'hjem', innst: 'hjem', kopi: 'hjem', merker: 'hjem', navn: 'hjem', regler: 'hjem', slettet: 'hjem', tavle: 'hjem', sedler: 'hjem', hjelp: 'hjem' };
+const MAIN_TABS = ['hjem', 'oversikt', 'tx', 'formue'], PARENT = { budsjett: 'oversikt', avtaler: 'oversikt', inntekt: 'oversikt', snitt: 'oversikt', plan: 'hjem', data: 'hjem', innst: 'hjem', kopi: 'hjem', merker: 'hjem', navn: 'hjem', regler: 'hjem', slettet: 'hjem', tavle: 'hjem', oppsett: 'hjem', oppsettvalg: 'hjem', sedler: 'hjem', hjelp: 'hjem' };
 function layersFor() {
   const cur = navState(), base = { ...cur, mode: null, drill: null, avgDrill: null, cat: null }, L = [base];
   if (cur.tab === 'oversikt') {
@@ -3640,7 +3714,7 @@ async function restoreBackup(f) {
     mark();
     if (!confirm(`Erstatte dagens data med ${s.tx.length} transaksjoner fra sikkerhetskopien?`)) return;
     const kl = keepLogos();
-    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, seen: s.seen, logoV: s.logoV, nameShop: s.nameShop || {}, buckets: s.buckets || {}, plan: s.plan || null };
+    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, seen: s.seen, setupPick: s.setupPick, logoV: s.logoV, nameShop: s.nameShop || {}, buckets: s.buckets || {}, plan: s.plan || null };
     migrate(); resetCaches(); kl(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet', true);
   } catch (e) { toast(e.message); }
 }
@@ -3653,7 +3727,7 @@ function toast(msg, undo) {
   el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), undo ? 6000 : 3200);
 }
 
-const TITLES = { hjem: 'Hjem', plan: 'Nødvendig og valgfritt', merker: 'Logoer', navn: 'Egne navn', regler: 'Lærte kategorier', slettet: 'Slettede transaksjoner', tavle: 'Tavla', sedler: 'Sedler og rådgiver', kopi: 'Sikkerhetskopi', oversikt: 'Innsikt', snitt: 'Innsikt', tx: 'Aktivitet', avtaler: 'Innsikt', budsjett: 'Innsikt', formue: 'Formue', data: 'Importer', innst: 'Innstillinger', hjelp: 'Slik regner appen', inntekt: 'Innsikt' };
+const TITLES = { hjem: 'Hjem', plan: 'Nødvendig og valgfritt', merker: 'Logoer', navn: 'Egne navn', regler: 'Lærte kategorier', slettet: 'Slettede transaksjoner', tavle: 'Tavla', oppsett: 'Oppsett', oppsettvalg: 'Butikker i filen', sedler: 'Sedler og rådgiver', kopi: 'Sikkerhetskopi', oversikt: 'Innsikt', snitt: 'Innsikt', tx: 'Aktivitet', avtaler: 'Innsikt', budsjett: 'Innsikt', formue: 'Formue', data: 'Importer', innst: 'Innstillinger', hjelp: 'Slik regner appen', inntekt: 'Innsikt' };
 function menuAlert() {
   if (!S.tx.length) return false;
   const bAge = daysSince(S.lastBackup);
@@ -3666,7 +3740,7 @@ function appBar() {
 }
 function render() {
   if (!ui.period || (ui.period !== '12m' && !ui.period.startsWith('r:') && !monthsInData().includes(ui.period))) ui.period = monthsInData().at(-1) || null;
-  const v = { hjem: viewStart, plan: viewPlan, merker: viewMarks, navn: viewNames, regler: viewRules, slettet: viewTrash, tavle: viewBoard, sedler: viewNotes, kopi: viewBackup, oversikt: viewHome, snitt: viewHome, tx: viewTx, budsjett: viewBudget, formue: viewWealth, avtaler: viewDeals, data: viewData, innst: viewSettings, hjelp: viewHelp, inntekt: viewIncome }[ui.tab];
+  const v = { hjem: viewStart, plan: viewPlan, merker: viewMarks, navn: viewNames, regler: viewRules, slettet: viewTrash, oppsett: viewSetup, oppsettvalg: viewSetupPick, tavle: viewBoard, sedler: viewNotes, kopi: viewBackup, oversikt: viewHome, snitt: viewHome, tx: viewTx, budsjett: viewBudget, formue: viewWealth, avtaler: viewDeals, data: viewData, innst: viewSettings, hjelp: viewHelp, inntekt: viewIncome }[ui.tab];
   const cs = document.querySelector('.chips')?.scrollLeft;
   document.getElementById('app').innerHTML = ui.tab === 'hjem' ? v() : (syncHistory(), appBar() + (HUB_TABS.includes(ui.tab) && S.tx.length ? hubBar() : '') + v());
   document.body.classList.toggle('onboard', ui.tab === 'tavle' && !!completeMonths().length);
@@ -3685,7 +3759,7 @@ document.addEventListener('click', e => {
   const d = el.dataset;
   if ('undoimport' in d) {
     const p = prevImport(); if (!p || !confirm(`Gå tilbake til slik appen var før importen ${shortDate(p.at.slice(0, 10))}? Endringer du har gjort etterpå, forsvinner.`)) return;
-    mark(); const kl = keepLogos(); S = JSON.parse(p.json); resetCaches(); kl(); if (!S.payslips) S.payslips = {}; try { localStorage.removeItem(LS + '.prev'); } catch (e2) {}
+    mark(); const kl = keepLogos(), cur = S; S = JSON.parse(p.json); for (const k of ['rules', 'names', 'namesExact', 'nameShop', 'buckets', 'setupPick']) if (cur[k]) S[k] = cur[k]; resetCaches(); kl(); if (!S.payslips) S.payslips = {}; try { localStorage.removeItem(LS + '.prev'); } catch (e2) {}
     resetCaches(); save(); render(); return toast('Importen er angret', true);
   }
   if ('undo' in d) { if (!undoBuf) return; S = JSON.parse(undoBuf); undoBuf = null; ui.review = null; resetCaches(); save(); if (ui.sheet) closeSheet(); render(); return toast('Angret'); }
@@ -3721,7 +3795,8 @@ document.addEventListener('click', e => {
   if ('cropok' in d) return cropDone();
   if ('cropno' in d) { ui.crop = null; return drawMark(); }
   if ('mkf' in d) { ui.mkF = d.mkf; document.querySelectorAll('[data-mkf]').forEach(b => b.setAttribute('aria-selected', b.dataset.mkf === ui.mkF)); return filterMarks(); }
-  if ('logoexp' in d) return exportLogos();
+  if ('setupsave' in d) { saveFile(`budsjett-oppsett-${today()}.json`, setupFile()); return toast('Oppsettfilen er lagret'); }
+  if (d.setupadd) return addSetup(d.setupadd);
   if (d.themeSet) return setTheme(d.themeSet);
   if ('swipe' in d) { delete S.settings.swipeFlip; S.settings.swipeBack = d.swipe; save(); return render(); }
   if (d.tab === 'oversikt' && el.closest('.hero')) { ui.mode = 'month'; ui.drill = null; }
@@ -3859,7 +3934,9 @@ document.addEventListener('change', e => {
   if (el.name === 'rnScope' && ui.ed) { ui.ed.scope = el.value; const i = document.getElementById('rnName'); if (i) i.disabled = el.value === 'vipps'; return; }
   if (el.id === 'fileAdv' && el.files[0]) { setAdviser(el.files[0]); el.value = ''; }
   if (el.dataset.notefile && el.files[0]) { setNote(el.dataset.notefile, el.files[0]); el.value = ''; }
-  if (el.id === 'fileMarks' && el.files[0]) { importLogos(el.files[0]); el.value = ''; }
+  if (el.dataset.setup) { const o = S.settings.setupOff = { ...(S.settings.setupOff || {}) }; if (el.checked) delete o[el.dataset.setup]; else o[el.dataset.setup] = true; return void save(); }
+  if (el.dataset.setuppick) { (S.setupPick = S.setupPick || {})[el.dataset.setuppick] = el.checked; return void save(); }
+  if (el.id === 'fileSetup' && el.files[0]) { openSetup(el.files[0]); el.value = ''; }
   if (el.id === 'fileLogo' && el.files[0]) { setLogo(el.files[0]); el.value = ''; }
   if (el.id === 'fileCsv' && el.files.length) { importFiles([...el.files]); el.value = ''; }
   if (el.id === 'filePdf' && el.files.length) { importPayslips([...el.files]); el.value = ''; }
