@@ -1066,7 +1066,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.v1';
-const APP_VERSION = '2026-12-25f';
+const APP_VERSION = '2026-12-25g';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -3601,14 +3601,14 @@ function isSalary(t) {
 function lkRowsOut(p, q) {
   const day = realDate(p), fits = x => (Math.abs(x.amount + p.amount) < .01 ? 2 : 0) + (sameParty(x, p) ? 2 : 0);
   const hit = x => !q || `${niceName(x)} ${Math.round(x.amount)} ${noteOf(x)} ${x.memo || ''}`.toLowerCase().includes(q);
-  const rows = S.tx.filter(x => x.amount > 0 && !isSalary(x) && (!x.link || x.link === p.id) && hit(x))
+  const rows = S.tx.filter(x => x.amount > 0 && !isSalary(x) && (q || ui.lkSel.has(x.id) || !x.link || x.link === p.id) && hit(x))
     .map(x => ({ x, d: dayDiff(realDate(x), day) }))
     .filter(o => q || ui.lkSel.has(o.x.id) || (isPersonTransfer(o.x) ? o.d >= -10 && o.d <= 45 : o.d >= -45 && o.d <= 120 && o.x.amount <= -p.amount * 1.05))
     .sort((a, b) => ui.lkSel.has(b.x.id) - ui.lkSel.has(a.x.id) || fits(b.x) - fits(a.x) || Math.abs(a.d) - Math.abs(b.d)).slice(0, 30);
   if (!rows.length) return `<li class="muted small" style="padding:14px">Ingen innbetalinger funnet${q ? '' : ' i nærheten av kjøpsdatoen. Prøv å søke på navn eller beløp.'}</li>`;
-  return rows.map(({ x, d }) => { const note = noteOf(x);
+  return rows.map(({ x, d }) => { const note = noteOf(x), at = x.link && x.link !== p.id ? txById(x.link) : null; // koblet til et annet kjøp: kan flyttes hit
     return `<li><label class="check lkrow"><input type="checkbox" data-lkchk value="${esc(x.id)}" ${ui.lkSel.has(x.id) ? 'checked' : ''}><span><b>${esc(niceName(x).replace(/^Vipps fra /, ''))}</b> ${kr(x.amount)}<br>
-      <span class="muted small">${shortDate(realDate(x))}${note ? ` · «${esc(note)}»` : ''} · ${d >= 0 ? `${d} dager etter kjøpet` : `${-d} dager før kjøpet`}</span></span></label></li>`; }).join('');
+      <span class="muted small">${shortDate(realDate(x))}${note ? ` · «${esc(note)}»` : ''} · ${d >= 0 ? `${d} dager etter kjøpet` : `${-d} dager før kjøpet`}${at ? `<br>Koblet til ${esc(niceName(at))} ${kr(at.amount)}, flyttes hit` : ''}</span></span></label></li>`; }).join('');
 }
 function lkSum() {
   const el = document.getElementById('lkSum'); if (!el || ui.lkMode !== 'out') return;
