@@ -1,6 +1,6 @@
 // Budsjett service worker: appen virker uten nett.
 // Selve appen hentes fra nett når mulig (så oppdateringer kommer med), ellers fra lagret kopi.
-const CACHE = 'budsjett-v7';
+const CACHE = 'budsjett-v8';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-mono-512.png'];
 
 self.addEventListener('install', e => {
@@ -13,6 +13,10 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // Versjonssjekken skal alltid til nettet, og andre nettsteder enn skrifttypene lagres ikke
+  const vert = new URL(req.url).hostname;
+  if (req.mode !== 'navigate' && (req.cache === 'reload' || req.cache === 'no-store')) return;
+  if (vert !== self.location.hostname && !/^fonts\.(googleapis|gstatic)\.com$/.test(vert)) return;
   if (req.mode === 'navigate') {
     // Nett først for selve appen, lagret kopi hvis offline
     // cache: 'no-store' hopper over nettleserens mellomlager, så en ny versjon fra GitHub kommer med en gang
