@@ -583,6 +583,8 @@ main.nyside.tone{box-shadow:none}
 html{scrollbar-width:none} html::-webkit-scrollbar{display:none}
 .list>li.flytter,.acts>li.flytter{position:relative; background:var(--surface)} .donut g circle{pointer-events:none}
 .wtopp.inn.aar{padding-bottom:16px; background:linear-gradient(135deg,#3A2A24 0%,#80552F 62%,#C08C48 100%)}
+.kvst{display:block; margin:18px 0 26px} .kvst i{transition:width .5s} .kvnavn{flex:1; min-width:0; min-height:38px; padding:0 10px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font:inherit}
+label.kobk{cursor:pointer; display:inline-flex; align-items:center}
 </style>
 </head>
 <body>
@@ -601,7 +603,8 @@ html{scrollbar-width:none} html::-webkit-scrollbar{display:none}
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileCsv" class="vh" accept=".csv,text/csv,text/comma-separated-values,text/plain,*/*" multiple tabindex="-1">
 <input type="file" id="fileBred" class="vh" accept="image/*,.svg,image/svg+xml" tabindex="-1">
-<input type="file" id="fileKv" class="vh" accept=".json,application/json,*/*" multiple tabindex="-1">
+<input type="file" id="fileKvBilde" class="vh" accept="image/*" multiple tabindex="-1">
+<input type="file" id="fileKv" class="vh" accept=".pdf,application/pdf,.json,application/json,*/*" multiple tabindex="-1">
 <input type="file" id="filePdf" class="vh" accept="application/pdf,.pdf" multiple tabindex="-1">
 <input type="file" id="fileLogo" class="vh" accept="image/*,.svg,image/svg+xml" tabindex="-1">
 <input type="file" id="fileSetup" class="vh" accept=".json,application/json,*/*" tabindex="-1">
@@ -1123,7 +1126,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.prove', LS_EKTE = 'budsjett.v1', inApp = typeof BudsjettApp === 'object', IKKE_KOPI = inApp ? [] : ['notes', 'adviser', 'voices']; // prøven har sin egen kopi
-const APP_VERSION = 'Prøve 13 (2026-12-25h)';
+const APP_VERSION = 'Prøve 15 (2026-12-25h)';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -3129,6 +3132,8 @@ async function pdfLines(buf) {
     objs.set(+m[1], o);
   }
   const data = async o => o.b <= o.a ? '' : /FlateDecode/.test(o.dict) ? inflate(u8.subarray(o.a, o.b)) : bin.slice(o.a, o.b);
+  // Nyere PDF-er pakker sider og skrifter i komprimerte objektsamlinger
+  for (const o of [...objs.values()]) if (o.b && /\/Type\s*\/ObjStm\b/.test(o.dict)) { const s = await data(o), first = +(o.dict.match(/\/First (\d+)/) || [])[1], h = s.slice(0, first).trim().split(/\s+/).map(Number); for (let i = 0; i + 1 < h.length; i += 2) if (!objs.has(h[i])) objs.set(h[i], { dict: s.slice(first + h[i + 1], i + 3 < h.length ? first + h[i + 3] : undefined) }); }
   const cmaps = new Map(), hex = h => (h.replace(/\s/g, '').match(/.{1,4}/g) || []).map(x => String.fromCharCode(parseInt(x, 16))).join('');
   const cmap = async n => {
     if (cmaps.has(n)) return cmaps.get(n);
@@ -4009,11 +4014,22 @@ document.addEventListener('click', e => {
 // ===== Kvitteringer: varer, nødvendig/kos og næring =====
 // Næring per 100 g innkjøpt vare (skall og bein er trukket fra): kcal, protein, karbohydrat, tilsatt sukker, fett, mettet fett, fiber.
 // Kilde: Matvaretabellen, Mattilsynet. Tre typer som ikke står der, er anslag.
-const NAERING = {"01.020":[112.0,3.4,17.7,13.0,2.8,1.8,1.0],"01.331":[254.0,4.3,27.9,21.9,13.7,7.7,0.7],"01.240":[280.0,3.6,31.3,18.5,15.5,9.8,0.8],"01.018":[178.0,3.8,20.0,13.9,9.2,5.8,0.0],"01.023":[148.0,2.8,15.4,11.2,8.3,5.3,0.2],"01.280":[50.0,4.0,4.6,0.0,1.3,0.8,2.0],"01.078":[129.0,3.0,16.0,10.1,5.8,3.7,0.4],"12.011":[268.0,2.3,62.0,59.6,1.2,0.6,0.0],"05.154":[466.0,8.6,53.5,5.6,23.4,12.1,4.0],"05.078":[480.0,5.9,65.3,30.3,21.2,12.5,2.0],"05.150":[482.0,7.0,64.6,28.0,21.3,10.3,2.0],"05.077":[420.0,10.1,62.4,12.9,12.9,2.0,7.0],"05.317":[464.0,3.3,59.1,46.1,23.4,8.9,2.0],"05.187":[339.0,8.1,52.8,13.8,10.0,4.1,3.0],"05.199":[423.0,7.7,45.0,15.8,23.1,11.0,2.0],"05.118":[388.0,6.8,37.2,17.0,23.2,8.8,2.0],"05.207":[354.0,7.7,55.8,9.2,10.2,3.2,4.0],"05.217":[353.0,8.1,52.8,10.1,11.3,3.5,4.0],"05.108":[347.0,4.3,59.5,45.3,9.9,4.2,1.0],"09.106":[369.0,3.8,88.5,61.8,0.0,0.0,0.0],"09.134":[544.0,5.1,60.7,50.0,31.2,19.5,0.0],"09.018":[470.0,9.1,51.9,44.0,24.3,11.2,4.0],"09.159":[498.0,7.5,52.2,30.3,28.2,9.2,3.0],"09.102":[529.0,7.8,54.2,39.8,30.4,16.4,3.0],"09.116":[522.0,9.1,51.8,44.0,30.3,16.2,3.0],"09.012":[386.0,4.5,83.3,80.0,2.5,1.5,6.0],"01.008":[62.0,4.0,8.5,4.1,1.2,0.8,0.3],"01.127":[48.0,4.0,5.9,2.9,0.8,0.5,0.4],"09.017":[541.0,8.1,53.1,45.0,32.3,19.9,3.0],"popkorn":[470,8,50,0,24,8,10],"12.014":[384.0,11.5,68.7,2.0,5.7,0.5,6.0],"06.558":[623.0,26.7,9.5,0.0,51.0,7.8,10.0],"12.017":[475.0,7.4,57.4,0.0,22.5,2.0,7.0],"06.007":[502.0,6.1,50.5,0.0,29.3,3.0,6.0],"13.047":[0.0,0.0,0.0,0.0,0.0,0.0,0.0],"13.045":[42.0,0.0,10.6,10.6,0.0,0.0,0.0],"06.571":[42.0,0.0,10.2,0.0,0.1,0.0,0.3],"06.568":[43.0,0.6,9.6,0.0,0.2,0.0,0.0],"13.033":[0.0,0.0,0.0,0.0,0.0,0.0,0.0],"01.212":[278.0,6.0,2.7,0.0,27.0,17.1,0.0],"13.009":[1.0,0.1,0.0,0.0,0.0,0.0,0.0],"13.010":[0.0,0.1,0.0,0.0,0.0,0.0,0.0],"09.150":[218.0,13.4,24.0,0.0,7.0,3.3,3.0],"05.062":[252.0,8.4,45.1,0.0,3.4,0.4,3.0],"10.034":[70.0,1.3,12.4,1.2,1.5,0.2,1.0],"05.381":[260.0,8.5,44.8,0.0,4.8,1.3,2.0],"03.242":[153.0,27.7,0.0,0.0,4.7,1.3,0.0],"04.352":[180.0,11.1,15.5,0.0,7.9,0.6,1.0],"06.001":[44.8,1.2,9.3,0.0,0.1,0.0,0.8],"05.061":[300.0,7.9,48.0,4.9,7.9,0.7,3.0],"05.063":[302.0,7.8,48.7,6.2,7.8,0.7,3.0],"05.186":[257.0,8.9,43.1,0.0,4.6,0.5,4.0],"05.215":[289.0,8.4,48.7,0.0,5.3,1.6,7.0],"05.216":[272.0,9.1,50.0,0.0,3.2,1.0,4.0],"05.360":[232.0,7.1,45.5,0.0,1.5,0.2,4.0],"05.248":[305.0,4.8,60.9,0.0,3.7,0.4,5.0],"05.284":[240.0,8.4,42.9,0.0,2.9,0.3,4.0],"04.057":[31.5,6.3,0.0,0.0,0.7,0.1,0.0],"04.220":[223.0,19.9,0.0,0.0,15.9,2.3,0.0],"04.110":[39.0,9.7,0.0,0.0,0.0,0.0,0.0],"04.097":[257.0,13.2,3.2,0.7,21.0,3.8,1.0],"03.397":[197.0,19.4,0.0,0.0,13.2,6.4,0.0],"03.132":[160.0,20.1,0.0,0.0,8.9,4.2,0.0],"03.058":[134.0,21.8,0.0,0.0,5.2,2.5,0.0],"03.066":[118.0,22.5,0.0,0.0,3.1,1.4,0.0],"03.083":[171.0,15.2,0.1,0.0,12.3,4.4,0.0],"03.090":[308.8,15.5,0.1,0.0,27.3,10.0,0.0],"03.512":[262.0,31.1,0.3,0.3,15.1,4.3,0.0],"03.106":[95.0,16.7,0.7,0.7,2.8,1.0,0.0],"03.363":[360.0,20.7,3.4,0.0,29.1,11.3,1.0],"03.144":[217.0,10.4,1.9,0.0,18.5,6.5,0.6],"03.007":[127.8,16.6,0.0,0.0,6.8,2.1,0.0],"03.205":[111.0,23.0,0.0,0.0,2.1,0.5,0.0],"03.476":[131.0,22.0,0.0,0.0,4.7,2.2,0.0],"08.254":[728.0,3.0,0.5,0.0,79.4,9.2,0.1],"02.001":[131.1,11.4,0.3,0.0,9.4,2.6,0.0],"01.272":[60.0,4.0,3.0,0.0,3.5,2.2,0.0],"01.001":[63.0,3.4,4.5,0.0,3.5,2.2,0.0],"01.118":[43.0,4.0,4.5,0.0,1.0,0.6,0.0],"01.015":[353.0,2.0,2.9,0.0,37.0,23.4,0.0],"drommelett":[85,4,5,0,5,3.2,0],"01.087":[189.0,3.0,3.7,0.0,18.0,11.4,0.0],"01.086":[335.0,2.0,2.9,0.0,35.0,22.2,0.0],"01.297":[213.0,15.6,0.4,0.0,16.6,10.6,0.0],"01.200":[414.0,31.1,0.0,0.0,32.2,20.7,0.0],"01.269":[281.0,6.1,2.7,0.0,27.3,18.0,0.0],"01.185":[348.0,26.9,0.0,0.0,26.7,16.9,0.0],"01.275":[68.0,4.0,5.3,0.0,3.4,2.2,0.0],"08.103":[381.0,4.4,0.9,0.0,40.0,11.0,0.0],"08.212":[679.0,0.5,0.5,0.0,75.0,30.0,0.0],"06.010":[8.7,0.8,1.3,0.0,0.0,0.0,0.4],"ketchupu":[45,1.5,7,0,0.2,0,2],"06.081":[24.0,0.8,4.0,0.0,0.2,0.0,1.0],"06.080":[84.0,4.8,14.5,0.0,0.2,0.0,2.0],"06.079":[110.0,1.0,23.6,15.2,0.4,0.1,4.0],"06.752":[17.0,0.6,2.5,0.0,0.2,0.0,1.0],"06.048":[22.1,0.7,3.6,0.0,0.2,0.1,1.7],"06.038":[83.7,6.2,12.9,0.0,0.5,0.1,1.6],"06.113":[22.1,1.7,2.2,0.0,0.2,0.0,2.9],"06.042":[27.9,0.9,4.1,0.0,0.0,0.0,3.7],"06.524":[141.3,1.3,0.3,0.0,14.5,2.5,2.2],"06.015":[21.1,0.7,2.0,0.0,0.1,0.0,4.9],"06.036":[22.2,0.0,4.7,0.0,0.0,0.0,1.8],"06.100":[25.0,3.3,0.0,0.0,0.7,0.1,3.0],"06.059":[11.0,0.9,1.7,0.0,0.0,0.0,0.6],"06.004":[65.6,1.6,14.0,0.0,0.1,0.0,1.6],"06.736":[88.0,2.6,15.4,0.0,1.1,0.2,3.0],"06.115":[25.6,1.4,3.9,0.0,0.3,0.0,1.5],"06.050":[21.1,2.0,1.1,0.0,0.3,0.0,3.3],"06.133":[73.0,6.1,6.7,0.0,0.7,0.1,8.0],"06.052":[24.1,1.2,3.2,0.0,0.0,0.0,3.3],"06.603":[12.6,0.5,1.3,0.0,0.1,0.0,2.2],"06.550":[12.2,0.6,1.3,0.0,0.2,0.0,1.6],"06.520":[32.0,0.7,6.4,0.0,0.1,0.0,1.6],"06.848":[49.5,0.0,11.1,0.0,0.0,0.0,2.7],"06.525":[58.1,0.7,13.0,0.0,0.1,0.1,1.3],"06.756":[65.3,0.7,14.6,0.0,0.2,0.1,1.0],"06.504":[33.3,0.5,6.5,0.0,0.2,0.0,2.0],"06.667":[61.0,0.3,12.5,0.0,0.3,0.0,3.0],"06.503":[29.0,1.1,3.2,0.0,0.4,0.0,4.0],"06.672":[155.0,1.6,1.0,0.0,15.5,2.7,3.0],"06.149":[27.0,1.9,4.0,0.0,0.1,0.0,2.0],"06.202":[25.0,0.6,2.6,0.0,0.9,0.1,2.0],"08.126":[296.0,1.6,12.8,12.6,26.5,3.3,0.2],"08.009":[705.0,1.0,2.0,2.0,77.0,5.0,0.0],"05.016":[347.0,11.9,69.8,0.0,1.3,0.1,4.0],"05.015":[355.0,0.0,88.8,0.0,0.0,0.0,0.0],"05.022":[347.0,7.7,75.7,0.0,1.2,0.2,1.0],"05.010":[343.0,12.1,68.1,0.0,1.4,0.2,5.0],"05.003":[369.0,14.1,57.2,0.0,6.7,1.0,12.0],"09.002":[400.0,0.0,100.0,100.0,0.0,0.0,0.0]};
+const NAERING = {"12.017":[475.0,7.4,57.4,0.0,22.5,2.0,7.0],"03.007":[127.8,16.6,0.0,0.0,6.8,2.1,0.0],"03.205":[111.0,23.0,0.0,0.0,2.1,0.5,0.0],"06.001":[44.8,1.2,9.3,0.0,0.1,0.0,0.8],"01.127":[48.0,4.0,5.9,2.9,0.8,0.5,0.4],"09.116":[522.0,9.1,51.8,44.0,30.3,16.2,3.0],"09.106":[369.0,3.8,88.5,61.8,0.0,0.0,0.0],"09.017":[541.0,8.1,53.1,45.0,32.3,19.9,3.0],"05.150":[482.0,7.0,64.6,28.0,21.3,10.3,2.0],"01.015":[353.0,2.0,2.9,0.0,37.0,23.4,0.0],"01.020":[112.0,3.4,17.7,13.0,2.8,1.8,1.0],"01.331":[254.0,4.3,27.9,21.9,13.7,7.7,0.7],"01.240":[280.0,3.6,31.3,18.5,15.5,9.8,0.8],"01.018":[178.0,3.8,20.0,13.9,9.2,5.8,0.0],"01.023":[148.0,2.8,15.4,11.2,8.3,5.3,0.2],"01.280":[50.0,4.0,4.6,0.0,1.3,0.8,2.0],"01.078":[129.0,3.0,16.0,10.1,5.8,3.7,0.4],"12.011":[268.0,2.3,62.0,59.6,1.2,0.6,0.0],"05.154":[466.0,8.6,53.5,5.6,23.4,12.1,4.0],"05.078":[480.0,5.9,65.3,30.3,21.2,12.5,2.0],"05.077":[420.0,10.1,62.4,12.9,12.9,2.0,7.0],"05.317":[464.0,3.3,59.1,46.1,23.4,8.9,2.0],"05.187":[339.0,8.1,52.8,13.8,10.0,4.1,3.0],"05.199":[423.0,7.7,45.0,15.8,23.1,11.0,2.0],"05.118":[388.0,6.8,37.2,17.0,23.2,8.8,2.0],"05.207":[354.0,7.7,55.8,9.2,10.2,3.2,4.0],"05.217":[353.0,8.1,52.8,10.1,11.3,3.5,4.0],"05.108":[347.0,4.3,59.5,45.3,9.9,4.2,1.0],"09.134":[544.0,5.1,60.7,50.0,31.2,19.5,0.0],"09.018":[470.0,9.1,51.9,44.0,24.3,11.2,4.0],"09.159":[498.0,7.5,52.2,30.3,28.2,9.2,3.0],"09.102":[529.0,7.8,54.2,39.8,30.4,16.4,3.0],"09.012":[386.0,4.5,83.3,80.0,2.5,1.5,6.0],"01.008":[62.0,4.0,8.5,4.1,1.2,0.8,0.3],"popkorn":[470,8,50,0,24,8,10],"12.014":[384.0,11.5,68.7,2.0,5.7,0.5,6.0],"06.558":[623.0,26.7,9.5,0.0,51.0,7.8,10.0],"06.007":[502.0,6.1,50.5,0.0,29.3,3.0,6.0],"13.047":[0.0,0.0,0.0,0.0,0.0,0.0,0.0],"13.045":[42.0,0.0,10.6,10.6,0.0,0.0,0.0],"06.571":[42.0,0.0,10.2,0.0,0.1,0.0,0.3],"06.568":[43.0,0.6,9.6,0.0,0.2,0.0,0.0],"13.033":[0.0,0.0,0.0,0.0,0.0,0.0,0.0],"01.212":[278.0,6.0,2.7,0.0,27.0,17.1,0.0],"13.009":[1.0,0.1,0.0,0.0,0.0,0.0,0.0],"13.010":[0.0,0.1,0.0,0.0,0.0,0.0,0.0],"09.150":[218.0,13.4,24.0,0.0,7.0,3.3,3.0],"05.062":[252.0,8.4,45.1,0.0,3.4,0.4,3.0],"10.034":[70.0,1.3,12.4,1.2,1.5,0.2,1.0],"05.381":[260.0,8.5,44.8,0.0,4.8,1.3,2.0],"03.242":[153.0,27.7,0.0,0.0,4.7,1.3,0.0],"04.352":[180.0,11.1,15.5,0.0,7.9,0.6,1.0],"05.061":[300.0,7.9,48.0,4.9,7.9,0.7,3.0],"05.063":[302.0,7.8,48.7,6.2,7.8,0.7,3.0],"05.186":[257.0,8.9,43.1,0.0,4.6,0.5,4.0],"05.215":[289.0,8.4,48.7,0.0,5.3,1.6,7.0],"05.216":[272.0,9.1,50.0,0.0,3.2,1.0,4.0],"05.360":[232.0,7.1,45.5,0.0,1.5,0.2,4.0],"05.248":[305.0,4.8,60.9,0.0,3.7,0.4,5.0],"05.284":[240.0,8.4,42.9,0.0,2.9,0.3,4.0],"04.057":[31.5,6.3,0.0,0.0,0.7,0.1,0.0],"04.220":[223.0,19.9,0.0,0.0,15.9,2.3,0.0],"04.110":[39.0,9.7,0.0,0.0,0.0,0.0,0.0],"04.097":[257.0,13.2,3.2,0.7,21.0,3.8,1.0],"03.397":[197.0,19.4,0.0,0.0,13.2,6.4,0.0],"03.132":[160.0,20.1,0.0,0.0,8.9,4.2,0.0],"03.058":[134.0,21.8,0.0,0.0,5.2,2.5,0.0],"03.066":[118.0,22.5,0.0,0.0,3.1,1.4,0.0],"03.083":[171.0,15.2,0.1,0.0,12.3,4.4,0.0],"03.090":[308.8,15.5,0.1,0.0,27.3,10.0,0.0],"03.512":[262.0,31.1,0.3,0.3,15.1,4.3,0.0],"03.106":[95.0,16.7,0.7,0.7,2.8,1.0,0.0],"03.363":[360.0,20.7,3.4,0.0,29.1,11.3,1.0],"03.144":[217.0,10.4,1.9,0.0,18.5,6.5,0.6],"03.476":[131.0,22.0,0.0,0.0,4.7,2.2,0.0],"08.254":[728.0,3.0,0.5,0.0,79.4,9.2,0.1],"02.001":[131.1,11.4,0.3,0.0,9.4,2.6,0.0],"01.272":[60.0,4.0,3.0,0.0,3.5,2.2,0.0],"01.001":[63.0,3.4,4.5,0.0,3.5,2.2,0.0],"01.118":[43.0,4.0,4.5,0.0,1.0,0.6,0.0],"drommelett":[85,4,5,0,5,3.2,0],"01.087":[189.0,3.0,3.7,0.0,18.0,11.4,0.0],"01.086":[335.0,2.0,2.9,0.0,35.0,22.2,0.0],"01.297":[213.0,15.6,0.4,0.0,16.6,10.6,0.0],"01.200":[414.0,31.1,0.0,0.0,32.2,20.7,0.0],"01.269":[281.0,6.1,2.7,0.0,27.3,18.0,0.0],"01.185":[348.0,26.9,0.0,0.0,26.7,16.9,0.0],"01.275":[68.0,4.0,5.3,0.0,3.4,2.2,0.0],"08.103":[381.0,4.4,0.9,0.0,40.0,11.0,0.0],"08.212":[679.0,0.5,0.5,0.0,75.0,30.0,0.0],"06.010":[8.7,0.8,1.3,0.0,0.0,0.0,0.4],"ketchupu":[45,1.5,7,0,0.2,0,2],"06.081":[24.0,0.8,4.0,0.0,0.2,0.0,1.0],"06.080":[84.0,4.8,14.5,0.0,0.2,0.0,2.0],"06.079":[110.0,1.0,23.6,15.2,0.4,0.1,4.0],"06.752":[17.0,0.6,2.5,0.0,0.2,0.0,1.0],"06.048":[22.1,0.7,3.6,0.0,0.2,0.1,1.7],"06.038":[83.7,6.2,12.9,0.0,0.5,0.1,1.6],"06.113":[22.1,1.7,2.2,0.0,0.2,0.0,2.9],"06.042":[27.9,0.9,4.1,0.0,0.0,0.0,3.7],"06.524":[141.3,1.3,0.3,0.0,14.5,2.5,2.2],"06.015":[21.1,0.7,2.0,0.0,0.1,0.0,4.9],"06.036":[22.2,0.0,4.7,0.0,0.0,0.0,1.8],"06.100":[25.0,3.3,0.0,0.0,0.7,0.1,3.0],"06.059":[11.0,0.9,1.7,0.0,0.0,0.0,0.6],"06.004":[65.6,1.6,14.0,0.0,0.1,0.0,1.6],"06.736":[88.0,2.6,15.4,0.0,1.1,0.2,3.0],"06.115":[25.6,1.4,3.9,0.0,0.3,0.0,1.5],"06.050":[21.1,2.0,1.1,0.0,0.3,0.0,3.3],"06.133":[73.0,6.1,6.7,0.0,0.7,0.1,8.0],"06.052":[24.1,1.2,3.2,0.0,0.0,0.0,3.3],"06.603":[12.6,0.5,1.3,0.0,0.1,0.0,2.2],"06.550":[12.2,0.6,1.3,0.0,0.2,0.0,1.6],"06.520":[32.0,0.7,6.4,0.0,0.1,0.0,1.6],"06.848":[49.5,0.0,11.1,0.0,0.0,0.0,2.7],"06.525":[58.1,0.7,13.0,0.0,0.1,0.1,1.3],"06.756":[65.3,0.7,14.6,0.0,0.2,0.1,1.0],"06.504":[33.3,0.5,6.5,0.0,0.2,0.0,2.0],"06.667":[61.0,0.3,12.5,0.0,0.3,0.0,3.0],"06.503":[29.0,1.1,3.2,0.0,0.4,0.0,4.0],"06.672":[155.0,1.6,1.0,0.0,15.5,2.7,3.0],"06.149":[27.0,1.9,4.0,0.0,0.1,0.0,2.0],"06.202":[25.0,0.6,2.6,0.0,0.9,0.1,2.0],"08.126":[296.0,1.6,12.8,12.6,26.5,3.3,0.2],"08.009":[705.0,1.0,2.0,2.0,77.0,5.0,0.0],"05.016":[347.0,11.9,69.8,0.0,1.3,0.1,4.0],"05.015":[355.0,0.0,88.8,0.0,0.0,0.0,0.0],"05.022":[347.0,7.7,75.7,0.0,1.2,0.2,1.0],"05.010":[343.0,12.1,68.1,0.0,1.4,0.2,5.0],"05.003":[369.0,14.1,57.2,0.0,6.7,1.0,12.0],"09.002":[400.0,0.0,100.0,100.0,0.0,0.0,0.0]};
 const VARETYPER = [
-  ['hus', /\b(BÆREPOSE|BRØDPOSER?|FRYSEPOSER?|GLIDELÅSPOSE|BAKEARK|ALUMINIUM\w*|GRILLFORM|SERV\.|SERVIETT\w*|LOMMETØRKLE|TANNKREM|TANNSTIKKER|SHAMPOO|OPPVASK\w*|BATTERIER?|TØRKERULL|TOALETTPAPIR|WC\W|JIF|OMO|FINISH|PARACET|IBUX|MIKROFIBER\w*|BADEROMSSPRAY|SÅPE|DEO|BLEIER?|LYSPÆRE|SPRØYTESETT)/, ''],
+  ['hus', /\b(BÆREPOSER?|PLASTPOSER?|BRØDPOSER?|FRYSEPOSER?|GLIDELÅSPOSE|BAKEARK|ALUMINIUM\w*|GRILLFORM|SERV\.|SERVIETT\w*|LOMMETØRKLE|TANNKREM|TANNSTIKKER|SHAMPOO|OPPVASK\w*|BATTERIER?|TØRKERULL|TOALETTPAPIR|WC\W|JIF|OMO|FINISH|PARACET|IBUX|MIKROFIBER\w*|BADEROMSSPRAY|SÅPE|DEO|BLEIER?|LYSPÆRE|SPRØYTESETT)/, ''],
   ['alkohol', /\b(CORONA|HANSA|RINGNES|AASS|HARD SELTZER|PILS|ØL|CIDER|TUBORG|CARLSBERG|HEINEKEN|DAHLS|FRYDENLUND)\b/, ''],
   ['godteri', /\b(EXTRA (WHITE|REFRESHERS)|TYGGEGUMMI|STIMOROL|DOC ORIGINAL|IFA|LÄKEROL|FISHERMAN)/, ''],
+  ['snacks', /\bTORT\.? ?CH\b/, '12.017'],
+  ['kjott', /(KYLL\.? ?VING|HOT WINGS)/, '03.007'],
+  ['kjott', /\bKYLL\./, '03.205'],
+  ['ferdig', /OPPH\. ?POT/, '06.001'],
+  ['drikke', /SJOKOLADEDRIKK/, '01.127'],
+  ['godteri', /\bSTRAT\./, '09.116'],
+  ['godteri', /MARSHMAL/, '09.106'],
+  ['godteri', /(CANDY ?KING|LØSGODT)/, '09.106'],
+  ['godteri', /\bNON ?STOP\b/, '09.017'],
+  ['bakst', /KAKEMENN/, '05.150'],
+  ['meieri', /KREMTOPP/, '01.015'],
   ['is', /\b(OREODESSERT|DESSERT)\b/, '01.020', 120],
   ['is', /BEN&JERRY/, '01.331', 250, 0.85],
   ['is', /\bKRONE-?IS\b/, '01.240', 75],
@@ -4149,6 +4165,7 @@ const VARETYPER = [
   ['gront', /JORDBÆR/, '06.504'],
   ['gront', /BLÅBÆR/, '06.667'],
   ['gront', /BRINGEBÆR/, '06.503'],
+  ['gront', /\bMAIS\b/, '06.736'],
   ['torr', /GUACAMOLE/, '06.672'],
   ['torr', /(TACO SAUCE)/, '06.149'],
   ['torr', /SALSA/, '06.202'],
@@ -4171,21 +4188,21 @@ const vareRx = r => new RegExp(r.source.replace(/\\b/g, '(?:(?<![A-ZÆØÅÄÖÜ
 // Varer som er det samme for deg samles under ett navn, uansett pakning. [mønster, navn, bearbeiding hvis den avviker fra gruppen]
 const FAMILIER = Object.fromEntries(Object.entries({
   brus: [[/COLA.*(ZERO|UTEN)/, 'Cola Zero'], [/PEPSI.*MAX/, 'Pepsi Max'], [/COLA|PEPSI/, 'Cola'], [/SPRITE.*ZERO/, 'Sprite Zero'], [/SPRITE/, 'Sprite'], [/FANTA/, 'Fanta'], [/SOLO/, 'Solo'], [/7UP/, '7Up'], [/VILLA/, 'Villa'], [/URGE/, 'Urge'], [/JULEBRUS/, 'Julebrus'], [/BATTERY|RED ?BULL|MONSTER/, 'Energidrikk'], [/./, 'Annen brus']],
-  drikke: [[/O'?BOY/, 'O’boy', 3], [/SJOKOLADEMELK|LITAGO/, 'Sjokolademelk', 3], [/JUICE|MOST/, 'Juice', 1], [/FARRIS|IMSDAL|VANN/, 'Vann', 1], [/ICE CUBES|ISBITER/, 'Isbiter', 1]],
-  alkohol: [[/SELTZER/, 'Hard seltzer', 3], [/CIDER/, 'Cider'], [/./, 'Øl']],
-  kjott: [[/KJ[ØO]TTDEIG|KARBONADEDEIG/, 'Kjøttdeig'], [/BURGER/, 'Burgere', 2], [/INDREFILET|YTREFILET|ENTREC|BIFF/, 'Biff og filet'], [/BACON/, 'Bacon', 3], [/SVINE/, 'Svinekjøtt'], [/CHORIZO|SALAMI|PEPPERONI/, 'Chorizo og salami', 3], [/PARMASKINKE|SERRANO|SPEKE/, 'Spekeskinke', 2], [/SKINKE/, 'Kokt skinke', 3], [/P[ØO]LSE|WIENER/, 'Pølser', 3], [/KYLLING/, 'Kylling'], [/LAM/, 'Lam']],
+  drikke: [[/O'?BOY/, 'O’boy', 3], [/SJOKOLADEMELK|SJOKOLADEDRIKK|LITAGO|MELK.*SJOKO/, 'Sjokolademelk', 3], [/JUICE|MOST/, 'Juice', 1], [/FARRIS|IMSDAL|VANN/, 'Vann', 1], [/ICE CUBES|ISBITER/, 'Isbiter', 1]],
+  alkohol: [[/SELTZER/, 'Hard seltzer', 3], [/CRUSH|BREEZER|RUSBRUS/, 'Rusbrus', 3], [/CIDER/, 'Cider'], [/./, 'Øl']],
+  kjott: [[/KJ[ØO]TTDEIG|KARBONADEDEIG/, 'Kjøttdeig'], [/BURGER/, 'Burgere', 2], [/INDREFILET|YTREFILET|ENTREC|BIFF/, 'Biff og filet'], [/BACON/, 'Bacon', 3], [/SVINE|GRILLFILET/, 'Svinekjøtt'], [/CHORIZO|SALAMI|PEPPERONI/, 'Chorizo og salami', 3], [/PARMASKINKE|SERRANO|SPEKE/, 'Spekeskinke', 2], [/SKINKE/, 'Kokt skinke', 3], [/P[ØO]LSE|WIENER/, 'Pølser', 3], [/KYLL|WINGS/, 'Kylling'], [/LAM/, 'Lam']],
   fisk: [[/LAKS|ØRRET/, 'Laks og ørret'], [/REKER/, 'Reker'], [/MAKRELL/, 'Makrell', 2], [/./, 'Hvit fisk']],
-  gront: [[/TOMAT/, 'Tomat'], [/PAPRIKA/, 'Paprika'], [/SALAT|RUCC?ULA|SPINAT/, 'Salat'], [/AGURK/, 'Agurk'], [/MAIS/, 'Mais'], [/POTET/, 'Poteter'], [/BØNNER|KIKERT|LINSER/, 'Bønner og linser'], [/LØK/, 'Løk'], [/GULROT/, 'Gulrot'], [/AVO[CK]ADO/, 'Avokado'], [/AUBERGIN/, 'Aubergine'], [/DRUER/, 'Druer'], [/BÆR\b/, 'Bær'], [/LIME|SITRON/, 'Sitron og lime'], [/EPLE/, 'Epler'], [/BANAN/, 'Banan'], [/APPELSIN|KLEMENTIN/, 'Appelsin og klementin'], [/PERSILLE|BASILIKUM|KORIANDER/, 'Urter'], [/CHILI/, 'Chili']],
-  meieri: [[/MELK/, 'Melk'], [/FLØTE/, 'Fløte'], [/RØMME|DRØMMELETT|KESAM/, 'Rømme'], [/EGG\b/, 'Egg'], [/MELANGE|MARGARIN|BRELETT/, 'Margarin', 3], [/SMØR\b/, 'Smør'], [/YOGHURT|SKYR/, 'Yoghurt', 2], [/MOZZARELLA/, 'Mozzarella', 2], [/KREMGO|PHILADELPHIA|KREMOST/, 'Kremost', 3], [/./, 'Ost', 2]],
+  gront: [[/TOMAT|ADORE/, 'Tomat'], [/PAPRIKA/, 'Paprika'], [/SALAT|RUCC?ULA|SPINAT/, 'Salat'], [/AGURK/, 'Agurk'], [/MAIS/, 'Mais'], [/POTET/, 'Poteter'], [/BØNNER|KIKERT|LINSER/, 'Bønner og linser'], [/LØK/, 'Løk'], [/GULROT/, 'Gulrot'], [/AVO[CK]ADO/, 'Avokado'], [/AUBERGIN/, 'Aubergine'], [/DRUER?\b/, 'Druer'], [/BÆR\b/, 'Bær'], [/LIME|SITRON/, 'Sitron og lime'], [/EPLE/, 'Epler'], [/BANAN/, 'Banan'], [/APPELSIN|KLEMENTIN/, 'Appelsin og klementin'], [/PERSILLE|BASILIKUM|KORIANDER/, 'Urter'], [/CHILI/, 'Chili']],
+  meieri: [[/MELK/, 'Melk'], [/FLØTE|KREMTOPP/, 'Fløte'], [/RØMME|DRØMMELETT|KESAM/, 'Rømme'], [/EGG\b/, 'Egg'], [/MELANGE|MARGARIN|BRELETT/, 'Margarin', 3], [/SMØR\b/, 'Smør'], [/YOGHURT|SKYR/, 'Yoghurt', 2], [/MOZZARELLA/, 'Mozzarella', 2], [/KREMGO|PHILADELPHIA|KREMOST/, 'Kremost', 3], [/./, 'Ost', 2]],
   brod: [[/HAMBURGERBRØD|BRIOCHE/, 'Burgerbrød'], [/PIZZADEIG/, 'Pizzadeig'], [/PØLSEBRØD/, 'Pølsebrød'], [/TORTILLA|LEFSE|WRAP|NAAN/, 'Tortilla og lefser'], [/BAGUETT/, 'Baguetter'], [/KORNMO|KNEKKEBRØD|WASA|HUSMAN/, 'Knekkebrød og kjeks', 2], [/HVETEBRIKS|RUNDSTYKKE/, 'Rundstykker'], [/PANKO|GRILJERMEL|STRØBRØD/, 'Strøbrød'], [/./, 'Brød', 2]],
   torr: [[/PIZZASAUS/, 'Pizzasaus'], [/GUACAMOLE/, 'Guacamole'], [/KETCHUP/, 'Ketchup'], [/KRYDDER|SPICE MIX|PULVER 59|PAPRIKAPULVER|CHILIFLAK|OREGANO|SPISSKUMMEN|PEPPER SORT/, 'Krydder', 1], [/MAJONES|AIOLI|REMULADE/, 'Majones og aioli'], [/SALSA|TACO SAUCE/, 'Salsa'], [/OLJE/, 'Matolje', 1], [/KAFFE|FILTERMALT|EVERGOOD|FRIELE/, 'Kaffe', 1], [/\bTEA?\b/, 'Te', 1], [/SPAGHETTI|MAKARONI|PASTA|PENNE|FUSILLI/, 'Pasta', 1], [/\bRIS\b/, 'Ris', 1], [/HAVREGRYN|MÜSLI|GRANOLA|CORN FLAKES/, 'Frokostblanding', 2], [/BULJONG|FOND/, 'Buljong'], [/BAKEPULVER|MAIZENA|VANILJE|MEL\b|SUKKER\b(?!.*KETCHUP)/, 'Til baking', 1], [/SAUS|DIP|DRESSING/, 'Andre sauser']],
-  ferdig: [[/PIZZA/, 'Frossenpizza'], [/POTTET|POTET/, 'Ferdige poteter'], [/KEBAB|PIADINA/, 'Kebab og lefser'], [/FISH|FISK/, 'Panert fisk']],
-  godteri: [[/SMÅGODT/, 'Smågodt'], [/\bEXTRA\b|TYGGEGUMMI|STIMOROL|DOC|IFA|LÄKEROL|FISHERMAN/, 'Tyggegummi og pastiller'], [/FOAMIES|VEPSEBOL|SOUR|PENCILS|MALACO|LAKRIS|SEIGMENN|HARIBO|BUBS|DROPS/, 'Godteposer'], [/./, 'Sjokolade']],
-  snacks: [[/TORTILLA|NACHO/, 'Tortillachips'], [/MICROPOP|POPCORN|POPKORN/, 'Popkorn'], [/SALTSTENG/, 'Saltstenger'], [/NØTT/, 'Nøtter', 2], [/DIP/, 'Dipmiks'], [/RITZ|KJEKS/, 'Salt kjeks'], [/./, 'Potetgull']],
+  ferdig: [[/PIZZA|GRANDIOSA|PEPPES/, 'Frossenpizza'], [/POTTET|POTET|OPPH\. ?POT/, 'Ferdige poteter'], [/KEBAB|PIADINA/, 'Kebab og lefser'], [/FISH|FISK/, 'Panert fisk']],
+  godteri: [[/SMÅGODT|CANDY ?KING|LØSGODT/, 'Smågodt'], [/MARSHMAL/, 'Godteposer'], [/\bEXTRA\b|TYGGEGUMMI|STIMOROL|DOC|IFA|LÄKEROL|FISHERMAN/, 'Tyggegummi og pastiller'], [/FOAMIES|VEPSEBOL|SOUR|PENCILS|MALACO|LAKRIS|SEIGMENN|HARIBO|BUBS|DROPS/, 'Godteposer'], [/./, 'Sjokolade']],
+  snacks: [[/TORT|NACHO/, 'Tortillachips'], [/MICROPOP|POPCORN|POPKORN/, 'Popkorn'], [/SALTSTENG/, 'Saltstenger'], [/NØTT|POLLY/, 'Nøtter', 2], [/DIP/, 'Dipmiks'], [/RITZ|KJEKS/, 'Salt kjeks'], [/./, 'Potetgull']],
   is: [[/SAUS|PUDDING|OREODESSERT/, 'Dessert og saus'], [/./, 'Is']],
-  bakst: [[/BERLINER|WIENER|GIFFLAR|SKILLING|KANEL/, 'Søtt bakverk'], [/BOLLE/, 'Boller'], [/KJEKS|COOKIES?|CARTOON|ECOLIER|OREO|BIXIT|GJENDE|MARIE|DIGESTIVE/, 'Kjeks'], [/KAKE|BROWNIE/, 'Kaker']],
+  bakst: [[/BERLINER|WIENER|GIFFLAR|SKILLING|KANEL/, 'Søtt bakverk'], [/BOLLE/, 'Boller'], [/KJEKS|COOKIES?|BALLERINA|BAKERIET|CARTOON|ECOLIER|OREO|BIXIT|GJENDE|MARIE|DIGESTIVE/, 'Kjeks'], [/KAKE|BROWNIE/, 'Kaker']],
   rengj: [[/FINISH|ZALO|OPPVASK/, 'Oppvask'], [/OMO|MILO|BLENDA|COMFORT|VASKEMIDDEL/, 'Klesvask'], [/./, 'Vask av hjemmet']],
-  hus: [[/SHAMPOO|SHOWER|LOREAL|MEN EXPERT|SÅPE|\bDEO/, 'Dusj og hår'], [/TANN/, 'Tannpleie'], [/BÆREPOSE/, 'Bæreposer'], [/POSE|BAKEARK|ALUMINIUM|FOLIE/, 'Poser og folie'], [/SERV|LOMMETØRKLE|PAPIR|TØRKERULL|KLEENEX/, 'Papir'], [/BATTERI/, 'Batterier'], [/PARACET|IBUX/, 'Fra apotekhylla']],
+  hus: [[/SHAMPOO|BALSAM|KROPP|SHOWER|LOREAL|MEN EXPERT|SÅPE|\bDEO/, 'Dusj og hår'], [/TANN/, 'Tannpleie'], [/BÆREPOSE|PLASTPOSE/, 'Bæreposer'], [/POSE|AVFALLSSEKK|BAKEARK|ALUMINIUM|FOLIE/, 'Poser og folie'], [/SERV|LOMMETØRKLE|PAPIR|TØRKERULL|KLEENEX/, 'Papir'], [/BATTERI/, 'Batterier'], [/PARACET|IBUX/, 'Fra apotekhylla']],
 }).map(([g, L]) => [g, L.map(([r, n, b]) => [vareRx(r), n, b])]));
 // Bearbeiding: 1 fersk og lite bearbeidet, 2 bearbeidet, 3 ultraprosessert. Et anslag etter varetype, siden kvitteringen ikke har ingredienslisten
 const BEARB = { gront: 1, kjott: 1, fisk: 1, meieri: 1, brod: 3, torr: 3, ferdig: 3, annen: 0, godteri: 3, snacks: 3, is: 3, bakst: 3, brus: 3, drikke: 0, alkohol: 2 }, BEARBN = { 1: ['Lite bearbeidet', 'var(--good)'], 2: ['Bearbeidet', '#8FB9A3'], 3: ['Ultraprosessert', '#C9785A'] };
@@ -4200,10 +4217,13 @@ function vareFam(navn, mva) {
   return t.fam = { g: t.g, f: r ? r[1] : ren(), b: r?.[2] ?? BEARB[t.g] ?? 0 };
 }
 const RENGJ = vareRx(/\b(OMO|JIF|FINISH|ZALO|OPPVASK\w*|WC\W|KLORIN|MILO|BLENDA|COMFORT|AJAX|VASKEMIDDEL|MIKROFIBER\w*|BADEROMSSPRAY|\w*MOPP\w*)/);
+// Der appens egen inndeling er finere enn butikkens, beholdes den
+const vareBeholdt = (egen, butikk) => egen === 'pant' || egen === 'rengj' && butikk === 'hus' || egen === 'is' && butikk === 'torr' || egen === 'brod' && butikk === 'bakst';
 function vareType(navn, mva) {
   const k = vareKey(navn); let t = vareMemo.get(k + mva); if (t) return t;
   if (/^(TAST )?PANTO?\b/.test(k)) t = { g: 'pant' };
   else { const r = VARE_RX.find(x => x[1].test(k)); t = r ? { g: r[0], id: r[2], st: r[3] || 0, tett: r[4] || 1 } : { g: mva === 25 ? 'hus' : 'annen' }; if (mva === 25 && !/^(alkohol|hus)$/.test(t.g)) t = { g: 'hus' }; if (t.g === 'drikke' && /^13\.04/.test(t.id)) t.g = 'brus'; if (t.g === 'hus' && RENGJ.test(k)) t.g = 'rengj'; }
+  const G = (S.vareGr || {})[k]; if (G && G[0] !== t.g && !vareBeholdt(t.g, G[0])) t = { g: G[0], id: G[1] || '', st: 0, tett: G[2] || 1 }; // butikkens egen varegruppe
   vareMemo.set(k + mva, t); return t;
 }
 function vareKlasse(navn, mva) { const K = S.vareKl || {}, F = vareFam(navn, mva); return K[vareKey(navn)] || K['#' + F.f] || VAREGRUPPER[F.g]?.[1] || ''; }
@@ -4239,11 +4259,6 @@ function kvImport(o, stille) {
     ny[id] = { id, kilde: tekst(o.kilde, 20), dato: k.tid.slice(0, 10), kl: k.tid.slice(11, 16), butikk: tekst(k.butikk, 60), kjede: tekst(k.kjede, 30), sum: +k.sum, bonus: tall(k.bonus), varer: k.varer.map(v => ({ navn: tekst(v.navn, 80), antall: tall(v.antall) || 1, enhet: tekst(v.enhet, 4), belop: tall(v.belop), mva: v.mva == null ? null : +v.mva, ...(v.rabatt ? { rabatt: tall(v.rabatt) } : {}) })) };
   }
   S.kvitt = ny; kvMemo = null; save(); const K = kvKart(); return { nye: n, alle: Object.keys(ny).length, koblet: K.tilTx.size };
-}
-async function kvFil(files) {
-  let siste = null, feil = '';
-  for (const f of files) try { siste = kvImport(JSON.parse(await f.text())); } catch (e) { feil = e instanceof SyntaxError ? 'Dette er ikke en kvitteringsfil.' : e.message; }
-  if (!siste) return toast(feil || 'Fant ingen kvitteringer'); ui.matP = 12; ui.matM = null; if (ui.sheet) closeSheet(); if (ui.tab !== 'mat') setTimeout(() => switchTab('mat'), 60); else render(); toast(`${siste.nye} nye, ${siste.koblet} av ${siste.alle} koblet`, true);
 }
 
 // ---- Mat ----
@@ -4288,7 +4303,7 @@ function matGraf(M, L, farge) {
 function matDekning(M) { let a = 0, b = 0; for (const t of S.tx) if (t.amount < 0 && M.includes(realDate(t).slice(0, 7)) && catOf(t) === 'mat/dagligvarer') { a -= t.amount; if (kvFor(t)) b -= t.amount; } return a ? b / a : 0; }
 function matEndring(alle, M, sum) {
   if (ui.matM) return ''; const M0 = M.map(m => mndBak(m, M.length)), start = Object.values(S.kvitt).reduce((a, k) => k.dato < a ? k.dato : a, '9'); if (start > M0[0] + '-05') return '';
-  const f = alle.filter(x => M0.includes(x.m)).reduce((a, x) => a + x.sum, 0); if (f < 50 || sum < 50 || Math.abs(matDekning(M) - matDekning(M0)) > .12) return ''; const p = Math.round((sum / f - 1) * 100); return Math.abs(p) < 5 ? '' : `<span class="mendr">${p > 0 ? '+' : '−'}${Math.abs(p)} % mot forrige ${M.length} md.</span>`;
+  const f = alle.filter(x => M0.includes(x.m)).reduce((a, x) => a + x.sum, 0); if (f < 50 || sum < 50 || !S.tx.some(t => bankDate(t) < M0.reduce((a, m) => m < a ? m : a) + '-08') || Math.abs(matDekning(M) - matDekning(M0)) > .12) return ''; const p = Math.round((sum / f - 1) * 100); return Math.abs(p) < 5 ? '' : `<span class="mendr">${p > 0 ? '+' : '−'}${Math.abs(p)} % mot forrige ${M.length} md.</span>`;
 }
 const matPeriode = () => `<div class="seg2 mper" role="group" aria-label="Periode">${[3, 6, 12].map(n => `<button data-matp="${n}" aria-selected="${ui.matP === n}">${n} måneder</button>`).join('')}</div>`;
 const matNaa = M => ui.matM ? cap(periodLabel(ui.matM)) : `Siste ${M.length} måneder`;
@@ -4387,7 +4402,7 @@ let klubb = (() => { try { return JSON.parse(localStorage.getItem(KLS)) || {}; }
 const klubbGar = {}; // det som hentes akkurat nå, lagres ikke
 function klubbSave() { try { localStorage.setItem(KLS, JSON.stringify(klubb)); } catch (e) {} }
 function klubbAntall(k) { return Object.values(S.kvitt || {}).filter(x => x.kilde === k).length; }
-function klubbStatus(k) { const x = klubb[k], g = klubbGar[k]; return g ? (g.av ? `Henter ${g.n} av ${g.av}` : 'Henter …') : !KLUBBER[k].klar ? 'Ikke mulig ennå' : x?.ut ? '<span class="w">Logg inn på nytt</span>' : x?.paa ? 'Tilkoblet' : klubbAntall(k) ? `${klubbAntall(k)} kvitteringer` : 'Ikke tilkoblet'; }
+function klubbStatus(k) { const x = klubb[k], g = klubbGar[k]; return g ? (g.av ? `Henter ${g.n} av ${g.av}` : 'Henter …') : x?.ut ? '<span class="w">Logg inn på nytt</span>' : x?.paa ? 'Tilkoblet' : klubbAntall(k) ? `${klubbAntall(k)} ${klubbAntall(k) === 1 ? 'kvittering' : 'kvitteringer'}` : 'Ingen kvitteringer'; }
 // Brede logoer uten beskjæring: tom kant kuttes, resten beholdes slik den er
 const bred = k => imgData((S.logos || {})['bred-' + k]) || imgData((S.logos || {})['klubb-' + k]);
 async function bredLogo(k, file) {
@@ -4411,10 +4426,11 @@ function viewKlubb() {
   <ul class="acts"><li><button class="go" data-tab="data"><span>Importer CSV-fil</span><span class="v">${S.csvTo || S.lastImport ? `Til ${shortDate(S.csvTo || S.lastImport.slice(0, 10))}` : ''}</span></button></li></ul>
   <div class="section"><div class="section-head"><h2>Kundeklubber</h2></div><ul class="kobs-l">${Object.keys(KLUBBER).map(k => {
     const x = klubb[k], g = klubbGar[k], D = dekning(k), K = KLUBBER[k];
-    const h = g ? merke(g.av ? `Henter ${g.n} av ${g.av}` : 'Henter …') : !K.klar ? merke('Ikke mulig ennå') : x?.ut ? knapp(`data-klkoble="${k}"`, 'Logg inn på nytt') : x?.paa ? merke(paaT) : inApp ? knapp(`data-klkoble="${k}"`, 'Koble til') : knapp(`data-klubb="${k}"`, 'Legg til fil');
+    const h = g ? merke(g.av ? `Henter ${g.n} av ${g.av}` : 'Henter …') : !K.klar || !inApp ? (klubbAntall(k) ? merke(klubbStatus(k)) : '') : x?.ut ? knapp(`data-klkoble="${k}"`, 'Logg inn på nytt') : x?.paa ? merke(paaT) : knapp(`data-klkoble="${k}"`, 'Koble til');
     const u = x?.feil ? `<span class="w">${esc(x.feil)}</span>` : D.alt < 1 ? '' : D.med ? `Varer for ${kr(D.med)} av ${kr(D.alt)}` : `${kr(D.alt)} uten varer`;
-    return kobling(`data-klubb="${k}"`, k, K.navn, !!x?.paa, h, u, x?.feil || D.alt < 1 ? null : D.med / D.alt);
-  }).join('')}</ul></div>`;
+    return kobling(`data-klubb="${k}"`, k, K.navn, !!x?.paa || klubbAntall(k) > 0, h, u, x?.feil || D.alt < 1 ? null : D.med / D.alt);
+  }).join('')}</ul>
+  <ul class="acts"><li><button class="go" data-kvvelg><span>Importer kvitteringer</span><span class="v">${(d => d ? `Til ${shortDate(d)}` : '')(Object.values(S.kvitt || {}).reduce((a, v) => v.dato > a ? v.dato : a, ''))}</span></button></li></ul></div>`;
 }
 function openKlubb(k) {
   const K = KLUBBER[k], x = klubb[k] || {}, g = klubbGar[k], n = klubbAntall(k); ui.sheet = '__klubb'; ui.klubb = k; ui.ed = null;
@@ -4422,7 +4438,7 @@ function openKlubb(k) {
   document.getElementById('sheet').innerHTML = `<div class="grip"></div>${bred(k) ? `<h2 class="kbh">${bredBilde(k, K.navn, 'stor')}</h2>` : `<h2>${K.navn}</h2>`}<div class="muted small" style="margin-top:6px">${klubbStatus(k)}</div>
     ${x.feil ? `<p class="neg" role="alert" style="margin:12px 0">${esc(x.feil)}</p>` : ''}
     ${n ? `<ul class="kv" style="margin-top:12px">${x.sist ? rad('Sist hentet', `${shortDate(x.sist.slice(0, 10))} ${klokke(x.sist)}`) : ''}${rad('Kvitteringer', n)}${rad('Koblet til kjøp', koblet)}${rad('Nyeste', shortDate(sist))}</ul>` : ''}
-    <div class="section stack">${!K.klar ? '' : inApp ? (x.paa && !x.ut ? `<button class="btn primary block" data-klhent ${g ? 'disabled' : ''}>${g ? 'Henter …' : 'Hent nå'}</button>` : `<button class="btn primary block" data-klkoble ${g ? 'disabled' : ''}>${x.ut ? 'Logg inn på nytt' : 'Koble til'}</button>`) : '<label class="btn primary block" for="fileKv">Legg til kvitteringsfil</label>'}
+    <div class="section stack">${!K.klar || !inApp ? '' : inApp ? (x.paa && !x.ut ? `<button class="btn primary block" data-klhent ${g ? 'disabled' : ''}>${g ? 'Henter …' : 'Hent nå'}</button>` : `<button class="btn primary block" data-klkoble ${g ? 'disabled' : ''}>${x.ut ? 'Logg inn på nytt' : 'Koble til'}</button>`) : ''}<button class="btn ${K.klar && inApp ? '' : 'primary'} block" data-kvvelg>Importer kvitteringer</button>
     ${bredKnapp(k)}${x.paa || x.ut ? '<button class="btn danger block" data-klfra>Koble fra</button>' : ''}</div>`;
   showSheet();
 }
@@ -4431,6 +4447,7 @@ function klubbTegn() { if (ui.sheet === '__klubb') openKlubb(ui.klubb); if (ui.t
 // Svar fra Android-appen
 window.appSvar = o => {
   if (o.t === 'lagret') return toast(o.ok ? 'Filen er lagret' : 'Filen ble ikke lagret');
+  if (o.t === 'delt') return delFil(o);
   if (o.t === 'bank') return bankFraApp(String(o.d || ''));
   if (o.t !== 'klubb' || !KLUBBER[o.k]) return;
   const x = klubb[o.k] || (klubb[o.k] = {});
@@ -4446,6 +4463,7 @@ function klubbAuto() { if (!inApp) return; for (const k in KLUBBER) { const x = 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.klubb) return openKlubb(d.klubb);
+  if ('kvvelg' in d) return document.getElementById('fileKv').click();
   if ('klkoble' in d) { if (d.klkoble) ui.klubb = d.klkoble; klubbGar[ui.klubb] = undefined; return BudsjettApp.koble(ui.klubb, JSON.stringify(Object.keys(S.kvitt || {}).filter(id => id.startsWith(ui.klubb + ':') && S.kvitt[id].varer.length).map(id => id.slice(ui.klubb.length + 1)))); }
   if ('klhent' in d) return klubbHent(ui.klubb);
   if ('klfra' in d && confirm(`Koble fra ${KLUBBER[ui.klubb].navn}? Kvitteringene du har hentet, blir værende.`)) { if (inApp) BudsjettApp.frakoble(ui.klubb); delete klubb[ui.klubb]; delete klubbGar[ui.klubb]; klubbSave(); klubbTegn(); }
@@ -4463,6 +4481,233 @@ function kosI(m, medEngangs) { if (!S.kvitt) return 0; let s = 0; const idx = re
 function visBelop(t) { if (ui.kind !== 'need' && ui.kind !== 'want' || !S.kvitt) return t.amount; const k = kosAv(t); return !k ? t.amount : ui.kind === 'want' ? -k : t.amount + k; }
 
 document.addEventListener('change', e => { if (e.target.id === 'fileBred' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; bredLogo(ui.sheet === '__bank' ? 'bank' : ui.klubb, f); } });
+
+// ===== Kvitteringer fra Coop (PDF) og Rema 1000 (skjermbilder). Leses på telefonen, og filene lagres ikke =====
+const oreTall = s => Math.round(parseFloat(String(s).replace(/[^\d,.-]/g, '').replace(/[.,](?=\d{3}(?:\D|$))/g, '').replace(',', '.')) * 100);
+const sumOre = L => L.reduce((a, v) => a + v.ore, 0);
+// Like varer til samme pris samles på én linje
+function samleLike(L) { const ut = []; for (const v of L) { const f = v.navn && v.enhet !== 'KG' && !v.rabatt && v.ore > 0 && ut.find(x => x.navn === v.navn && x.enhet === v.enhet && !x.rabatt && x.ore / x.antall === v.ore / v.antall); if (f) { f.ore += v.ore; f.antall += v.antall; } else ut.push({ ...v }); } return ut; }
+const tilFil = (kilde, k) => ({ app: 'budsjett-kvitteringer', kilde, kvitteringer: [{ id: k.id, tid: `${k.dato}T${k.kl}`, butikk: k.butikk, kjede: k.kjede, sum: k.sum / 100, bonus: 0, varer: samleLike(k.varer).map(v => ({ navn: v.navn || 'Ukjent vare', antall: v.antall, enhet: v.enhet || 'STK', belop: v.ore / 100, mva: v.mva ?? null, ...(v.rabatt ? { rabatt: v.rabatt / 100 } : {}) })) }] });
+
+// ---- Coop ----
+function coopKvittering(lines) {
+  const L = lines.map(l => l.w.map(w => w.s).join(' ').replace(/\s+/g, ' ').trim()), alt = L.join('\n'), h = alt.match(/Salgskvittering (\d+) (\d\d)\.(\d\d)\.(\d{4}) (\d\d:\d\d)/);
+  if (!h || !/coop/i.test(alt)) throw new Error('Kjenner ikke igjen PDF-en som en kvittering.');
+  const a = L.findIndex(l => /^Salgskvittering /.test(l)), b = L.findIndex((l, i) => i > a && /^Totalt\b/.test(l)); if (b < 0) throw new Error('Fant ikke summen på kvitteringen.');
+  const varer = [], BEL = /^-?\d{1,3}(?: ?\d{3})*[.,]\d\d$/;
+  for (let i = a + 1; i < b; i++) {
+    const w = lines[i].w.map(x => x.s.trim()).filter(Boolean), siste = varer.at(-1); let m;
+    if (siste && (m = L[i].match(/^Antall: ?(-?[\d.,]+) ?(\w+)/))) { const n = parseFloat(m[1].replace(',', '.')); if (n) siste.antall = Math.abs(n); if (/^kg$/i.test(m[2])) siste.enhet = 'KG'; continue; }
+    if (siste && (m = L[i].match(/^Rabatt: ?(?:NOK )?(-?[\d ]+[.,]\d\d)/))) { siste.rabatt = Math.abs(oreTall(m[1])); continue; }
+    if (siste && (m = L[i].match(/^([\d.,]+) ?kg\b/i))) { siste.antall = parseFloat(m[1].replace(',', '.')); siste.enhet = 'KG'; continue; }
+    let navn, bel; if (w.length > 1 && BEL.test(w.at(-1))) { bel = w.at(-1); navn = w.slice(0, -1).join(' '); } else if ((m = L[i].match(/^(.+?) (-?\d+[.,]\d\d)$/))) { navn = m[1]; bel = m[2]; } else continue;
+    // Coop skriver flasker som «1.5 8PK» og sukkerfri som «ZS»
+    navn = navn.replace(/\s+/g, ' ').replace(/\bZS\b/, 'ZERO').replace(/\b(\d[.,]\d+) (\d+)PK$/, (_, l, n) => `${l.replace('.', ',')}LX${n}`);
+    varer.push({ navn, antall: 1, enhet: 'STK', ore: oreTall(bel) });
+  }
+  const sum = oreTall((L[b].match(/(-?\d[\d ]*[.,]\d\d)$/) || [])[1]), n = +(L[b].match(/\((\d+) Artik/i) || [])[1] || 0;
+  // Momsen står bare samlet. Er det én mulig måte å fordele 25 % på, vet vi hvilke varer som ikke er mat
+  const m25 = alt.match(/^[\d.]+ 25% [\d.]+ ([\d.]+)$/m), rest = m25 ? oreTall(m25[1]) - sumOre(varer.filter(v => /^(hus|rengj)$/.test(vareType(v.navn, null).g))) : 0, uk = varer.filter(v => vareType(v.navn, null).g === 'annen');
+  if (rest > 0 && uk.length && uk.length < 13) { const tr = []; for (let x = 1; x < 1 << uk.length && tr.length < 2; x++) { let s = 0; uk.forEach((v, i) => { if (x >> i & 1) s += v.ore; }); if (s === rest) tr.push(x); } if (tr.length === 1) uk.forEach((v, i) => { if (tr[0] >> i & 1) v.mva = 25; }); }
+  const kjede = (alt.match(/^(Obs|Extra|Coop (?:Extra|Obs|Prix|Mega|Marked)|Matkroken)\b/im) || [])[1] || 'Coop', sted = L.find(l => l && !/^(ELEKTRONISK|KVITTERING|Åpent|Telefon|Org)/.test(l)) || '';
+  return { kilde: 'coop', id: `${(alt.match(/Butikk ([\d-]+)/) || [])[1] || ''}-${h[1]}-${h[4]}${h[3]}${h[2]}`, dato: `${h[4]}-${h[3]}-${h[2]}`, kl: h[5], butikk: new RegExp(kjede, 'i').test(sted) ? sted : `${kjede} ${sted}`.trim(), kjede, sum, n, varer, lest: varer.reduce((a, v) => a + (/^PANT/.test(v.navn) ? 0 : v.enhet === 'KG' ? 1 : v.antall), 0) };
+}
+
+// ---- Rema 1000: tekstgjenkjenning med Tesseract, fra mappen «ocr» ved siden av appen ----
+let ocrW = null;
+function ocrStart() {
+  return ocrW = ocrW || (async () => {
+    const m = new URL('./ocr/', location.href).href;
+    await new Promise((ok, nei) => { if (window.Tesseract) return ok(); const s = document.createElement('script'); s.src = m + 'tesseract.min.js'; s.onload = ok; s.onerror = () => { s.remove(); nei(new Error('Mappen «ocr» mangler på GitHub.')); }; document.head.append(s); });
+    return Tesseract.createWorker('nor', 1, { workerPath: m + 'worker.min.js', corePath: m + 'tesseract-core-simd-lstm.wasm.js', langPath: m.slice(0, -1), workerBlobURL: false, errorHandler() {} });
+  })().catch(e => { ocrW = null; throw e instanceof Error ? e : new Error('Tekstleseren startet ikke.'); });
+}
+async function ocrStopp() { const w = ocrW; ocrW = null; try { (await w)?.terminate(); } catch (e) {} } // gir minnet tilbake
+const REMA_X = .262, KJ_PRIS = /^-?\d{1,3}(?:[ .]?\d{3})*[,.]\d\d$/;
+function kvBilde(img) { // gråtoner med mørk tekst på lys bunn, varebildene fjernet, og hvor skillelinjene går
+  const W = img.width, H = img.height, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const id = g.getImageData(0, 0, W, H), d = id.data, y0 = new Uint8Array(W * H); let s = 0;
+  for (let i = 0; i < y0.length; i++) s += y0[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
+  if (s / y0.length < 128) for (let i = 0; i < y0.length; i++) y0[i] = 255 - y0[i];
+  const jevn = (y, a, b) => { let mi = 255, ma = 0, t = 0, n = 0; for (let x = a; x < b; x += 2) { const v = y0[y * W + x]; if (v < mi) mi = v; if (v > ma) ma = v; t += v; n++; } return ma - mi < 14 ? t / n : -1; };
+  const A = Math.round(W * .07), B = Math.round(W * .93), rad = []; for (let y = 0; y < H; y++) rad.push(jevn(y, A, B));
+  const st = Math.max(3, Math.round(W / 180)), skille = []; for (let y = st; y < H - st; y++) if (rad[y] >= 0 && rad[y - st] >= 0 && rad[y + st] >= 0 && Math.abs(rad[y] - rad[y - st]) > 5 && Math.abs(rad[y] - rad[y + st]) > 5 && Math.abs(rad[y - st] - rad[y + st]) < 5 && y - (skille.at(-1) ?? -99) > st * 2) skille.push(y);
+  // Bildekolonnen gjøres hvit inne på varekortet, ellers leses emballasjen som tekst
+  const k0 = Math.round(W * .047), side = y0[Math.round(H * .11) * W + 4], m0 = Math.round(W * .065), m1 = Math.round(W * REMA_X); for (let y = 0; y < H;) { const v = y0[y * W + k0]; let e = y; while (e < H && Math.abs(y0[e * W + k0] - v) < 4) e++; if (e - y > W * .06 && Math.abs(v - side) > 5) for (let q = y; q < e; q++) y0.fill(v, q * W + m0, q * W + m1); y = Math.max(e, y + 1); }
+  for (let i = 0; i < y0.length; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = y0[i]; d[i * 4 + 3] = 255; } g.putImageData(id, 0, 0);
+  return { c, W, H, y0, skille };
+}
+// Ett skjermbilde: hode, varerader og om det er slutten på kvitteringen
+function remaSide(B, words) {
+  const { W, H, y0, skille } = B, midt = w => (w.bbox.y0 + w.bbox.y1) / 2, linjer = [];
+  for (const w of words.filter(w => w.text.trim()).sort((a, b) => midt(a) - midt(b))) { const l = linjer.at(-1); if (l && midt(w) - l.y < W * .02) { l.w.push(w); } else linjer.push({ y: midt(w), w: [w] }); }
+  for (const l of linjer) { l.w.sort((a, b) => a.bbox.x0 - b.bbox.x0); l.t = l.w.map(w => w.text).join(' '); }
+  const s = { rader: [] }, T = linjer.map(l => l.t).join('\n');
+  const tot = linjer.find(l => /Totalt? \d+ vare/i.test(l.t)), opp = linjer.find(l => /Oppsummering|Kortbetaling/i.test(l.t)), dt = linjer.find(l => /\d{1,2}\. ?(jan|feb|mar|apr|mai|jun|jul|aug|sep|okt|nov|des)\w*\.?.*\d\d[:.]\d\d/i.test(l.t)); s.butikk = (T.match(/REMA ?1000[^\n]*/i) || [])[0]?.trim();
+  if (tot) s.n = +tot.t.match(/Totalt? (\d+)/i)[1];
+  if (dt) { const m = dt.t.match(/(?:(man|tir|ons|tor|fre|lør|søn)\w*)?\D*?(\d{1,2})\. ?(jan|feb|mar|apr|mai|jun|jul|aug|sep|okt|nov|des)[a-z]*\.? ?(20\d\d)?.*?(\d\d)[:.](\d\d)/i); if (m) { s.kl = `${m[5]}:${m[6]}`; s.dato = remaDato(m[1], +m[2], m[3], m[4]); } const o = linjer.filter(l => l.y < dt.y).map(l => l.t.match(/(-?\d[\d ]*[,.]\d\d) ?kr/)).filter(Boolean).at(-1); if (o) s.sum = oreTall(o[1]); }
+  const bet = opp && linjer.filter(l => l.y >= opp.y).map(l => l.t.match(/(-?\d[\d ]*[,.]\d\d) ?kr/)).filter(Boolean)[0]; if (bet) s.bet = oreTall(bet[1]);
+  const topp = tot ? tot.y + W * .03 : W * .3, bunn = opp ? opp.y - W * .03 : H, sk = skille.filter(y => y > topp && y < bunn), G = [topp, ...sk, bunn];
+  const styrke = w => { let mi = 255; for (let y = Math.max(0, w.bbox.y0); y < Math.min(H, w.bbox.y1); y += 1) for (let x = Math.max(0, w.bbox.x0); x < Math.min(W, w.bbox.x1); x += 2) if (y0[y * W + x] < mi) mi = y0[y * W + x]; return 255 - mi; };
+  for (let i = 0; i + 1 < G.length; i++) {
+    const inn = linjer.filter(l => l.y > G[i] && l.y < G[i + 1]).map(l => ({ y: l.y, w: l.w.filter(w => w.bbox.x0 > W * (REMA_X - .01)) })).filter(l => l.w.length), delt = i === 0 && !tot || i === G.length - 2 && !opp;
+    let pl = null, pris = null, ore = 0; for (const l of inn) { const h = l.w.filter(w => w.bbox.x0 > W * .7), t = h.map(w => w.text).join('').replace(/kr.*$/i, '').replace(/[−–—]/g, '-').replace(/[^\d,.-]/g, ''); if (KJ_PRIS.test(t)) { pl = l; pris = h; ore = oreTall(t); break; } }
+    if (!pl) continue; const ph = Math.max(...pris.map(w => w.bbox.y1 - w.bbox.y0)), kr0 = styrke(pris[0]), tittel = [], under = []; let forrige = pl.y;
+    for (const l of inn) { if (l.y < pl.y - W * .02) continue; if (l.y - forrige > W * .075) break; forrige = l.y; const n = l.w.filter(w => !pris.includes(w)); if (!n.length) continue; const a = n.map(styrke).sort((p, q) => p - q)[n.length >> 1]; (a > kr0 - 32 && !under.length ? tittel : under).push(n.map(w => w.text).join(' ')); }
+    s.rader.push({ ore, delt, ph, ...remaNavn(tittel.join(' '), under) });
+  }
+  const mph = s.rader.map(r => r.ph).sort((a, b) => a - b)[s.rader.length >> 1]; s.rader = s.rader.filter(r => !r.delt || r.ph > mph * .8); // en avkuttet pris kan være lest feil
+  return s;
+}
+function remaDato(dag, d, mnd, aar) {
+  const m = MNDK.indexOf(mnd.toLowerCase().slice(0, 3)), p = n => String(n).padStart(2, '0'); if (aar) return `${aar}-${p(m + 1)}-${p(d)}`;
+  const u = dag ? ['søn', 'man', 'tir', 'ons', 'tor', 'fre', 'lør'].indexOf(dag.toLowerCase().slice(0, 3)) : -1, nu = today(), y = +nu.slice(0, 4); // året står ikke der, men ukedagen avgjør
+  for (let i = 0; i < 7; i++) { const s = `${y - i}-${p(m + 1)}-${p(d)}`; if (s <= nu && (u < 0 || new Date(y - i, m, d).getDay() === u)) return s; } return null;
+}
+function remaNavn(t, under) {
+  t = t.replace(/[|_«»=]+/g, ' ').replace(/(\d) ?[Xx]{1,2} ?(?=\d)/g, '$1X').replace(/\s+/g, ' ').trim(); const u = under.join(' ').replace(/\s+/g, ' '), k = u.match(/(\d+[,.]\d+) ?kg ?[àáåaä@] ?\d/i), st = u.match(/\b(\d+) ?stk\.? ?[àáåaä@] ?\d/i), v = u.replace(/\d+[,.]\d+ ?kg ?[àáåaä@].*$/i, '').match(/(\d+(?:[,.]\d+)?) ?(KG|G|L|DL|CL|ML)\s*$/i);
+  // «200g» leses ofte som «2009» eller «20095». Vekten på linjen under er fasit
+  if (v && /^g$/i.test(v[2])) t = t.replace(new RegExp(`(^|[^\\d])(${v[1]})(?:9\\d?|0?[gq]5?|5)(?=\\s|$)`), '$1$2g');
+  t = t.replace(/(\D|^)([1-9]\d{0,2}0)9[359]?(?=\s|$)/g, '$1$2g');
+  if (v && t && !/\d ?(KG|G|L|DL|CL|ML)(?![A-ZÆØÅa-zæøå])/i.test(t)) t += ` ${v[1]}${v[2].toLowerCase()}`;
+  return { navn: t, antall: k ? parseFloat(k[1].replace(',', '.')) : st ? +st[1] : 1, enhet: k ? 'KG' : 'STK' };
+}
+const likNavn = (a, b) => { const r = s => s.toUpperCase().replace(/[^A-ZÆØÅ]/g, ''), x = r(a), y = r(b); if (!x || !y) return true; const kort = x.length < y.length ? x : y, lang = kort === x ? y : x; if (lang.includes(kort)) return true; let n = 0; const s = new Set(x.split(/(?=.)/).map((_, i) => x.slice(i, i + 3))); for (let i = 0; i + 3 <= y.length; i++) if (s.has(y.slice(i, i + 3))) n++; return n / Math.max(1, Math.min(x.length, y.length) - 2) > .6; };
+// Setter skjermbildene sammen. Overlappen velges slik at antall varer og sum stemmer med kvitteringen
+function remaSamle(S0, sum, n) {
+  let best = null; const lik = (a, b) => a.ore === b.ore && likNavn(a.navn, b.navn), rik = (a, b) => a.delt !== b.delt ? (a.delt ? b : a) : b.navn.length > a.navn.length ? b : a; let forsok = 0;
+  const ga = (L, i, ov) => {
+    if (best?.ok || ++forsok > 20000) return;
+    if (i === S0.length) { const s = sumOre(L), ant = L.reduce((a, v) => a + (v.enhet === 'KG' ? 1 : v.antall), 0), ok = s === sum && (!n || ant === n || L.length === n), p = ok ? 1e9 : s === sum ? 1e8 : ov * 10 - (s > sum ? 1e5 : 0); if (!best || p > best.p) best = { p, ok, L, s, ant }; return; }
+    const N = S0[i].rader, valg = [];
+    for (const da of L.at(-1)?.delt && i ? [0, 1] : [0]) for (const db of N[0]?.delt && i ? [0, 1] : [0]) { const a = da ? L.slice(0, -1) : L, b = db ? N.slice(1) : N; for (let k = i ? Math.min(a.length, b.length) : 0; k >= 0; k--) { let ok = true; for (let q = 0; q < k && ok; q++) ok = lik(a[a.length - k + q], b[q]); if (ok) valg.push([k * 10 - da - db - (k ? 0 : da || db ? 3 : 0), a, b, k]); } }
+    valg.sort((x, y) => y[0] - x[0]); for (const [, a, b, k] of valg) ga([...a.slice(0, a.length - k), ...b.slice(0, k).map((r, q) => rik(a[a.length - k + q], r)), ...b.slice(k)], i + 1, ov + k);
+  };
+  ga([], 0, 0); return best;
+}
+const permut = L => L.length < 2 ? [L] : L.flatMap((x, i) => permut([...L.slice(0, i), ...L.slice(i + 1)]).map(r => [x, ...r]));
+function remaKvitteringer(sider) {
+  const G = []; for (const s of sider) { if (s.dato || s.sum != null && s.n) G.push([s]); else if (G.length && (!s.butikk || !G.at(-1)[0].butikk || s.butikk === G.at(-1)[0].butikk)) G.at(-1).push(s); else G.push([s]); }
+  if (G.length > 1 && !G[0][0].dato) { const f = G.findIndex(g => g[0].dato); if (f > 0) { G[f].push(...G.slice(0, f).flat()); G.splice(0, f); } }
+  return G.map(g => {
+    const h = g[0], sum = h.sum ?? g.find(s => s.bet != null)?.bet, feil = h.dato && !/REMA/i.test(h.butikk || '') ? 'Skjermbildet er ikke fra REMA-appen' : !h.dato || sum == null ? 'Bildet av toppen mangler' : '';
+    if (feil) return { kilde: 'rema', feil, butikk: h.butikk || 'Rema 1000', varer: g.flatMap(s => s.rader), sum: 0, n: 0 };
+    let r = remaSamle(g, sum, h.n); if (!r.ok && g.length > 2 && g.length < 7) for (const p of permut(g.slice(1))) { const q = remaSamle([h, ...p], sum, h.n); if (q.p > r.p) r = q; if (r.ok) break; }
+    // Samme vare kan være lest litt ulikt i to rader. Da gjelder den vanligste lesingen
+    const kjerne = v => v.ore + v.navn.toUpperCase().replace(/[^A-ZÆØÅ]/g, ''); for (const v of r.L) { const T = {}; for (const x of r.L) if (v.navn && kjerne(x) === kjerne(v)) T[x.navn] = (T[x.navn] || 0) + 1; const b = Object.entries(T).sort((a, b) => b[1] - a[1])[0]; if (b && b[1] > T[v.navn]) v.navn = b[0]; }
+    return { kilde: 'rema', id: `${h.dato.replace(/-/g, '')}-${h.kl.replace(':', '')}-${sum}`, dato: h.dato, kl: h.kl, butikk: h.butikk || 'Rema 1000', kjede: 'Rema 1000', sum, n: h.n, varer: r.L, lest: r.ant };
+  });
+}
+
+// ---- Innlesing og kontroll ----
+let kvNy = null;
+async function kvLes(files, feil = []) {
+  const bilder = files.filter(f => /^image\//.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name)), pdf = files.filter(f => !bilder.includes(f)); if (!bilder.length && !pdf.length) return;
+  const nr = (kvNy = { sider: kvNy?.sider || [], ferdig: kvNy?.ferdig || [], feil: [...feil], i: 0, av: bilder.length, pdf: !bilder.length }); kvArk();
+  for (const f of pdf) try { const k = coopKvittering(await pdfLines(await f.arrayBuffer())); if (!nr.ferdig.some(x => x.id === k.id)) nr.ferdig.push(k); } catch (e) { nr.feil.push(e.message || 'Filen kunne ikke leses.'); }
+  if (bilder.length) try {
+    bilder.sort((a, b) => a.name.localeCompare(b.name, 'nb', { numeric: true }) || a.lastModified - b.lastModified); const w = await ocrStart();
+    for (const f of bilder) { if (kvNy !== nr) break; nr.i++; kvArk(); const img = await createImageBitmap(f), B = kvBilde(img); img.close(); const r = (await w.recognize(B.c, {}, { blocks: true, text: false })).data, ord = (r.blocks || []).flatMap(b => b.paragraphs.flatMap(p => p.lines.flatMap(l => l.words))); const s = remaSide(B, ord); s.navn = f.name; B.c.width = 0; if (s.rader.length || s.dato) { if (!nr.sider.some(x => JSON.stringify(x.rader) === JSON.stringify(s.rader) && x.dato === s.dato)) nr.sider.push(s); } else nr.feil.push('Fant ingen varer i ett av bildene.'); }
+  } catch (e) { nr.feil.push(e.message || 'Bildene kunne ikke leses.'); }
+  ocrStopp(); if (kvNy !== nr) return;
+  nr.sider.sort((a, b) => a.navn.localeCompare(b.navn, 'nb', { numeric: true })); nr.av = 0; nr.rema = remaKvitteringer(nr.sider); kvArk();
+}
+const kvAlle = () => [...(kvNy?.ferdig || []), ...(kvNy?.rema || [])];
+function kvStatus(k) { // hva som eventuelt mangler, regnet mot summen på kvitteringen
+  if (k.feil) return k.feil; const d = k.sum - sumOre(k.varer), n = k.n ? k.n - k.lest : 0; if (!d) return '';
+  return d > 0 && n > 0 ? `Mangler ${n} ${n === 1 ? 'vare' : 'varer'}, ${fmt2(d / 100)}` : `Summen avviker med ${fmt2(Math.abs(d) / 100)}`;
+}
+function kvArk() {
+  const el = document.getElementById('sheet'), nr = kvNy; if (!nr) return; ui.ed = null; const forste = ui.sheet !== '__kvny'; ui.sheet = '__kvny'; document.getElementById('toast').classList.remove('show');
+  if (nr.av) { el.innerHTML = `<div class="grip"></div><h2>Leser ${nr.av === 1 ? 'bildet' : `bilde ${Math.max(1, nr.i)} av ${nr.av}`}</h2><div class="kobst kvst"><i style="width:${(Math.max(.04, (nr.i - .5) / nr.av) * 100).toFixed(0)}%"></i></div>`; if (forste) showSheet(); return; }
+  const K = kvAlle(), bra = K.filter(k => !k.feil), mangler = K.some(k => k.kilde === 'rema' && kvStatus(k));
+  el.innerHTML = `<div class="grip"></div><h2>${K.length === 1 ? esc(K[0].butikk) : K.length ? `${K.length} kvitteringer` : 'Fant ingen kvittering'}</h2>${[...new Set(nr.feil)].map(f => `<p class="neg" role="alert" style="margin:12px 0">${esc(f)}</p>`).join('')}
+  ${K.map((k, i) => { const st = kvStatus(k), V = samleLike(k.varer), fra = (S.kvitt || {})[k.kilde + ':' + k.id];
+    return `<div class="${K.length > 1 ? 'section' : ''}">${K.length > 1 ? `<div class="section-head"><h2>${esc(k.butikk)}</h2></div>` : ''}<div class="muted small" style="margin:6px 0 10px">${k.dato ? `${shortDate(k.dato)} ${k.dato.slice(0, 4)} · ${k.kl} · ` : ''}${fmt2(k.sum / 100)}${fra ? ' · finnes fra før' : ''}</div>${st ? `<p class="w" role="alert" style="margin:0 0 10px">${st}</p>` : ''}
+    <ul class="acts">${V.map(v => `<li>${v.navn ? `<div class="go flat"><i class="matdot" style="background:${vareType(v.navn, v.mva).g === 'pant' ? 'var(--line)' : VAREKLASSER[vareKlasse(v.navn, v.mva)][1]}"></i><span class="vn">${esc(vareNavn(v.navn))}${v.enhet === 'KG' ? ` <small>${String(v.antall).replace('.', ',')} kg</small>` : v.antall > 1 ? ` <small>${v.antall} stk</small>` : ''}</span><span class="v num">${fmt2(v.ore / 100)}</span></div>` : `<div class="go flat"><i class="matdot" style="background:var(--line)"></i><input class="kvnavn" data-kvnavn="${i}:${k.varer.findIndex(x => !x.navn && x.ore === v.ore)}" placeholder="Vare uten navn" aria-label="Navn på varen til ${fmt2(v.ore / 100)}" maxlength="60" autocomplete="off"><span class="v num">${fmt2(v.ore / 100)}</span></div>`}</li>`).join('')}</ul></div>`; }).join('')}
+  <div class="section stack">${bra.length ? `<button class="btn ${mangler ? '' : 'primary'} block" data-kvlagre>${mangler ? 'Lagre likevel' : 'Lagre'}</button>` : ''}${mangler || !K.length ? `<label class="btn ${mangler ? 'primary' : ''} block" for="${!K.length && nr.pdf ? 'fileKv' : 'fileKvBilde'}">${K.length ? 'Legg til flere bilder' : 'Velg på nytt'}</label>` : ''}</div>`;
+  if (mangler) { const s = el.querySelector('.section.stack'); s.append(s.firstElementChild); }
+  if (forste) showSheet();
+}
+function kvLagre() {
+  document.querySelectorAll('[data-kvnavn]').forEach(e => { const [i, j] = e.dataset.kvnavn.split(':'), v = kvAlle()[i]?.varer[j]; if (v && e.value.trim()) v.navn = e.value.trim(); });
+  const K = kvAlle().filter(k => !k.feil); let nye = 0; mark();
+  for (const k of K) { const f = (S.kvitt || {})[k.kilde + ':' + k.id]; if (f && k.kilde === 'rema' && Math.abs(f.varer.reduce((a, v) => a + v.belop, 0) - f.sum) < .02) { for (const v of f.varer) if (v.navn === 'Ukjent vare') { const g = k.varer.find(x => x.navn && x.ore === Math.round(v.belop * 100) && !f.varer.some(y => y.navn === x.navn)); if (g) v.navn = g.navn; } S.kvitt = { ...S.kvitt }; save(); continue; } // datafilen er mer nøyaktig enn bildene
+    const d = k.sum - sumOre(k.varer), r = kvImport(tilFil(k.kilde, d > 0 ? { ...k, varer: [...k.varer, { navn: 'Ikke lest', antall: 1, enhet: 'STK', ore: d }] } : k), true); nye += r.nye; }
+  const kart = kvKart(), kob = K.filter(k => kart.tilTx.has(k.kilde + ':' + k.id)).length; kvNy = null; closeSheet(); render(); toast(kob === K.length ? (K.length === 1 ? 'Lagret og koblet til kjøpet' : `${K.length} lagret og koblet til kjøp`) : `Lagret, ${kob} av ${K.length} koblet til kjøp`, true);
+}
+document.addEventListener('change', e => { if (e.target.id === 'fileKvBilde' && e.target.files.length) { const f = [...e.target.files]; e.target.value = ''; if (ui.sheet !== '__kvny') kvNy = null; kvFil(f); } });
+document.addEventListener('click', e => { if (e.target.closest('[data-kvlagre]')) kvLagre(); });
+// Delt til Budsjett fra en annen app. Kommer som én melding per fil
+let delt = [];
+function delFil(o) { if (o.feil) return toast('Filen kunne ikke leses'); const s = atob(o.d), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); delt.push(new File([u], String(o.navn || `delt-${o.nr}`), { type: o.type })); if (o.nr >= o.av) { const f = delt; delt = []; if (ui.sheet !== '__kvny') kvNy = null; kvFil(f); } }
+
+// ===== Datafiler (JSON) fra kundeklubbene. Bare kvitteringene leses ut, ikke navn, telefon, adresse eller kort =====
+// Varegruppene til Rema: [kode, gruppe i appen, matvare, tetthet]. Lengste treff gjelder
+const REMAGR = [['101', 'torr'], ['101110', 'brod'], ['101113', 'snacks', '12.017'], ['1015', 'gront'], ['1021', 'torr'], ['1022', 'is'], ['1023', 'bakst', '05.108'], ['1024', 'bakst', '05.150'], ['1025', 'godteri', '09.017'], ['1026', 'godteri', '09.106'], ['1027', 'snacks', '06.007'], ['1028', 'snacks', '06.558'], ['1035', 'godteri'], ['1036', 'godteri', '09.106'], ['1112', 'kjott', '03.083'], ['1113', 'kjott', '03.007'], ['1115', 'kjott', '03.397'], ['1120', 'torr'], ['1121', 'kjott', '03.144'], ['1122', 'kjott', '03.090'], ['1126', 'meieri', '02.001'], ['1128', 'meieri', '01.185'], ['1129', 'meieri', '01.185'], ['1130', 'torr', '08.126'], ['1210', 'brod', '05.360'], ['1215', 'bakst', '05.150'], ['1217', 'brod', '05.061'], ['1312', 'ferdig', '04.352'], ['1313', 'ferdig', '09.150'], ['1315', 'ferdig', '06.001'], ['1317', 'brod', '05.186'], ['1321', 'is', '01.018', .55], ['1410', 'meieri', '01.118'], ['1413', 'meieri'], ['1414', 'drikke', '01.127'], ['1418', 'meieri', '08.212'], ['1510', 'brus'], ['1521', 'alkohol'], ['1610', 'gront'], ['1611', 'gront'], ['18', 'hus'], ['1817', 'rengj'], ['1915', 'hus']].sort((a, b) => b[0].length - a[0].length);
+const osloTid = ms => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).map(x => [x.type, x.value])); return { dato: `${p.year}-${p.month}-${p.day}`, kl: `${p.hour}:${p.minute}` }; };
+const VEKT = /(\d+(?:[.,]\d+)?) ?(KG|GR?|L|DL|CL|ML)(?![A-ZÆØÅ])/i, tilG = m => m ? parseFloat(m[1].replace(',', '.')) * { KG: 1000, G: 1, GR: 1, L: 1000, DL: 100, CL: 10, ML: 1 }[m[2].toUpperCase()] : 0;
+function remaVareNavn(v) {
+  let t = String(v.prodtxt1 || v.productDescription || '').replace(/\s+/g, ' ').replace(/Coca- ?Cola/i, 'Coca-Cola').trim(); const u = String(v.prodtxt2 || ''); if (!t) return '';
+  t = t.replace(/(\d+(?:[.,]\d+)?) ?(L|ML)( FL)? ?(\d+) ?PK\b/i, (_, n, e, f, a) => `${a}X${n.replace('.', ',')}${e.toUpperCase()}`); // «1.5l 6pk»
+  const m = t.match(/(\d+) ?X ?(\d+(?:[.,]\d+)?) ?(KG|GR?)\b/i); // «10X380g» er esken til butikken når vekten under sier 380 g, eller når det er frukt og grønt
+  if (m && (/^161/.test(v.productGroupCode || '') || Math.abs(tilG(u.match(VEKT)) - tilG([0, m[2], m[3]])) < 1)) t = t.replace(m[0], `${m[2]}${/^k/i.test(m[3]) ? 'kg' : 'g'}`);
+  if (/^1126/.test(v.productGroupCode || '')) t = t.replace(/(\d+) ?(?:S|M|L|XL|M\/L)(?= |$)/, '$1 stk'); // størrelsen på egg er ikke liter
+  t = t.replace(/(\d) ?GR\b/i, '$1g'); const en = tilG(t.match(VEKT)), alt = tilG(u.match(VEKT)); if (en > 9 && alt / en >= 2 && Number.isInteger(alt / en) && !/\d ?G? ?X ?\d/i.test(t)) t = t.replace(VEKT, `${alt / en}X$&`); // vekt per stykk, der pakken inneholder flere
+  const w = u.replace(/(\d) ?\* ?(\d)/, '$1X$2').match(/(?:\d+X)?\d+(?:[.,]\d+)? ?(?:KG|G|L|DL|CL|ML)\b/i);
+  return !VEKT.test(t) && w && v.unit !== 'Kg' && !/^18|^19/.test(v.productGroupCode || '') ? `${t} ${w[0].replace(/ /g, '')}` : t;
+}
+function remaData(o) {
+  const gr = {}, ut = [];
+  for (const t of o.transactions.transactions) {
+    if (!Array.isArray(t.receipt) || !Number.isFinite(+t.amount) || !+t.purchaseDate) continue; const { dato, kl } = osloTid(+t.purchaseDate), sum = Math.round(t.amount * 100), varer = [];
+    for (const v of t.receipt) {
+      const ore = Math.round(v.amount * 100), pant = Math.round((v.deposit || 0) * 100), kg = v.unit === 'Kg', navn = remaVareNavn(v); if (pant && pant === ore) { varer.push({ navn: 'PANT', antall: 1, enhet: 'STK', ore }); continue; }
+      const c = String(v.productGroupCode || ''), g = REMAGR.find(x => c.startsWith(x[0])); if (navn && g) gr[vareKey(navn)] = g.slice(1);
+      varer.push({ navn, antall: kg ? +v.volume || 1 : +v.pieces || 1, enhet: kg ? 'KG' : 'STK', ore: ore - pant, ...(v.discount ? { rabatt: Math.round(Math.abs(v.discount) * 100) } : {}) }); if (pant) { const p = varer.find(x => x.navn === 'PANT' && x.ore > 0); if (p) p.ore += pant; else varer.push({ navn: 'PANT', antall: 1, enhet: 'STK', ore: pant }); }
+    }
+    ut.push({ kilde: 'rema', id: `${dato.replace(/-/g, '')}-${kl.replace(':', '')}-${sum}`, dato, kl, butikk: String(t.storeName || 'REMA 1000'), kjede: 'Rema 1000', sum, varer });
+  }
+  return { ut, gr };
+}
+// Ukjent oppsett: let etter lister der hvert element har dato, sum og varer. Godtas bare når varene summerer til summen
+function annenData(o, tekst) {
+  const F = { dato: /^(purchase|transaction|receipt|handle|kj[øo]ps)?_?(date|dato|time|timestamp|datetime|tidspunkt|tid)(utc)?$/i, sum: /^(total|sum|amount|bel[øo]p|totalt?_?(amount|sum|bel[øo]p)|sum_?(total|bel[øo]p))$/i, navn: /^(name|navn|description|beskrivelse|text|tekst|product_?(name|description)|vare_?(navn|tekst)?|item_?name|artikkel(navn)?)$/i, bel: /^(total|sum|amount|bel[øo]p|price|pris|total_?(price|amount)|line_?(total|amount)|sum_?bel[øo]p)$/i, ant: /^(quantity|antall|qty|count|pieces)$/i, butikk: /^(store|store_?name|butikk(navn)?|shop|merchant)$/i, id: /^(id|receipt_?(id|number)|transaction_?(id|number)|kvitterings?_?(id|nummer|nr)?|bong_?(id|nr)?)$/i };
+  const tall = x => typeof x === 'number' ? Math.round(x * 100) : typeof x === 'string' && /^-?[\d .]*\d([.,]\d\d?)?( ?kr)?$/i.test(x) ? oreTall(/[.,]\d$/.test(x) ? x + '0' : x) : NaN, finn = (x, r, ok) => Object.entries(x).find(([k, v]) => r.test(k) && ok(v))?.[1], txt = v => typeof v === 'string' && v.trim().length > 1, ut = [];
+  const gaa = (x, d) => {
+    if (!x || typeof x !== 'object' || d > 8) return; if (Array.isArray(x)) return x.forEach(y => gaa(y, d + 1));
+    const dato = finn(x, F.dato, v => !isNaN(typeof v === 'number' && v < 1e11 ? NaN : new Date(v))), sum = tall(finn(x, F.sum, v => !isNaN(tall(v))));
+    if (dato != null && !isNaN(sum)) for (const L of Object.values(x)) if (Array.isArray(L) && L.length && L.every(v => v && typeof v === 'object')) {
+      const V = L.map(v => { const navn = finn(v, F.navn, txt), a = +finn(v, F.ant, w => +w > 0) || 1, s = Object.entries(v).filter(([k, w]) => F.bel.test(k) && !isNaN(tall(w))).map(([, w]) => tall(w)); return navn && s.length ? { navn: String(navn).trim(), a, s } : null; }); if (V.some(v => !v)) continue;
+      // Beløpet kan være per linje eller per stykk
+      for (const f of [v => v.s[0], v => v.s.at(-1), v => Math.round(v.s[0] * v.a), v => Math.max(...v.s)]) if (Math.abs(V.reduce((a, v) => a + f(v), 0) - sum) < 3) {
+        const s = String(dato), T = /^\d{4}-\d\d-\d\dT?\s?\d\d:\d\d/.test(s) && !/(Z|[+-]\d\d:?\d\d)$/.test(s) ? { dato: s.slice(0, 10), kl: s.slice(11, 16) } : /^\d{4}-\d\d-\d\d$/.test(s) ? { dato: s, kl: '' } : osloTid(+new Date(dato)), b = finn(x, F.butikk, v => txt(v) || v && txt(v.name || v.navn)); const butikk = String(b?.name || b?.navn || b || '').slice(0, 60);
+        ut.push({ ...T, id: String(finn(x, F.id, v => typeof v === 'string' && v || typeof v === 'number') ?? `${T.dato}-${T.kl}-${sum}`).slice(0, 60), butikk, sum, varer: V.map(v => ({ navn: v.navn, antall: v.a, enhet: Number.isInteger(v.a) ? 'STK' : 'KG', ore: f(v) })) }); return;
+      }
+    }
+    Object.values(x).forEach(y => gaa(y, d + 1));
+  };
+  gaa(o, 0);
+  for (const k of ut) k.kilde = Object.keys(KJEDER).find(q => KJEDER[q].test(k.butikk)) || (/coop/i.test(tekst) ? 'coop' : /trumf/i.test(tekst) ? 'trumf' : /rema/i.test(tekst) ? 'rema' : ''); for (const k of ut) { k.kjede = KLUBBER[k.kilde]?.navn || ''; k.butikk = k.butikk || k.kjede; }
+  return ut.filter(k => k.kilde);
+}
+// Navn du har gitt en vare som butikken ikke har navn på, følger med når samme kvittering hentes på nytt
+function kvLegg(k) { const f = (S.kvitt || {})[k.kilde + ':' + k.id]; if (f) for (const v of k.varer) if (!v.navn) { const g = f.varer.find(x => x.navn !== 'Ukjent vare' && !k.varer.some(y => y.navn === x.navn) && Math.round(x.belop * 100) === v.ore); if (g) v.navn = g.navn; } return kvImport(tilFil(k.kilde, k), true).nye; }
+function kvJson(tekst) {
+  let o; try { o = JSON.parse(tekst); } catch (e) { throw new Error('Filen kunne ikke leses.'); }
+  if (o?.app === 'budsjett-kvitteringer') { const r = kvImport(o, true); return { nye: r.nye, ider: o.kvitteringer.map(k => `${o.kilde}:${k.id}`) }; }
+  if (o?.app) throw new Error('Dette er ikke en kvitteringsfil.');
+  let L, gr = null; if (Array.isArray(o?.transactions?.transactions) && o.transactions.transactions.some(t => t.receipt)) { const r = remaData(o); L = r.ut; gr = r.gr; } else L = annenData(o, tekst.slice(0, 4e6));
+  if (!L.length) throw new Error('Fant ingen kvitteringer med varer i filen.'); if (gr) { S.vareGr = { ...(S.vareGr || {}), ...gr }; vareMemo.clear(); }
+  let nye = 0; for (const k of L) nye += kvLegg(k); return { nye, ider: L.map(k => k.kilde + ':' + k.id) };
+}
+// Tar imot alle slags filer samlet og sorterer dem etter innhold
+async function kvFil(files) {
+  const json = [], rest = [], feil = []; for (const f of files) (/\.json$|json/i.test(f.name + f.type) ? json : rest).push(f);
+  const ider = new Set(); let nye = 0; if (json.length) mark(); for (const f of json) try { const r = kvJson(await f.text()); nye += r.nye; r.ider.forEach(i => ider.add(i)); } catch (e) { feil.push(e.message); }
+  if (json.length && ider.size) { ui.matM = null; const K = kvKart().tilTx, fra = S.tx.reduce((a, t) => bankDate(t) < a ? bankDate(t) : a, '9'), innen = [...ider].filter(i => S.kvitt[i]?.dato >= fra), kob = innen.filter(i => K.has(i)).length, k = [...new Set([...ider].map(i => i.split(':')[0]))].map(x => KLUBBER[x]?.navn || x).join(' og '); if (!rest.length) { if (ui.sheet) closeSheet(); render(); } toast(`${nye || 'Ingen'} ${nye === 1 ? 'ny' : 'nye'} fra ${k}${innen.length ? `, ${kob} av ${innen.length} koblet til kjøp` : ''}`, true); }
+  if (rest.length) { if (ui.sheet !== '__kvny') kvNy = null; return kvLes(rest, feil); }
+  if (feil.length) { if (ider.size) return; kvNy = { sider: [], ferdig: [], feil, i: 0, av: 0, pdf: true }; kvArk(); }
+}
 
 // ===== Formue: utvikling, sammensetning og små målere =====
 const WFARGE = { bolig: '#3B78C8', boliglan: '#3B78C8', bil: '#1F9486', billan: '#1F9486', fond: '#8A64D6', konto: '#CF9B1C', annet: '#7A8783', studielan: '#C9785A', kreditt: '#D9534F', forbrukslan: '#DE7440', gjeld: '#9A6B54' };
@@ -4878,7 +5123,7 @@ async function restoreBackup(f) {
     mark();
     if (!confirm(`Erstatte dagens data med ${s.tx.length} transaksjoner fra sikkerhetskopien?`)) return;
     const kl = keepLogos();
-    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, seen: s.seen, setupPick: s.setupPick, logoV: s.logoV, nameShop: s.nameShop || {}, nameLike: s.nameLike || {}, tidyV: s.tidyV, buckets: s.buckets || {}, plan: s.plan || null, kvitt: s.kvitt || {}, vareKl: s.vareKl || {}, vareFam: s.vareFam || {}, ...(s.csvTo ? { csvTo: s.csvTo } : {}) };
+    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, seen: s.seen, setupPick: s.setupPick, logoV: s.logoV, nameShop: s.nameShop || {}, nameLike: s.nameLike || {}, tidyV: s.tidyV, buckets: s.buckets || {}, plan: s.plan || null, kvitt: s.kvitt || {}, vareKl: s.vareKl || {}, vareFam: s.vareFam || {}, vareGr: s.vareGr || {}, ...(s.csvTo ? { csvTo: s.csvTo } : {}) };
     if (s.gaveV) S.gaveV = s.gaveV; migrate(); resetCaches(); splitOldNames(); resetCaches(); gaveFlytt(); resetCaches(); kl(); tidy(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet', true);
   } catch (e) { toast(e.message); }
 }
