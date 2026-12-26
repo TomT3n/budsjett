@@ -571,6 +571,12 @@ body.onboard{background:#F4B72E; padding:0; overflow:hidden} body.onboard nav.ta
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kblogo:not(.tekst){box-sizing:border-box; width:146px; max-width:146px; height:56px; padding:0; justify-content:center}}
 :root[data-theme="dark"] .kblogo:not(.tekst){box-sizing:border-box; width:146px; max-width:146px; height:56px; padding:0; justify-content:center}
 .draned{position:fixed; z-index:15; left:50%; top:0; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; background:var(--surface); color:var(--muted); box-shadow:0 4px 18px rgba(0,0,0,.22); opacity:0; pointer-events:none; transform:translate(-50%,-50px)} .draned .ic{width:22px; height:22px} .draned.klar{color:var(--accent)} .draned.slipp{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s} .draned.gar .ic{animation:draned .8s linear infinite} @keyframes draned{to{transform:rotate(360deg)}}
+.wst i:last-child{box-shadow:none}
+.wtopp.inn{background:linear-gradient(160deg,#3A2A24 0%,#80552F 58%,#C08C48 100%)} .igraf{display:grid; grid-template-columns:repeat(12,1fr); gap:3px; margin:10px 14px 0} .igraf button{display:flex; flex-direction:column; justify-content:flex-end; align-items:center; min-width:0; height:136px; padding:0; border:0; background:none; color:#fff; opacity:.62; transition:opacity .2s} .igraf .paa{opacity:1} .igraf small{font-size:.68rem; margin-bottom:4px; font-variant-numeric:proportional-nums} .igraf span{display:flex; flex-direction:column; gap:2px; width:100%; max-width:20px; min-height:2px; border-radius:6px; overflow:hidden} .igraf i,.ileg i{background:#fff} .igraf .an,.ileg .an{background:rgba(255,255,255,.5)} .igraf em{font-style:normal; font-size:.75rem; padding:7px 0 4px} .igraf .paa em,.igraf .paa small{font-weight:750}
+.ileg{display:flex; gap:16px; padding:6px 20px 2px; font-size:.8rem; opacity:.86} .ileg i{display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:6px}
+.ftopp{padding:16px} .ftopp .mstor{margin:2px 0 12px} .ftopp .wst{margin:0 0 10px}
+.pfor{height:14px; margin:0 0 12px} .section-head h2 .matdot{vertical-align:.08em}
+.hub,.seg2{position:relative} .gli{position:absolute; z-index:0} .glir button{position:relative; z-index:1} .glir button[aria-selected="true"]{background:none!important}
 </style>
 </head>
 <body>
@@ -1111,7 +1117,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.prove', LS_EKTE = 'budsjett.v1', inApp = typeof BudsjettApp === 'object', IKKE_KOPI = inApp ? [] : ['notes', 'adviser', 'voices']; // prøven har sin egen kopi
-const APP_VERSION = 'Prøve 8 (2026-12-25h)';
+const APP_VERSION = 'Prøve 9 (2026-12-25h)';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1339,7 +1345,7 @@ function moveIn() {
   else if (a.d !== b.d) { x = back || b.d.length < a.d.length ? -1 : 1; fresh = true; }
   else if (a.p !== b.p) x = b.p > a.p ? 1 : -1;
   else if (a.k === b.k) return;
-  const app = document.getElementById('app'), H = innerHeight, els = movers(), px = swipeFrom ? 56 : 20; if (swipeFrom) x = swipeFrom;
+  const app = document.getElementById('app'), H = innerHeight, els = movers().filter(e => fresh || swipeFrom || !e.matches('.wtopp,.period,.seg2')), px = swipeFrom ? 56 : 20; if (swipeFrom) x = swipeFrom;
   let n = 0;
   for (const e of els) {
     if (n > 7 || e.getBoundingClientRect().top - (fresh ? Math.min(scrollY, 0) : 0) > H * 1.5) break;
@@ -1490,6 +1496,7 @@ function viewPlan() {
   const row = (k, r) => `<div class="setrow"><i class="bdot" style="background:${BUCKETS[k].c}"></i>${BUCKETS[k].name}${r}</div>`;
   const cats = Object.entries(CATS).filter(([, c]) => c.type === 'exp').map(([k, c]) => ({ k, c, sum: A.byMain[k] || 0 })).sort((a, b) => b.sum - a.sum);
   return `<div class="networth"><span>Kan kuttes per måned, i snitt</span><strong>${kr(b.want)}</strong></div>
+    ${A.inc > 0 ? `<div class="matbar pfor" role="img" aria-label="Fordeling av inntekten">${[['need', b.need], ['want', b.want], ['save', Math.max(0, A.inc - b.need - b.want)]].map(([k, v]) => `<i style="flex:${Math.max(0, v).toFixed(0)};background:${BUCKETS[k].c}"></i>`).join('')}</div>` : ''}
     <div class="figures" style="grid-template-columns:1fr 1fr"><div><span>Nødvendig</span><strong class="num">${kr(b.need)}</strong></div><div><span>Kutt per år</span><strong class="num">${kr(b.want * 12)}</strong></div></div>
     <div class="section"><div class="section-head"><h2>Mål</h2></div><div class="card">${row('need', step('need', p.need))}${row('want', step('want', p.want))}${row('save', `<b class="num" style="margin-left:auto;padding-right:52px">${100 - p.need - p.want} %</b>`)}</div></div>
     ${cats.map(({ k, c }) => `<div class="section"><div class="section-head"><h2>${esc(c.name)}</h2></div><ul class="acts">${Object.entries(c.subs).map(([s, l]) => [k + '/' + s, l]).sort((x, y) => (A.bySub[y[0]] || 0) - (A.bySub[x[0]] || 0)).map(([id, l]) => { const q = bucketOf(id), v = A.bySub[id] || 0; return `<li class="cutrow"><button data-flip="${id}">${esc(l)}<span class="v">${v >= 1 ? `<em class="num">${kr(v)}</em>` : ''}<span class="bk" style="--b:${BUCKETS[q].c}">${BUCKETS[q].name}</span></span></button></li>`; }).join('')}</ul></div>`).join('')}`;
@@ -3015,9 +3022,8 @@ function viewDeals() {
   const cand = all.filter(x => x.state === 'candidate'), ended = all.filter(x => x.state === 'ended');
   const FA = fixedAll(), mSum = FA.sum, inc = currentAverages().inc;
   const end = dataSpan().to;
-  let html = `<div class="networth"><span>Per måned</span><strong>${kr(mSum)}</strong></div><div class="figures" style="grid-template-columns:1fr 1fr">
-    <div><span>Per år</span><strong>${kr(mSum * 12)}</strong></div><div><span>Fritt etter faste</span><strong class="${inc - mSum >= 0 ? 'pos' : 'neg'}">${kr(inc - mSum)}</strong></div></div>`;
-  if (FA.bills.length) html += `<div class="section"><div class="section-head"><h2>Regninger</h2><span class="num">${kr(FA.bills.reduce((a, f) => a + f.perMonth, 0))} / mnd</span></div><ul class="list">${FA.bills.map(f => { const t = f.lastTx || S.tx.filter(x => x.key === f.key).at(-1); return `<li><button class="row cat" data-fixedq="${esc(f.name)}">${t ? badge(t) : icon(f.cat)}<span class="name">${esc(f.name)}</span><span class="num">${kr(f.perMonth)}</span><span class="spread">${f.every > 1 ? `${kr(f.perMonth * f.every)} ` : ''}${EVERY[f.every]}</span></button></li>`; }).join('')}</ul></div>`;
+  let html = fasteTopp(FA, active, inc);
+  if (FA.bills.length) html += `<div class="section"><div class="section-head"><h2>${fPrikk('regn')}Regninger</h2><span class="num">${kr(FA.bills.reduce((a, f) => a + f.perMonth, 0))} / mnd</span></div><ul class="list">${FA.bills.map(f => { const t = f.lastTx || S.tx.filter(x => x.key === f.key).at(-1); return `<li><button class="row cat" data-fixedq="${esc(f.name)}">${t ? badge(t) : icon(f.cat)}<span class="name">${esc(f.name)}</span><span class="num">${kr(f.perMonth)}</span><span class="spread">${f.every > 1 ? `${kr(f.perMonth * f.every)} ` : ''}${EVERY[f.every]}</span></button></li>`; }).join('')}</ul></div>`;
   const changes = active.filter(x => x.change);
   if (changes.length) html += `<div class="match" style="border-left-color:var(--warn)">${changes.map(x => `<b>${esc(x.name)}</b> endret pris fra ${kr(x.change.from)} til ${kr(x.change.to)} (${shortDate(x.change.date)}).`).join('<br>')}</div>`;
   const row = x => {
@@ -3031,7 +3037,7 @@ function viewDeals() {
   };
   for (const g of ['abo', 'fors', 'annet']) {
     const list = active.filter(x => x.group === g); if (!list.length) continue;
-    html += `<div class="section"><div class="section-head"><h2>${DEAL_GROUPS[g]}</h2><span class="num">${kr(list.reduce((a, x) => a + perMonth(x), 0))} / mnd</span></div>
+    html += `<div class="section"><div class="section-head"><h2>${fPrikk(g)}${DEAL_GROUPS[g]}</h2><span class="num">${kr(list.reduce((a, x) => a + perMonth(x), 0))} / mnd</span></div>
       <ul class="list">${list.map(row).join('')}</ul></div>`;
   }
   if (!active.length) html += '<p class="muted" style="margin-top:16px">Fant ingen aktive abonnementer eller forsikringer ennå.</p>';
@@ -3271,11 +3277,10 @@ function incomeMonth(slips) {
   const p = ui.incPeriod, mine = slips.filter(x => x.date.startsWith(p)).reverse(), old = mine.filter(x => !inBank(x.date));
   const list = S.tx.filter(t => t.date.startsWith(p) && kindOf(t) === 'inc').sort((a, b) => b.amount - a.amount), sum = list.reduce((a, t) => a + t.amount, 0) + old.reduce((a, x) => a + (slipSum(x).gross ? x.net : 0), 0);
   const by = new Map(); for (const t of list) { const k = catOf(t) + '|' + niceName(t), o = by.get(k) || { n: niceName(t), cat: catOf(t), sum: 0, tx: [] }; o.sum += t.amount; o.tx.push(t); by.set(k, o); }
-  let html = incBar(months, p, cap(periodLabel(p))) + `<div class="networth"><span>Inn</span><strong>${kr(sum)}</strong></div>`;
+  let html = incBar(months, p, cap(periodLabel(p))) + (S.tx.length ? innTopp(p, sum) : `<div class="networth"><span>Inn</span><strong>${kr(sum)}</strong></div>`);
   html += by.size ? `<ul class="list">${[...by.values()].map(o => `<li><button class="row cat" ${o.tx.length === 1 ? `data-tx="${esc(o.tx[0].id)}"` : `data-fixedq="${esc(o.n)}"`}>${badge(o.tx[0])}<span class="name">${esc(o.n)}</span><span class="num">${kr(o.sum)}</span><span class="spread">${esc(CATS[mainOf(o.cat)].subs[o.cat.split('/')[1]])}${o.tx.length > 1 ? ` · ${o.tx.length} ganger` : ` · ${shortDate(o.tx[0].date)}`}</span></button></li>`).join('')}</ul>` : mine.length ? '' : '<p class="muted" style="text-align:center">Ingen inntekter</p>';
   html += mine.map(slipCard).join('');
   if (!mine.length && list.some(t => catOf(t) === 'inntekt/lonn')) html += '<label class="btn block" style="margin-top:14px" for="filePdf">Legg til lønnsslipp (PDF)</label>';
-  if (S.tx.length) html += `<div class="section"><div class="section-head"><h2>Siste 12 måneder</h2></div>${incomeSVG(p)}</div>`;
   return html;
 }
 // Ett kalenderår, summert fra lønnsslippene
@@ -3299,14 +3304,6 @@ function slipYearSVG(y, L) {
     ${data.map((d, i) => { const x = AX + i * cw + cw / 2; return `<rect x="${x - bw / 2}" y="${Y(d.net)}" width="${bw}" height="${Math.max(0, top + h - Y(d.net))}" rx="2" fill="var(--good)"/><rect x="${x - bw / 2}" y="${Y(d.net + d.tax)}" width="${bw}" height="${Math.max(0, Y(d.net) - Y(d.net + d.tax) - 1)}" rx="2" fill="var(--bad)"/>
       <text class="val" x="${x}" y="${Y(d.net + d.tax) - 4}" text-anchor="middle">${d.net ? kShort(d.net) : ''}</text><text x="${x}" y="${H - 7}" text-anchor="middle">${MONTHS[i].slice(0, 3)}</text>${d.net ? `<rect class="hit" data-month="${d.m}" x="${AX + i * cw}" y="0" width="${cw}" height="${H}"></rect>` : ''}`; }).join('')}</svg>
     <div class="legend"><span><i style="background:var(--good)"></i>Utbetalt</span><span><i style="background:var(--bad)"></i>Skatt</span></div>`;
-}
-function incomeSVG(active) {
-  const data = last12().map(m => { let w = 0, o = 0; for (const t of S.tx) if (t.date.startsWith(m) && kindOf(t) === 'inc') { if (catOf(t) === 'inntekt/lonn') w += t.amount; else o += t.amount; } return { m, w, o }; });
-  const max = Math.max(1, ...data.map(d => d.w + d.o)), ticks = niceTicks(0, max), top0 = Math.max(max, ticks.at(-1)), W = 340, H = 160, top = 16, bottom = 22, cw = (W - AX) / 12, bw = cw * .56, h = H - top - bottom, y = v => top + h - v / top0 * h;
-  return `<svg class="bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Inntekt per måned">${ticks.map(v => `<line x1="${AX}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="${v === 0 ? 1 : .6}"/><text x="${AX - 4}" y="${y(v) + 3}" text-anchor="end">${kShort(v)}</text>`).join('')}
-    ${data.map((d, i) => { const x = AX + i * cw + cw / 2, act = d.m === active; return `<g opacity="${partialNote(d.m) ? .45 : 1}"><rect x="${x - bw / 2}" y="${y(d.w)}" width="${bw}" height="${Math.max(0, top + h - y(d.w))}" rx="2" fill="var(--good)"/><rect x="${x - bw / 2}" y="${y(d.w + d.o)}" width="${bw}" height="${Math.max(0, y(d.w) - y(d.w + d.o) - 1)}" rx="2" fill="var(--need)"/>
-      <text class="val" x="${x}" y="${y(d.w + d.o) - 4}" text-anchor="middle">${d.w + d.o ? kShort(d.w + d.o) : ''}</text></g><text x="${x}" y="${H - 7}" text-anchor="middle" ${act ? 'style="fill:var(--ink);font-weight:700"' : ''}>${MONTHS[+d.m.slice(5) - 1].slice(0, 3)}</text><rect class="hit" data-month="${d.m}" x="${AX + i * cw}" y="0" width="${cw}" height="${H}"></rect>`; }).join('')}</svg>
-    <div class="legend"><span><i style="background:var(--good)"></i>Lønn</span><span><i style="background:var(--need)"></i>Annet</span></div>`;
 }
 
 // ===== Formue =====
@@ -4499,30 +4496,40 @@ function wTopp(T) {
     const xy = P.map(p => [(Date.parse(p.date) - t0) / (t1 - t0) * (W - 20), 12 + (1 - (p.net - mn + g) / (mx - mn + 2 * g)) * (H - 34)]);
     const l = xy.map(([x, y], i) => { if (!i) return `M${x.toFixed(1)},${y.toFixed(1)}`; const [a, b] = xy[i - 1], m = (x - a) / 2; return `C${(a + m).toFixed(1)},${b.toFixed(1)} ${(x - m).toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${y.toFixed(1)}`; }).join('');
     ui.wxy = xy.map(([x, y], i) => ({ x, y, p: P[i] }));
-    graf = `<svg class="wgraf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Nettoformue fra ${longDate(P[0].date)} til ${longDate(P.at(-1).date)}"><defs><linearGradient id="wg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-      <path class="wflate" d="${l}L${W},${xy.at(-1)[1].toFixed(1)}L${W},${H}L0,${H}Z" fill="url(#wg)"/><path class="wlinje" pathLength="1" d="${l}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/><g class="wmerke" transform="translate(${xy.at(-1)[0]},${xy.at(-1)[1].toFixed(1)})"><line y1="${-H}" y2="${H}" stroke="#fff" stroke-opacity=".5" stroke-dasharray="3 3"/><circle r="5" fill="#fff"/><circle r="9" fill="#fff" fill-opacity=".25"/></g></svg>
+    graf = `<svg class="wgraf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Nettoformue fra ${longDate(P[0].date)} til ${longDate(P.at(-1).date)}"><defs><linearGradient id="wg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="wk"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>
+      <path class="wflate" clip-path="url(#wk)" d="${l}L${W},${xy.at(-1)[1].toFixed(1)}L${W},${H}L0,${H}Z" fill="url(#wg)"/><path class="wlinje" d="${l}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><g class="wmerke" transform="translate(${xy.at(-1)[0]},${xy.at(-1)[1].toFixed(1)})"><line y1="${-H}" y2="${H}" stroke="#fff" stroke-opacity=".5" stroke-dasharray="3 3"/><circle r="5" fill="#fff"/><circle r="9" fill="#fff" fill-opacity=".25"/></g></svg>
       <div class="wakse"><span>${shortDate(P[0].date)}</span><span>${P.at(-1).date === today() ? 'I dag' : shortDate(P.at(-1).date)}</span></div>`;
   }
   return `<div class="wtopp"><span class="wtit">Nettoformue</span><strong class="num" data-wsum="${T.net}">${kr(T.net)}</strong><span class="wendr">${fra && P.length > 1 && Math.abs(d) >= 1 ? `<b>${fortegn(d)}</b> siden ${shortDate(fra.date)}` : ''}</span>${graf}</div>`;
 }
 // Eiendeler og gjeld i samme målestokk. Det som er igjen av øverste stolpe når gjelden er trukket fra, er ditt
 function wBalanse(T) {
-  const maks = Math.max(T.assets, T.debts, 1), rad = (type, sum) => { const G = {}; for (const i of S.wealth.items) if (WKINDS[i.kind].t === type) G[i.kind] = (G[i.kind] || 0) + itemValue(i); return Object.entries(G).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<i title="${WKINDS[k].name}: ${kr(v)}" style="flex:0 0 ${(v / maks * 100).toFixed(2)}%;background:${wFyll(k)}"></i>`).join(''); };
+  const maks = Math.max(T.assets, T.debts, 1), rad = (type, sum) => { const G = {}; for (const i of S.wealth.items) if (WKINDS[i.kind].t === type) G[i.kind] = (G[i.kind] || 0) + itemValue(i); return Object.entries(G).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<i title="${WKINDS[k].name}: ${kr(v)}" style="flex:${type === 'asset' && T.assets >= T.debts ? `${v} 1 0` : `0 0 ${(v / maks * 100).toFixed(2)}%`};background:${wFyll(k)}"></i>`).join(''); };
   const rest = T.net / maks * 100;
   return `<div class="card wbal"><div class="wl"><span>Du eier</span><b class="num">${kr(T.assets)}</b></div><div class="wst" role="img" aria-label="Eiendeler ${kr(T.assets)}">${rad('asset')}</div>
     <div class="wst" role="img" aria-label="Gjeld ${kr(T.debts)}">${rad('debt')}${rest > 6 ? `<em style="flex:0 0 ${rest.toFixed(2)}%">${rest > 22 ? 'Ditt' : ''}</em>` : ''}</div><div class="wl"><span>Du skylder</span><b class="num">${kr(T.debts)}</b></div></div>`;
 }
 function wRing(andel, farge) { const a = Math.max(0, Math.min(1, andel)), C = 2 * Math.PI * 17; return `<svg class="wring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="none" stroke="var(--line)" stroke-width="6"/><circle class="wr" cx="22" cy="22" r="17" fill="none" stroke="${farge}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(a * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/></svg>`; }
 function wPrikker(v) { return `<span class="wpr" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<i style="--f:${Math.round(Math.max(0, Math.min(1, v - i)) * 100)}%"></i>`).join('')}</span>`; }
+// Hele grafen tegnes i ett strøk: linjen, punktet, flaten og tallet følger samme klokke
+function wTegn(app) {
+  const s = app.querySelector('[data-wsum]'), l = app.querySelector('.wlinje'); if (!s) return; const v = +s.dataset.wsum, m = app.querySelector('.wmerke'), k = app.querySelector('#wk rect'), slutt = m?.getAttribute('transform'), Le = l ? l.getTotalLength() : 0, T = l ? 1250 : 700, t0 = performance.now();
+  const ferdig = () => { if (l) { l.removeAttribute('stroke-dasharray'); k.setAttribute('width', 340); } };
+  const f = t => {
+    if (!s.isConnected) return; if (s.dataset.dra) return ferdig();
+    const p = Math.min(1, Math.max(0, (t - t0) / T)), q = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2; // rolig start og slutt
+    if (l) { const c = l.getPointAtLength(Le * q); l.setAttribute('stroke-dasharray', `${(Le * q).toFixed(2)} ${Le.toFixed(2)}`); m.setAttribute('transform', p < 1 ? `translate(${c.x.toFixed(2)},${c.y.toFixed(2)})` : slutt); k.setAttribute('width', (c.x + 20 * Math.max(0, (q - .96) / .04)).toFixed(2)); }
+    s.textContent = kr(v * (.88 + .12 * q)); if (p < 1) requestAnimationFrame(f); else { s.textContent = kr(v); ferdig(); }
+  };
+  f(t0); requestAnimationFrame(f);
+}
 let wFor = '';
 function wLiv() {
   const nå = ui.tab === 'formue', før = wFor; wFor = ui.tab; if (!nå || før === 'formue' || calm.matches || !document.body.animate) return; const app = document.getElementById('app');
-  app.querySelector('.wlinje')?.animate([{ strokeDasharray: '0 1' }, { strokeDasharray: '1 1' }], { duration: 900, easing: 'cubic-bezier(.4,0,.2,1)' });
-  app.querySelector('.wflate')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 350, fill: 'backwards' }); app.querySelector('.wmerke')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: 800, fill: 'backwards' });
+  wTegn(app);
   app.querySelectorAll('.wst').forEach((e, i) => e.animate([{ clipPath: 'inset(0 100% 0 0 round 9px)' }, { clipPath: 'inset(0 0 0 0 round 9px)' }], { duration: 700, delay: 150 + i * 130, easing: EASE, fill: 'backwards' }));
   app.querySelectorAll('.wr').forEach((e, i) => { const d = e.getAttribute('stroke-dasharray'); e.animate([{ strokeDasharray: '0 ' + d.split(' ')[1] }, { strokeDasharray: d }], { duration: 700, delay: 250 + i * 90, easing: EASE, fill: 'backwards' }); });
   app.querySelectorAll('.wpr i').forEach((e, i) => e.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: 300 + i * 55, easing: EASE, fill: 'backwards' }));
-  const s = app.querySelector('[data-wsum]'); if (s) { const v = +s.dataset.wsum, t0 = performance.now(), f = t => { if (!s.isConnected || s.dataset.dra) return; const p = Math.min(1, Math.max(0, (t - t0) / 700)); s.textContent = kr(v * (1 - (1 - p) ** 3 * .12)); if (p < 1) requestAnimationFrame(f); else s.textContent = kr(v); }; requestAnimationFrame(f); }
 }
 // Dra langs grafen for å se formuen på en dato
 (function wDra() {
@@ -4561,6 +4568,42 @@ const nettoUt = (t, idx = refundIndex_) => Math.max(0, -t.amount - (idx.get(t.id
 const logoForhold = new Map();
 function logoStil(src) { const f = logoForhold.get(src); if (!f) return 'opacity:0'; let b = Math.sqrt(3700 * f); b = Math.min(126, b); if (b / f > 40) b = 40 * f; return `width:${b.toFixed(0)}px;height:${(b / f).toFixed(0)}px`; }
 document.addEventListener('load', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.closest?.('.kblogo') || !i.naturalWidth) return; const src = i.getAttribute('src'); if (!logoForhold.has(src)) { logoForhold.set(src, i.naturalWidth / i.naturalHeight); i.style.cssText = logoStil(src); } }, true);
+
+// ===== Inntekt og faste =====
+function innTopp(p, sum) {
+  const D = last12().map(m => { let w = 0, o = 0; for (const t of S.tx) if (t.date.startsWith(m) && kindOf(t) === 'inc') { if (catOf(t) === 'inntekt/lonn') w += t.amount; else o += t.amount; } return { m, w, o, s: w + o, del: !!partialNote(m) }; });
+  const mx = Math.max(1, ...D.map(d => d.s)), hele = D.filter(d => d.s > 0 && !d.del && d.m !== p), sn = hele.length ? hele.reduce((a, d) => a + d.s, 0) / hele.length : 0, diff = sum - sn, vis = sn > 0 && sum > 0 && !partialNote(p) && Math.abs(diff) >= 100, andre = D.some(d => d.o > 0);
+  return `<div class="wtopp inn"><span class="wtit">Inn</span><strong class="num" data-innsum="${sum}">${kr(sum)}</strong><span class="wendr">${vis ? `<b>${fortegn(diff)}</b> mot snittet` : ''}</span>
+    <div class="igraf">${D.map(d => `<button data-incgo="${d.m}" class="${d.m === p ? 'paa' : ''}" aria-label="${cap(periodLabel(d.m))}, ${kr(d.s)}"><small>${d.s ? kShort(d.s) : ''}</small><span style="height:${(d.s / mx * 92).toFixed(1)}px">${d.o > 0 ? `<i class="an" style="flex:${d.o.toFixed(0)}"></i>` : ''}<i style="flex:${Math.max(1, d.w).toFixed(0)}"></i></span><em>${MNDK[+d.m.slice(5) - 1][0].toUpperCase()}</em></button>`).join('')}</div>${andre ? '<div class="ileg"><span><i></i>Lønn</span><span><i class="an"></i>Annet</span></div>' : ''}</div>`;
+}
+const FFARGE = { regn: '#3B78C8', abo: '#8A64D6', fors: '#1F9486', annet: '#C9785A' };
+function fasteTopp(FA, active, inc) {
+  const D = [['regn', FA.bills.reduce((a, f) => a + f.perMonth, 0)], ...['abo', 'fors', 'annet'].map(g => [g, active.filter(x => x.group === g).reduce((a, x) => a + perMonth(x), 0)])].filter(x => x[1] > .5), sum = D.reduce((a, x) => a + x[1], 0), hel = Math.max(inc, sum, 1), fri = inc - sum;
+  return `<div class="card ftopp"><div class="wl"><span>Per måned</span><span class="num">${kr(FA.sum * 12)} per år</span></div><div class="mstor num">${kr(FA.sum)}</div>
+    <div class="wst" role="img" aria-label="Faste utgifter av inntekten">${D.map(([k, v]) => `<i style="flex:0 0 ${(v / hel * 100).toFixed(2)}%;background:${FFARGE[k]}"></i>`).join('')}${fri / hel > .06 ? `<em style="flex:1 1 0">${fri / hel > .3 ? 'Fritt' : ''}</em>` : ''}</div>
+    ${inc > 0 ? `<div class="wl"><span>${Math.round(sum / inc * 100)} % av inntekten</span><b class="num ${fri < 0 ? 'neg' : ''}">${kr(fri)} fritt</b></div>` : ''}</div>`;
+}
+const fPrikk = k => `<i class="matdot" style="background:${FFARGE[k]}"></i>`;
+let innFor = {};
+function innLiv() {
+  const før = innFor, s = document.querySelector('[data-innsum]'); innFor = { tab: ui.tab, sum: s ? +s.dataset.innsum : 0 }; if (calm.matches || !document.body.animate) return; const app = document.getElementById('app'), ny = før.tab !== ui.tab;
+  if (ui.tab === 'avtaler' && ny) app.querySelectorAll('.ftopp .wst').forEach(e => e.animate([{ clipPath: 'inset(0 100% 0 0 round 9px)' }, { clipPath: 'inset(0 0 0 0 round 9px)' }], { duration: 750, delay: 100, easing: EASE, fill: 'backwards' }));
+  if (ui.tab !== 'inntekt' || !s) return;
+  if (ny) app.querySelectorAll('.igraf span').forEach((e, i) => { e.style.transformOrigin = 'bottom'; e.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 560, delay: 60 + i * 28, easing: EASE, fill: 'backwards' }); });
+  const v = +s.dataset.innsum, f0 = ny ? v * .88 : før.sum, t0 = performance.now(), f = t => { if (!s.isConnected) return; const p = Math.min(1, Math.max(0, (t - t0) / 480)); s.textContent = kr(f0 + (v - f0) * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(f); }; if (Math.abs(v - f0) > 1) f(t0);
+}
+// Merket i en valgrad glir til det nye valget i stedet for å hoppe
+let gliFor = new Map();
+function gliLiv() {
+  const nå = new Map();
+  for (const g of document.querySelectorAll('#app .hub,#app .seg2')) {
+    const b = g.querySelector('[aria-selected="true"]'); if (!b) continue; const k = g.getAttribute('aria-label') + g.children.length, r = [b.offsetLeft, b.offsetWidth], f = gliFor.get(k); nå.set(k, r);
+    if (!f || f[0] === r[0] || calm.matches || !document.body.animate) continue;
+    const i = document.createElement('i'), bg = getComputedStyle(b); i.className = 'gli'; i.style.cssText = `left:${r[0]}px;width:${r[1]}px;top:${b.offsetTop}px;height:${b.offsetHeight}px;background:${bg.backgroundColor};border-radius:${bg.borderRadius}`; g.prepend(i); g.classList.add('glir');
+    i.animate([{ left: f[0] + 'px', width: f[1] + 'px' }, { left: r[0] + 'px', width: r[1] + 'px' }], { duration: 340, easing: 'cubic-bezier(.3,1.12,.4,1)' }).onfinish = () => { i.remove(); g.classList.remove('glir'); };
+  }
+  gliFor = nå;
+}
 
 // ===== Oppdatering =====
 // Nettsiden kan ligge i telefonens mellomlager i ti minutter. Her spørres det alltid forbi det
@@ -4774,7 +4817,7 @@ function render() {
   document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === (PARENT[ui.tab] || ui.tab) ? 'page' : 'false'));
   document.querySelector('nav.tabs').style.setProperty('--at', Math.max(0, MAIN_TABS.indexOf(PARENT[ui.tab] || ui.tab)));
   if (cs && ui.tab === lastView?.v) { const c = document.querySelector('.chips'); if (c) c.scrollLeft = cs; }
-  moveIn(); matLiv(); wLiv();
+  moveIn(); matLiv(); wLiv(); innLiv(); gliLiv();
   if (ui.tab === 'klubb' && kobFor !== ui.tab && !calm.matches) app.querySelectorAll('[data-kob]').forEach((e, i) => e.animate([{ width: 0 }, { width: e.style.width }], { duration: 620, delay: 120 + i * 60, easing: EASE, fill: 'backwards' })); kobFor = ui.tab;
 }
 let kobFor = '';
