@@ -35,6 +35,17 @@ jobs:
                           <category android:name="android.intent.category.BROWSABLE" />
                           <data android:scheme="budsjett" android:host="bank" />
                       </intent-filter>
+                      <intent-filter android:label="Budsjett">
+                          <action android:name="android.intent.action.SEND" />
+                          <action android:name="android.intent.action.SEND_MULTIPLE" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <data android:mimeType="application/pdf" />
+                          <data android:mimeType="image/*" />
+                          <data android:mimeType="application/json" />
+                          <data android:mimeType="application/zip" />
+                          <data android:mimeType="text/csv" />
+                          <data android:mimeType="text/comma-separated-values" />
+                      </intent-filter>
                   </activity>
               </application>
           </manifest>
@@ -87,11 +98,14 @@ jobs:
           import android.content.pm.ActivityInfo;
           import android.graphics.Bitmap;
           import android.graphics.Color;
+          import android.database.Cursor;
           import android.graphics.Typeface;
           import android.net.Uri;
           import android.os.Bundle;
           import android.os.Handler;
           import android.os.Looper;
+          import android.provider.OpenableColumns;
+          import android.util.Base64;
           import android.view.Gravity;
           import android.view.View;
           import android.view.ViewGroup;
@@ -119,6 +133,8 @@ jobs:
           import java.io.InputStream;
           import java.io.OutputStream;
           import java.nio.charset.StandardCharsets;
+          import java.util.ArrayList;
+          import java.util.List;
 
           /**
            * Budsjett for Android. Selve appen er nettsiden, og dataene ligger i appens egen lagring på telefonen.
@@ -126,7 +142,7 @@ jobs:
            * og gis rett til budsjettet. Ingenting sendes ut av telefonen, og passordet leses aldri.
            */
           public class Hoved extends Activity {
-              private static final String VERT = "tomt3n.github.io", STI = "/budsjett/", SIDE = "https://" + VERT + STI + "prove.html";
+              private static final String VERT = "tomt3n.github.io", STI = "/budsjett/", SIDE = "https://" + VERT + STI + "index.html";
               private static final String TRUMF = "https://www.trumf.no/trumf-profil/kvitteringer";
               private static final int VELG = 1, LAGRE = 2, GRONN = 0xFF0D4A57;
 
@@ -140,6 +156,7 @@ jobs:
               private ValueCallback<Uri[]> filsvar;
               private String filtekst, bankSvar, kjent = "[]", skript = "";
               private boolean innlogging, sjekker, spurt, klar, reserve, feilet;
+              private final List<JSONObject> delt = new ArrayList<>(); // filer delt fra en annen app, til budsjettet er klart
               private int runde; // øker for hver ny side, så gamle svar ikke blandes inn
 
               @Override
@@ -170,7 +187,7 @@ jobs:
               private void lagBudsjett() {
                   budsjett = new WebView(this); felles(budsjett); budsjett.setBackgroundColor(getColor(R.color.bunn));
                   budsjett.getSettings().setMediaPlaybackRequiresUserGesture(false); budsjett.getSettings().setTextZoom(100);
-                  budsjett.setOverScrollMode(View.OVER_SCROLL_NEVER);
+                  budsjett.setOverScrollMode(View.OVER_SCROLL_NEVER); budsjett.setVerticalScrollBarEnabled(false);
                   budsjett.addJavascriptInterface(new Bro(), "BudsjettApp");
                   budsjett.setWebViewClient(new WebViewClient() {
                       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) {
@@ -179,7 +196,7 @@ jobs:
                       }
                       @Override public void onPageStarted(WebView v, String url, Bitmap i) { feilet = false; klar = false; }
                       @Override public void onPageFinished(WebView v, String url) {
-                          if (feilet || !egen(url) || tomt.getVisibility() == View.VISIBLE) return; klar = true; v.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT); sendBank();
+                          if (feilet || !egen(url) || tomt.getVisibility() == View.VISIBLE) return; klar = true; v.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT); sendBank(); sendDelt();
                       }
                       @Override public void onReceivedError(WebView v, WebResourceRequest q, WebResourceError e) {
                           if (!q.isForMainFrame()) return; feilet = true;
@@ -285,10 +302,37 @@ jobs:
 
               // ---- Tilbake fra BankID i nettleseren ----
               private void taImot(Intent i) {
+                  if (i != null && (Intent.ACTION_SEND.equals(i.getAction()) || Intent.ACTION_SEND_MULTIPLE.equals(i.getAction()))) { if ((i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) taImotFiler(i); i.setAction(Intent.ACTION_MAIN); return; }
                   Uri u = i == null ? null : i.getData(); if (u == null || !"budsjett".equals(u.getScheme()) || !"bank".equals(u.getHost())) return;
                   String d = u.getQueryParameter("d"); if (d != null && d.matches("[A-Za-z0-9_-]{1,20000}")) { bankSvar = d; sendBank(); }
                   i.setData(null);
               }
+
+              // ---- Kvitteringer delt fra Coop, bildegalleriet og andre apper ----
+              @SuppressWarnings("deprecation")
+              private void taImotFiler(Intent i) {
+                  List<Uri> filer = new ArrayList<>();
+                  if (Intent.ACTION_SEND_MULTIPLE.equals(i.getAction())) { ArrayList<Uri> l = i.getParcelableArrayListExtra(Intent.EXTRA_STREAM); if (l != null) filer.addAll(l); }
+                  else { Uri u = i.getParcelableExtra(Intent.EXTRA_STREAM); if (u != null) filer.add(u); }
+                  filer.removeIf(u -> u == null || !"content".equals(u.getScheme())); // aldri filstier, bare det den andre appen har gitt tilgang til
+                  if (filer.isEmpty()) return; final List<Uri> valgt = filer.subList(0, Math.min(40, filer.size()));
+                  new Thread(() -> {
+                      List<JSONObject> ut = new ArrayList<>(); int nr = 0;
+                      for (Uri u : valgt) { nr++; try { ut.add(lesFil(u).put("t", "delt").put("nr", nr).put("av", valgt.size())); } catch (Exception | OutOfMemoryError e) { ut.clear(); try { ut.add(new JSONObject().put("t", "delt").put("feil", true)); } catch (Exception x) { /* kan ikke skje */ } break; } }
+                      runOnUiThread(() -> { if (isDestroyed()) return; delt.addAll(ut); sendDelt(); });
+                  }).start();
+              }
+
+              private JSONObject lesFil(Uri u) throws Exception {
+                  String type = getContentResolver().getType(u), navn = "";
+                  try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) { if (c != null && c.moveToFirst() && c.getString(0) != null) navn = c.getString(0); } catch (Exception e) { /* navnet er ikke viktig */ }
+                  try (InputStream i = getContentResolver().openInputStream(u)) {
+                      ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[65536]; int n; while ((n = i.read(b)) > 0) { o.write(b, 0, n); if (o.size() > 15_000_000) throw new Exception("for stor"); }
+                      return new JSONObject().put("navn", navn).put("type", type == null ? "" : type).put("d", Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP));
+                  }
+              }
+
+              private void sendDelt() { if (!klar || delt.isEmpty()) return; for (JSONObject o : delt) svar(o); delt.clear(); }
 
               private void sendBank() { if (!klar || bankSvar == null) return; try { svar(new JSONObject().put("t", "bank").put("d", bankSvar)); } catch (Exception e) { /* kan ikke skje */ } bankSvar = null; }
 
