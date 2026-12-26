@@ -581,6 +581,8 @@ body.onboard{background:#F4B72E; padding:0; overflow:hidden} body.onboard nav.ta
 .ramme{overflow-x:clip} .gammel.lagover>main{background:none} main.nyside{position:relative; z-index:1; min-height:100vh; background:var(--bg); box-shadow:-14px 0 34px rgba(0,0,0,.18)} .nyside~.gammel.lagover>main{background:var(--bg); box-shadow:-14px 0 34px rgba(0,0,0,.18)}
 main.nyside.tone{box-shadow:none}
 html{scrollbar-width:none} html::-webkit-scrollbar{display:none}
+.list>li.flytter,.acts>li.flytter{position:relative; background:var(--surface)} .donut g circle{pointer-events:none}
+.wtopp.inn.aar{padding-bottom:16px; background:linear-gradient(135deg,#3A2A24 0%,#80552F 62%,#C08C48 100%)}
 </style>
 </head>
 <body>
@@ -1121,7 +1123,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.prove', LS_EKTE = 'budsjett.v1', inApp = typeof BudsjettApp === 'object', IKKE_KOPI = inApp ? [] : ['notes', 'adviser', 'voices']; // prøven har sin egen kopi
-const APP_VERSION = 'Prøve 12 (2026-12-25h)';
+const APP_VERSION = 'Prøve 13 (2026-12-25h)';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1344,7 +1346,7 @@ function prettyKey(k) { if (/^. #/.test(k)) return SHOPS.find(s => s.id === k.sl
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), EASE = 'cubic-bezier(.2,.8,.2,1)';
 const ORDER = ['hjem', 'oversikt', 'oversikt:avg', 'inntekt', 'avtaler', 'budsjett', 'tx', 'mat', 'matg', 'matt', 'formue'];
 let lastView = null;
-function viewKey() { return { v: ui.tab === 'oversikt' && ui.mode === 'avg' ? 'oversikt:avg' : ui.tab, d: [ui.drill, ui.avgDrill, ui.cat].filter(Boolean).join('|'), p: ui.tab === 'budsjett' ? ui.budPeriod || '' : ui.tab === 'inntekt' ? ui.incYear || ui.incPeriod || '' : ui.tab === 'tx' || /^mat|klubb/.test(ui.tab) ? '' : ui.period || '', k: ui.kind + (ui.bkMonth || '') }; }
+function viewKey() { return { v: ui.tab === 'oversikt' && ui.mode === 'avg' ? 'oversikt:avg' : ui.tab, d: [ui.drill, ui.avgDrill, ui.cat, ui.tab === 'inntekt' && ui.incYear ? 'år' : ''].filter(Boolean).join('|'), p: ui.tab === 'budsjett' ? ui.budPeriod || '' : ui.tab === 'inntekt' ? ui.incYear || ui.incPeriod || '' : ui.tab === 'tx' || /^mat|klubb/.test(ui.tab) ? '' : ui.period || '', k: ui.kind + (ui.bkMonth || '') }; }
 function moveIn(skiftet) {
   const a = lastView, b = lastView = viewKey(); if (!a || skiftet || calm.matches || !document.body.animate) return;
   let x = 0; if (a.v !== b.v || a.d !== b.d) x = 0; else if (a.p !== b.p) { if (!swipeFrom) return; } else if (a.k === b.k) return;
@@ -3283,7 +3285,7 @@ function incomeYear(y, years, slips) {
   const reg = L.filter(x => slipSum(x).gross), last = reg.at(-1), all = last && last.ytd.gross != null ? Math.abs(reg.reduce((a, x) => a + x.gross, 0) - last.ytd.gross) < 1 : null;
   const parts = new Map(); for (const p of L) for (const x of slipParts(p)) { const n = /etterbetaling|korrigert/i.test(x.n) ? 'Etterbetaling' : /trekk timer|fravær/i.test(x.n) ? 'Trekk for fravær' : /timelønn|^fastlønn|^månedslønn/i.test(x.n) ? 'Fast lønn' : isOT(x.n) ? 'Overtid' : /^feriepenger/i.test(x.n) ? 'Feriepenger' : /trekk i lønn for ferie/i.test(x.n) ? 'Trekk i lønn for ferie' : /kantine/i.test(x.n) ? 'Kantine' : x.a > 0 && p.rows.some(r => r.after && r.n === x.n) ? 'Refunderte utlegg' : x.n; parts.set(n, (parts.get(n) || 0) + x.a); }
   const li = (a, b) => `<li><span>${a}</span><b class="num">${b}</b></li>`;
-  return incBar(years, y, y) + `<div class="networth"><span>Brutto lønn</span><strong>${kr(T.gross)}</strong></div>
+  return incBar(years, y, y) + `<div class="wtopp inn aar"><span class="wtit">Brutto lønn</span><strong class="num" data-innsum="${T.gross}">${kr(T.gross)}</strong></div>
     <div class="figures"><div><span>Skatt</span><strong>${kr(T.tax)}</strong><em>${pct1(T.gross ? T.tax / T.gross : 0)}</em></div><div><span>Overtid</span><strong>${kr(T.ot)}</strong><em>${pct1(T.gross ? T.ot / T.gross : 0)}</em></div><div><span>Utbetalt</span><strong>${kr(T.net)}</strong></div></div>
     ${slipYearSVG(y, L)}
     <div class="section"><div class="section-head"><h2>Sammensetning</h2></div><div class="card" style="padding:4px 14px 12px"><ul class="kv">${[...parts].filter(x => Math.abs(x[1]) >= .5).sort((a, b) => b[1] - a[1]).map(([n, a]) => li(esc(n), kr(a))).join('')}
@@ -3780,8 +3782,9 @@ function closeSheet() {
 // Tilbake-bevegelsen går da ett lag opp i stedet for å lukke appen, og en oppdatering
 // (dra ned) beholder fanen du står i.
 const NAV_KEYS = ['matg', 'matt', 'tab', 'mode', 'drill', 'avgDrill', 'cat', 'kind', 'period'];
+history.scrollRestoration = 'manual'; // appen husker selv hvor du var, ellers åpner en ny side seg midt på
 const nav = { idx: 0, stack: [], scroll: [], restoring: false, expectPop: false, closing: false, sheetEntry: false };
-function navState() { const o = {}; for (const k of NAV_KEYS) o[k] = ui[k] ?? null; if (!/^mat[gt]$/.test(o.tab)) o.matg = o.matt = null; if (o.tab === 'matg') o.matt = null; if (o.mode !== 'avg') o.mode = null; return o; }
+function navState() { const o = {}; for (const k of NAV_KEYS) o[k] = ui[k] ?? null; if (!/^mat[gt]$/.test(o.tab)) o.matg = o.matt = null; if (o.tab === 'matg') o.matt = null; if (o.tab !== 'oversikt') o.mode = o.drill = o.avgDrill = null; if (o.tab !== 'tx') o.cat = o.kind = null; if (o.mode !== 'avg') o.mode = null; return o; }
 function navSig(s) { return [s.tab, s.mode, s.drill, s.avgDrill, s.cat, s.kind, s.tab === 'matg' || s.tab === 'matt' ? s.matg : '', s.tab === 'matt' ? s.matt : ''].join('|'); }
 function syncHistory() {
   if (nav.restoring || nav.closing || nav.sheetEntry || nav.expectPop || nav.resetting || nav.rebuilding) return;
@@ -3805,7 +3808,7 @@ window.addEventListener('popstate', e => {
   nav.restoring = true;
   // Behold måneden du har bladd til, med mindre en av dem er et snitt-område
   const keepPeriod = ui.period && st.period && !String(ui.period).startsWith('r:') && !String(st.period).startsWith('r:');
-  for (const k of NAV_KEYS) if (!(k === 'period' && keepPeriod)) ui[k] = st[k];
+  for (const k of NAV_KEYS) if (!(k === 'period' && keepPeriod)) ui[k] = st[k]; ui.kind = ui.kind || 'alle';
   render(); window.scrollTo(0, nav.scroll[nav.idx] || 0);
   nav.restoring = false;
 });
@@ -4616,19 +4619,20 @@ let skiftNa = null;
 function skiftSlutt() { if (!skiftNa) return; const s = skiftNa; skiftNa = null; clearTimeout(s.tid); s.lag.remove(); for (const a of s.an) a.cancel(); s.app.classList.remove('nyside', 'tone'); }
 function skiftType() {
   const a = lastView, b = viewKey(); if (!a || !kanBev() || swipeFrom || ui.tab === 'tavle' || a.v === 'tavle' || document.hidden) return null;
-  const dyp = v => v.d ? v.d.split('|').length : 0; if (a.v === b.v && a.d === b.d) return null; const bak = nav.restoring || nav.expectPop;
+  const dyp = v => v.d ? v.d.split('|').length : 0; if (a.v === b.v && a.d === b.d) return ui.tab === 'tx' && a.k !== b.k ? { t: 'rad', x: 0 } : null; if (a.v === 'inntekt' && b.v === 'inntekt') return { t: 'rad', x: b.d ? 1 : -1 }; const bak = nav.restoring || nav.expectPop;
   if (forelder(a.v) !== forelder(b.v)) return { t: 'ton', x: Math.sign(ORDER.indexOf(b.v) - ORDER.indexOf(a.v)) || 1 };
   if (a.v !== b.v && iRad(a.v) && iRad(b.v)) return { t: 'rad', x: Math.sign(ORDER.indexOf(b.v) - ORDER.indexOf(a.v)) || 1 };
   return { t: 'dybde', x: bak || a.v === b.v && dyp(b) < dyp(a) || MAIN_TABS.includes(b.v) && a.v !== b.v ? -1 : 1 };
 }
 function skiftForbered(s) { // flytter de gamle elementene over i et eget lag, på nøyaktig samme sted
   const app = document.getElementById('app'); if (!s || !app.firstChild) return null; skiftSlutt();
-  const r = app.getBoundingClientRect(), fast = [...app.querySelectorAll(':scope > .appbar,:scope > .hub')].map(e => [e, e.getBoundingClientRect().top]), lag = document.createElement('div'), m = document.createElement('main'); lag.className = 'gammel'; lag.setAttribute('aria-hidden', 'true'); lag.inert = true;
+  const r = app.getBoundingClientRect(), fast = [...app.querySelectorAll(':scope > .appbar,:scope > .hub,:scope > .txtop,:scope > .chips,:scope > .seg2')].map(e => [e, e.getBoundingClientRect().top]), lag = document.createElement('div'), m = document.createElement('main'); lag.className = 'gammel'; lag.setAttribute('aria-hidden', 'true'); lag.inert = true;
   m.style.cssText = `position:absolute;box-sizing:border-box;margin:0;top:${r.top}px;left:${r.left}px;width:${r.width}px;min-height:${innerHeight - Math.min(0, r.top)}px`; m.append(...app.childNodes); lag.append(m); document.body.append(lag);
   for (const [e, y] of fast) { const d = y - e.getBoundingClientRect().top; if (Math.abs(d) > .5) e.style.transform = `translateY(${d}px)`; } // den faste tittelen følger ikke med når siden er rullet
   return { ...s, lag, m };
 }
 function skiftKjor(s) {
+  const forInn = !!s.m.querySelector(':scope>.seg2') && !!document.querySelector('#app>.seg2');
   const app = document.getElementById('app'), an = [], o = { duration: SKIFT, easing: INN, fill: 'both' }, bev = (e, k, x) => an.push(e.animate(k, { ...o, ...x }));
   if (s.t === 'dybde') {
     app.classList.add('nyside'); const fram = s.x > 0; s.lag.classList.add(fram ? 'lagunder' : 'lagover');
@@ -4638,8 +4642,8 @@ function skiftKjor(s) {
     app.classList.add('nyside', 'tone'); s.lag.classList.add('lagunder');
     bev(app, [{ opacity: 0 }, { opacity: 1 }], { easing: 'cubic-bezier(.4,0,.3,1)' }); for (const e of [...app.children].slice(0, 12)) if (!e.matches('.hero')) bev(e, [{ transform: `translateX(${22 * s.x}px)` }, { transform: 'none' }]);
   } else {
-    s.lag.classList.add('lagover'); const rad = true, fast = '.appbar,.hub', G = rad ? [...s.m.children].filter(e => !e.matches(fast)) : [s.m], N = rad ? [...app.children].filter(e => !e.matches(fast)).slice(0, 9) : [app];
-    if (rad) for (const e of s.m.children) if (e.matches(fast)) e.style.visibility = 'hidden';
+    s.lag.classList.add('lagover'); const rad = true, fast = a => a.matches('.appbar,.hub,.txtop,.chips') || a.matches('.seg2') && s.x && forInn, G = rad ? [...s.m.children].filter(e => !fast(e)) : [s.m], N = rad ? [...app.children].filter(e => !fast(e)).slice(0, 9) : [app];
+    if (rad) for (const e of s.m.children) if (fast(e)) e.style.visibility = 'hidden';
     for (const e of G) bev(e, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-16 * s.x}px)` }], { duration: SKIFT * .78 });
     for (const e of N) bev(e, [{ opacity: 0, transform: `translateX(${26 * s.x}px)` }, { opacity: 1, transform: 'none' }], { delay: SKIFT * .06, duration: SKIFT * .94 });
   }
@@ -4657,7 +4661,7 @@ function tallLes(s) { // «12 345 kr», «9,88 kr», «57 %», «3,8 mnd»: tall
   const sk = m[2].match(/\d(\s)\d/)?.[1] || ' ', d = (m[3] || '').length, v = (m[1] && m[1] !== '+' ? -1 : 1) * +(m[2].replace(/\s/g, '') + '.' + (m[3] || 0));
   return { v, vis: x => (x < 0 ? '−' : m[1] === '+' ? '+' : '') + Math.abs(x).toFixed(d).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))(?<!,\d*)/g, sk) + (m[4] || '') };
 }
-function livStart(skiftet) {
+function livStart(skiftet, tilbake) {
   const app = document.getElementById('app'), nå = performance.now(), rot = livRot(), samme = liv.rot === rot && !skiftet, midt = samme && nå < liv.slutt; livIO?.disconnect(); livIO = null; livVent = new Map();
   if (ui.tab === 'tavle') { liv = { ...liv, rot, fra: new Map(), til: new Map(), rad: null, slutt: 0 }; return; }
   const til = new Map(), L = [], teller = {};
@@ -4669,10 +4673,22 @@ function livStart(skiftet) {
   for (const e of app.querySelectorAll('.igraf small')) legg('t', e, 1, () => [{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }], { easing: 'linear' }); // tallene kommer når søylene er oppe
   for (const e of app.querySelectorAll('[data-flytt]')) legg('x', e, +e.dataset.x, pst('left'));
   for (const e of app.querySelectorAll('.wr')) { const [a, c] = e.getAttribute('stroke-dasharray').split(' '); legg('r', e, +a, (f, t) => [{ strokeDasharray: `${f} ${c}` }, { strokeDasharray: `${t} ${c}` }]); }
-  for (const D of app.querySelectorAll('.donut')) { let sum = 0; const G = [...D.querySelectorAll('.seg')], hel = G.reduce((a, e) => a + parseFloat(e.getAttribute('stroke-dasharray')), 0) || 1; for (const e of G) {
-    const [a, c] = e.getAttribute('stroke-dasharray').split(' '), o = +e.getAttribute('stroke-dashoffset'), n = 'd' + e.dataset.id, start = sum / hel, del = +a / hel; sum += +a; til.set(n, a + ' ' + o);
-    L.push({ n, e, v: a + ' ' + o, bygg: (f, t, inn) => { if (inn) return strok(start, del, p => ({ strokeDasharray: `${(p * a).toFixed(2)} ${c}`, strokeDashoffset: o })); const [l, s] = f ? f.split(' ') : ['0', o]; return [{ strokeDasharray: `${l} ${c}`, strokeDashoffset: s }, { strokeDasharray: `${a} ${c}`, strokeDashoffset: o }]; }, jevn: true });
-  } }
+  const ring = [];
+  for (const D of app.querySelectorAll('.donut')) {
+    let sum = 0; const G = [...D.querySelectorAll('.seg')], hel = G.reduce((a, e) => a + parseFloat(e.getAttribute('stroke-dasharray')), 0) || 1, C = +(G[0]?.getAttribute('stroke-dasharray').split(' ')[1] || 1), gap = G.length > 1 ? 1.5 : 0, nyL = new Map();
+    G.forEach((e, i) => { const fra = -e.getAttribute('stroke-dashoffset'), neste = i + 1 < G.length ? -G[i + 1].getAttribute('stroke-dashoffset') : C; nyL.set(e.dataset.id, neste - fra); ring.push({ id: e.dataset.id, l: neste - fra, f: e.getAttribute('stroke') }); });
+    const gml = samme && liv.ring?.length ? liv.ring : null, bytt = gml && (gml.length !== G.length || G.some((e, i) => gml[i].id !== e.dataset.id)), gl = id => gml?.find(x => x.id === id)?.l || 0; let g0 = 0;
+    const strek = (l, o) => ({ strokeDasharray: `${Math.max(l - gap, .01).toFixed(2)} ${C}`, strokeDashoffset: (-o).toFixed(2) });
+    for (const e of G) {
+      const [a, c] = e.getAttribute('stroke-dasharray').split(' '), o = +e.getAttribute('stroke-dashoffset'), n = 'd' + e.dataset.id, start = sum / hel, del = +a / hel, l0 = gl(e.dataset.id), s0 = g0; g0 += l0; sum += +a; til.set(n, a + ' ' + o);
+      L.push({ n, e, v: a + ' ' + o, bygg: (f, t, inn) => inn ? strok(start, del, p => ({ strokeDasharray: `${(p * a).toFixed(2)} ${c}`, strokeDashoffset: o })) : [strek(l0, s0), { strokeDasharray: `${a} ${c}`, strokeDashoffset: o }], jevn: true });
+    }
+    if (bytt && kanBev() && [...nyL].some(([id, l]) => Math.abs(l - gl(id)) > .01)) { // den gamle rekkefølgen ligger over og toner ut mens begge vokser i takt
+      const lag = document.createElementNS('http://www.w3.org/2000/svg', 'g'); let a = 0, b = 0; lag.style.pointerEvents = 'none';
+      for (const x of gml) { const l1 = nyL.get(x.id) || 0, c = G[0].cloneNode(false); c.removeAttribute('data-id'); c.classList.remove('seg'); c.setAttribute('stroke', x.f); lag.append(c); c.animate([strek(x.l, a), strek(l1, b)], { duration: LANG, easing: MYK, fill: 'both' }); a += x.l; b += l1; }
+      D.append(lag); lag.animate([{ opacity: 1 }, { opacity: 1, offset: .15 }, { opacity: 0, offset: .75 }, { opacity: 0 }], { duration: LANG, fill: 'both' }).finished.then(() => lag.remove(), () => {});
+    }
+  }
   // Bare når siden åpnes: stolper i ett sammenhengende strøk, prikker og søylediagram
   for (const w of app.querySelectorAll('.wst,.matbar')) {
     const I = [...w.querySelectorAll('i')], b = I.map(e => e.offsetWidth), sum = b.reduce((a, x) => a + x, 0) || 1; let a = 0;
@@ -4682,20 +4698,20 @@ function livStart(skiftet) {
   }
   for (const e of app.querySelectorAll('.wpr i')) { const i = [...e.parentNode.children].indexOf(e); legg('p', e, 1, () => [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { bølge: i / 6 }); }
   for (const s of app.querySelectorAll('svg.bars')) { const R = [...s.querySelectorAll('rect[rx="2"]')], bunn = Math.max(0, ...R.map(e => +e.getAttribute('y') + +e.getAttribute('height'))); const F = [...new Set(R.map(e => e.getAttribute('fill')))];
-    for (const e of R) { const y = +e.getAttribute('y'), h = +e.getAttribute('height'), k = F.indexOf(e.getAttribute('fill')); e.style.transformOrigin = `0 ${(y + h > bunn - 3 ? bunn : y + h).toFixed(1)}px`; legg('v', e, 1, () => strok(k / F.length, 1 / F.length, p => ({ transform: `scaleY(${p.toFixed(4)})` })), { jevn: true }); } s.querySelectorAll('.val').forEach(e => legg('t', e, 1, () => [{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }], { easing: 'linear' })); }
+    for (const e of R) { const y = +e.getAttribute('y'), h = +e.getAttribute('height'), k = F.indexOf(e.getAttribute('fill')); e.style.transformOrigin = `0 ${(y + h > bunn - 3 ? bunn : y + h).toFixed(1)}px`; legg('v', e, y.toFixed(1) + ' ' + h.toFixed(1), (f, t, inn) => { if (inn) return strok(k / F.length, 1 / F.length, p => ({ transform: `scaleY(${p.toFixed(4)})` })); const [y0, h0] = f ? f.split(' ') : [bunn, 0]; return [{ y: y0 + 'px', height: h0 + 'px' }, { y: y + 'px', height: h + 'px' }]; }, { jevn: true }); } s.querySelectorAll('.val').forEach(e => legg('w', e, +e.getAttribute('y'), (f, t, inn) => !inn ? [{ transform: `translateY(${(f || bunn) - t}px)` }, { transform: 'none' }] : [{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }], { easing: 'linear' })); }
   // Tall
   const T = []; [...app.querySelectorAll('.big,.big strong,.networth strong,.mstor,.figures strong,[data-tell],[data-wsum],[data-innsum]')].forEach((e, i) => { if (e.childElementCount) return; const t = tallLes(e.textContent.trim()); if (!t) return; const n = 'n' + (e.dataset.tell || i); til.set(n, t.v); T.push({ n, e, slutt: e.textContent, ...t }); });
-  const bev = kanBev(), endret = samme && [...til].some(([n, v]) => liv.til.has(n) && liv.til.get(n) !== v), gjør = bev && (!samme || endret || midt);
+  const bev = kanBev(), endret = samme && [...til].some(([n, v]) => liv.til.has(n) && liv.til.get(n) !== v), gjør = bev && !tilbake && (!samme || endret || midt);
   if (!samme || endret) { // ny klokke
-    const D = LANG; liv = { rot, start: nå, D, del: samme ? 0 : skiftet ? Math.round(SKIFT * .35) : 60, fra: samme ? liv.til : new Map(), til, rad: liv.rad, apen: samme ? liv.apen : new Set(L.map(o => o.n)), samme }; liv.slutt = nå + liv.del + D;
+    const D = LANG; liv = { rot, start: nå, D, del: samme ? 0 : skiftet ? Math.round(SKIFT * .35) : 60, fra: samme ? liv.til : new Map(), til, rad: liv.rad, ring: null, apen: samme ? liv.apen : new Set(L.map(o => o.n)), samme }; liv.slutt = nå + liv.del + D; if (tilbake) { liv.apen = new Set(); liv.slutt = 0; }
   } else liv.til = til; // samme side tegnet på nytt: fortsett der bevegelsen var
-  const K = liv;
+  liv.ring = ring; const K = liv;
   if (bev) {
     livIO = new IntersectionObserver(E => { for (const x of E) if (x.isIntersecting) { const V = livVent.get(x.target); if (!V) continue; livVent.delete(x.target); livIO?.unobserve(x.target); const t = performance.now(), sen = t > K.start + K.del + 250; for (const { a, n } of V) { const forst = K.apen.delete(n); if (sen && forst) a.currentTime = K.del; else a.currentTime = t - K.start; a.play(); } } }, { rootMargin: '0px 0px -76px 0px' });
     for (const o of L) {
       const venter = K.apen.has(o.n), f = K.fra.get(o.n); let fra = 0;
-      if (!venter) { if (nå >= K.slutt) continue; if (K.samme) { if (!/^[bhxrd]/.test(o.n) || f === o.v) continue; fra = f ?? 0; } }
-      const b = o.bølge ? o.bølge * K.D * .22 : 0, inn = venter || !K.samme, a = o.e.animate(o.bygg(fra, o.v, inn), { duration: K.D - (o.bølge != null ? K.D * .22 : 0), delay: K.del + b, easing: o.easing || (o.jevn && inn ? 'linear' : MYK), fill: 'backwards' }); a.pause();
+      if (!venter) { if (nå >= K.slutt) continue; if (K.samme) { if (!/^[bhxrdvw]/.test(o.n) || f === o.v) continue; fra = f ?? 0; } }
+      const b = o.bølge ? o.bølge * K.D * .22 : 0, inn = venter || !K.samme, a = o.e.animate(o.bygg(fra, o.v, inn), { duration: K.D - (o.bølge != null ? K.D * .22 : 0), delay: K.del + b, easing: inn ? o.easing || (o.jevn ? 'linear' : MYK) : MYK, fill: 'backwards' }); a.pause();
       const m = o.e.closest('svg,.mgraf,.igraf,.wst,.matbar,button,li,.card') || o.e; if (!livVent.has(m)) livVent.set(m, []); livVent.get(m).push({ a, n: o.n });
     }
     for (const m of livVent.keys()) livIO.observe(m);
@@ -4710,7 +4726,7 @@ function livStart(skiftet) {
 function livRader(app, K, flytt) {
   if (!/^(oversikt|mat)/.test(ui.tab)) { K.rad = null; return; } const R = [...app.querySelectorAll('.list>li,.acts>li')]; if (R.length > 70) { K.rad = null; return; }
   const ny = new Map(), sett = {}; for (const e of R) { const k0 = [...app.querySelectorAll('.list,.acts')].indexOf(e.parentNode) + JSON.stringify({ ...e.querySelector('button')?.dataset }); sett[k0] = (sett[k0] || 0) + 1; ny.set(k0 + sett[k0], [e, e.getBoundingClientRect().top - e.parentNode.getBoundingClientRect().top]); } // målt mot listen, også mens siden er i bevegelse
-  if (flytt && K.rad) for (const [k, [e, y]] of ny) { const g = K.rad.get(k); if (g === undefined) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: LANG, easing: MYK }); else if (Math.abs(g - y) > 1) e.animate([{ transform: `translateY(${g - y}px)` }, { transform: 'none' }], { duration: LANG, easing: MYK }); }
+  if (flytt && K.rad) for (const [k, [e, y]] of ny) { const g = K.rad.get(k); if (g === undefined) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: LANG, easing: MYK }); else if (Math.abs(g - y) > 1) { const l = y < g ? 3 : 2; e.classList.add('flytter'); e.style.zIndex = l; e.animate([{ transform: `translateY(${g - y}px)` }, { transform: 'none' }], { duration: LANG, easing: MYK }).finished.then(() => { e.classList.remove('flytter'); e.style.zIndex = ''; }, () => {}); } }
   K.rad = new Map([...ny].map(([k, v]) => [k, v[1]]));
 }
 
@@ -4727,7 +4743,7 @@ function forsteBilde() { if (!kanBev()) return; const o = { duration: 420, easin
 function restoreNavOnLoad() {
   const h = history.state;
   if (h && h.tab) {
-    for (const k of NAV_KEYS) if (h[k] !== undefined) ui[k] = h[k];
+    for (const k of NAV_KEYS) if (h[k] !== undefined) ui[k] = h[k]; ui.kind = ui.kind || 'alle';
     if (ui.tab === 'snitt') { ui.tab = 'oversikt'; ui.mode = 'avg'; }
     nav.idx = h.i ?? 0; nav.stack[nav.idx] = navSig(h);
     if (h.sheet) history.replaceState({ ...navState(), i: nav.idx }, '');
@@ -4902,7 +4918,7 @@ function tegn() {
   document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === (PARENT[ui.tab] || ui.tab) ? 'page' : 'false'));
   document.querySelector('nav.tabs').style.setProperty('--at', Math.max(0, MAIN_TABS.indexOf(PARENT[ui.tab] || ui.tab)));
   if (cs && ui.tab === lastView?.v) { const c = document.querySelector('.chips'); if (c) c.scrollLeft = cs; }
-  moveIn(!!skift); if (skift) skiftKjor(skift); livStart(!!skift); gliLiv(); if (forst) forsteBilde();
+  moveIn(!!skift); if (skift) skiftKjor(skift); livStart(!!skift, skift?.t === 'dybde' && skift.x < 0); gliLiv(); if (forst) forsteBilde();
   if (skift) { const t = document.getElementById('toast'); if (!t.classList.contains('act')) t.classList.remove('show'); }
 }
 function go(tab) { ui.tab = tab; ui.limit = 60; render(); window.scrollTo(0, 0); }
@@ -5025,7 +5041,7 @@ document.addEventListener('click', e => {
   if ('pasteImport' in d) { const v = document.getElementById('pasteBox').value; if (!v.trim()) return toast('Lim inn innholdet i CSV-filen først'); closeSheet(); ui.tab = 'data'; render(); return importTexts([{ name: 'Innlimt tekst', text: v }]); }
   if ('gotoUkat' in d) { if (ui.sheet) closeSheet(); }
   if ('gotoUkat' in d) { ui.kind = 'ukat'; ui.cat = null; ui.q = ''; return go('tx'); }
-  if (d.kind) { ui.bkMonth = null; ui.kind = d.kind; ui.limit = 60; return render(); }
+  if (d.kind) { ui.bkMonth = null; ui.kind = d.kind; ui.limit = 60; if (!nav.sheetEntry && !nav.closing && !nav.expectPop && !nav.resetting) { nav.stack[nav.idx] = navSig(navState()); history.replaceState({ ...navState(), i: nav.idx }, ''); } return render(); } // et filter er ikke en ny side
   if ('clearcat' in d) { ui.cat = null; return render(); }
   if ('more' in d) { ui.limit += 100; return render(); }
   if (d.tx) return openSheet(d.tx);
