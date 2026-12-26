@@ -580,6 +580,7 @@ html{scrollbar-width:none} html::-webkit-scrollbar{display:none}
 label.kobk{cursor:pointer; display:inline-flex; align-items:center}
 /* Måneden står midt på, og pilen henger på utsiden */
 .period button.label{position:relative; white-space:nowrap} .period button.label::after{position:absolute; left:100%; top:50%; margin:-2px 0 0 -3px}
+.herobar{position:relative} .demomrk{position:absolute; left:0; top:50%; transform:translateY(-50%); padding:4px 10px; border-radius:99px; background:#F2B45C; color:#2A1D08; font-size:.75rem; font-weight:700; letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -1120,6 +1121,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 </script>
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
+const DEMO = (() => { try { return localStorage.getItem('budsjett.demo') === '1'; } catch (e) { return false; } })(); // oppdiktede tall, se demoData
 let LS = 'budsjett.v1'; const inApp = typeof BudsjettApp === 'object';
 // Dataene fra prøveutgaven tas over én gang. Hadde den gamle appen nyere kjøp, beholdes de, og kvitteringer og koblinger legges til
 (function overta() {
@@ -1136,7 +1138,7 @@ let LS = 'budsjett.v1'; const inApp = typeof BudsjettApp === 'object';
     const b = localStorage.getItem(G + '.bank'); if (b) { if (!localStorage.getItem('budsjett.bank')) localStorage.setItem('budsjett.bank', b); localStorage.removeItem(G + '.bank'); } localStorage.removeItem('budsjett.visning');
   } catch (e) {}
 })();
-const APP_VERSION = '2026-12-26a';
+const APP_VERSION = '2026-12-26b';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1150,7 +1152,7 @@ function resetCaches() { shopMemo.clear(); nameIdx = grpLogo = null; autoMemo.cl
 function blank() { return { v: 6, tx: [], rules: {}, budgets: {}, names: {}, namesExact: {}, settings: { avgN: 6, oneoffInAvg: false }, owner: '', coverage: [], lastImport: null, lastBackup: null, wealth: { items: [], snaps: [] }, deals: {}, trash: [], payslips: {} }; }
 function load() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS));
+    if (DEMO) return blank(); const s = JSON.parse(localStorage.getItem(LS));
     if (s && Array.isArray(s.tx)) return { ...blank(), ...s, v: s.v || 1, settings: { ...blank().settings, ...(s.settings || {}) } };
   } catch (e) {}
   return blank();
@@ -1159,6 +1161,7 @@ let txIdx = null;
 function txById(id) { if (!txIdx) txIdx = new Map(S.tx.map(x => [x.id, x])); return txIdx.get(id); }
 function save() {
   kvMemo = null; monthsCache = null; matchCache = null; avgCache = null; dealCache = null; txIdx = null; canonCache = null; nameMemo.clear(); markMemo.clear();
+  if (DEMO) return true; // demoen lagres aldri
   const j = JSON.stringify(S);
   try { localStorage.setItem(LS, j); return true; } catch (e) {}
   // Fullt: kopien fra før siste import er det minst viktige
@@ -1458,6 +1461,7 @@ function viewSettings() {
   const bAge = daysSince(S.lastBackup), old = S.tx.length && (bAge == null || bAge > 30);
   const go = (tab, l, v = '') => `<li><button class="go" data-tab="${tab}">${l}<span class="v">${v}</span></button></li>`;
   return `<div class="card">
+      <div class="setrow">Vis<div class="seg2 th" style="grid-template-columns:1fr 1fr" role="group" aria-label="Vis">${[['', 'Mine tall'], ['1', 'Demo']].map(([k, l]) => `<button data-demo="${k}" aria-selected="${DEMO === !!k}">${l}</button>`).join('')}</div></div>
       <div class="setrow">Tema<div class="seg2 th" role="group" aria-label="Tema">${[['auto', 'Auto'], ['light', 'Lyst'], ['dark', 'Mørkt']].map(([k, l]) => `<button data-theme-set="${k}" aria-selected="${(S.settings.theme || 'auto') === k}">${l}</button>`).join('')}</div></div>
       <div class="setrow">Dra til forrige<div class="seg2 th" style="grid-template-columns:1fr 1fr" role="group" aria-label="Dra til forrige">${[['left', '←', 'Mot venstre'], ['right', '→', 'Mot høyre']].map(([k, l, n]) => `<button data-swipe="${k}" aria-label="${n}" aria-selected="${(S.settings.swipeBack || 'right') === k}">${l}</button>`).join('')}</div></div>
       <label class="setrow">Ta med engangsposter i snittet<input type="checkbox" class="sw" data-setting="oneoffInAvg" ${S.settings.oneoffInAvg ? 'checked' : ''}></label>
@@ -1796,7 +1800,7 @@ function setupFile() {
   return { app: 'budsjett-oppsett', version: 2, exported: today(), parts: P };
 }
 function addImgTo(o, data) { const had = S.imgs?.[data]; if (had) { o[data] = had; return data; } const keep = S.imgs, id = addImg(data); S.imgs = keep || S.imgs; o[id] = data; return id; }
-function saveFile(name, obj) { if (inApp) return BudsjettApp.lagre(name, JSON.stringify(obj)); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+function saveFile(name, obj) { if (DEMO) return demoNei(); if (inApp) return BudsjettApp.lagre(name, JSON.stringify(obj)); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
 function setupCounts(P) {
   return { logos: Object.keys(P.logos?.imgs || {}).length, names: new Set(Object.keys(P.names?.nameShop || {})).size, rules: Object.keys(P.rules || {}).length, buckets: Object.keys(P.buckets || {}).length, notes: Object.keys(P.notes || {}).length, adviser: Object.keys(P.adviser || {}).length, voices: Object.keys(P.voices || {}).length };
 }
@@ -1840,7 +1844,7 @@ function applyFixes() {
   }
   save(); closeSheet(); render(); toast('Rettelsene er lagt inn', true);
 }
-async function openSetup(f) {
+async function openSetup(f) { if (DEMO) return demoNei();
   let P; try { const j = JSON.parse(await f.text()); if (j?.app === 'budsjett-rettelser') return openFixes(j); P = readSetup(j); } catch (e) { return toast('Kunne ikke lese filen'); }
   if (!P) return toast('Dette er ikke en oppsettfil'); const n = setupCounts(P); if (!Object.values(n).some(Boolean)) return toast('Oppsettfilen er tom');
   P.old = P.v !== 2; ui.setup = P; ui.sheet = '__setup'; const own = !!S.adviser && Object.keys(P.adviser).length && JSON.stringify(S.adviser) !== JSON.stringify(P.adviser), clash = own || setupMaps(P).some(([g, o]) => { const c = g(); return Object.keys(o).some(k => c[k] !== undefined && c[k] !== o[k]); });
@@ -2000,7 +2004,7 @@ function tiles(list) { return `<ul class="tiles">${list.map(tile).join('')}</ul>
 function gearBtn() { return `<button class="menubtn" data-tab="innst" aria-label="Innstillinger"><svg class="gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM9 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></svg>${menuAlert() ? '<i class="mdot"></i>' : ''}</button>`; }
 function hero(m, inner) {
   const ms = monthsInData(), i = ms.indexOf(m), prev = ms[i - 1], next = ms[i + 1];
-  return `<header class="hero"><div class="herobar"><button class="arrow" data-period="${prev || ''}" ${prev ? '' : 'disabled'} aria-label="Forrige måned">‹</button><button class="mlabel" data-monthpick>${cap(periodLabel(m))}</button><button class="arrow" data-period="${next || ''}" ${next ? '' : 'disabled'} aria-label="Neste måned">›</button>
+  return `<header class="hero"><div class="herobar">${DEMO ? '<span class="demomrk">Demo</span>' : ''}<button class="arrow" data-period="${prev || ''}" ${prev ? '' : 'disabled'} aria-label="Forrige måned">‹</button><button class="mlabel" data-monthpick>${cap(periodLabel(m))}</button><button class="arrow" data-period="${next || ''}" ${next ? '' : 'disabled'} aria-label="Neste måned">›</button>
     ${gearBtn()}</div>${inner}</header>`;
 }
 function homeMonth() { return ui.period && ui.period.length === 7 ? ui.period : monthsInData().at(-1); }
@@ -3214,7 +3218,7 @@ function splitSlips(lines) {
   for (const p of pages.values()) { const t = p.map(l => l.w.map(w => w.s).join(' ')).join('\n'), side = t.match(/Side:?\s*(\d+)\s*\//); if (out.length && side && side[1] !== '1') out.at(-1).push(...p); else out.push(p); }
   return out;
 }
-async function importPayslips(files) {
+async function importPayslips(files) { if (DEMO) return demoNei();
   const got = [], err = [], before = JSON.stringify(S); toast('Leser …');
   for (const f of files) {
     try {
@@ -3846,8 +3850,8 @@ function switchTab(tab) {
 }
 // ===== Henting direkte fra banken =====
 const BLS = 'budsjett.bank';
-let bank = (() => { try { return JSON.parse(localStorage.getItem(BLS)) || {}; } catch (e) { return {}; } })();
-function bankSave() { try { localStorage.setItem(BLS, JSON.stringify(bank)); } catch (e) { toast('Kunne ikke lagre tilkoblingen'); } }
+let bank = (() => { if (DEMO) return {}; try { return JSON.parse(localStorage.getItem(BLS)) || {}; } catch (e) { return {}; } })();
+function bankSave() { if (DEMO) return; try { localStorage.setItem(BLS, JSON.stringify(bank)); } catch (e) { toast('Kunne ikke lagre tilkoblingen'); } }
 let bankBusy = false, bankErr = '';
 const klokke = iso => new Date(iso).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
 function bankWhen() { if (!bank.sist) return ''; const d = daysSince(new Date(bank.sist).toDateString()); return d <= 0 ? klokke(bank.sist) : `${shortDate(bank.sist.slice(0, 10))} ${klokke(bank.sist)}`; }
@@ -3855,6 +3859,7 @@ function bankWhen() { if (!bank.sist) return ''; const d = daysSince(new Date(ba
 function bankPill() { const til = dataSpan().to; return `<button class="asofpill ${bankErr && bank.okt ? 'old' : ''}" ${bank.okt ? 'data-bank' : 'data-tab="klubb"'}>${svg('M20 11a8 8 0 1 0-2.300 5.700M20 5v6h-6')}${bankBusy ? 'Henter …' : !bank.okt ? (til ? `Data til ${shortDate(til)}` : 'Hent data') : bankErr ? 'Ikke oppdatert' : bank.sist ? 'Oppdatert ' + bankWhen() : 'Hent fra banken'}</button>`; }
 
 async function bankKall(sti, data = {}) {
+  if (DEMO) throw new Error('Ikke tilgjengelig i demo.');
   let r;
   try { r = await fetch(bank.url + '/' + sti, { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'content-type': 'application/json', 'x-kode': bank.kode }, body: JSON.stringify(data) }); }
   catch (e) { throw new Error(navigator.onLine === false ? 'Du er ikke på nett.' : 'Får ikke kontakt med tjenesten. Sjekk adressen.'); }
@@ -3868,6 +3873,7 @@ let bankTilApp = '';
 function bankFraApp(d) { if (!/^[\w-]+$/.test(d)) return; bankReturn('#bank=' + d); openBank(); if (bank.okt && bank.konto != null && !bankErr) bankHent(); }
 function tilAppArk() { const u = `intent://bank?d=${bankTilApp}#Intent;scheme=budsjett;package=no.budsjett.app;end`; ui.sheet = '__tilapp'; document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>Innloggingen er ferdig</h2><div class="section"><a class="btn primary block" href="${u}">Åpne Budsjett</a></div>`; showSheet(); }
 function bankReturn(hash = location.hash) {
+  if (DEMO) { if (location.hash) history.replaceState(history.state, '', location.pathname); return false; }
   const m = hash.match(/^#bank=([\w-]+)$/); if (!m) return false;
   if (location.hash) history.replaceState(history.state, '', location.pathname);
   try {
@@ -3961,6 +3967,7 @@ function autoRuleCat(e) { const c = { ...e, id: 'sml:' + e.id }; delete c.cat; d
 function addDays(iso, n) { const d = new Date(iso + 'T12:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 
 async function bankHent(auto) {
+  if (DEMO) { if (bankBusy) return; bankBusy = true; const vis = () => { if (!ui.sheet) render(); if (ui.sheet === '__bank') bankSheet(); }; vis(); await new Promise(r => setTimeout(r, 900)); bankBusy = false; bank.sist = new Date().toISOString(); vis(); if (!auto) toast('Ingen nye transaksjoner'); return; }
   if (bankBusy || !bank.okt || bank.konto == null) return;
   bankBusy = true; bankErr = ''; if (ui.tab === 'hjem' || ui.tab === 'klubb') render(); if (ui.sheet === '__bank') bankSheet();
   try {
@@ -4010,11 +4017,14 @@ document.addEventListener('click', e => {
 // ===== Kvitteringer: varer, nødvendig/kos og næring =====
 // Næring per 100 g innkjøpt vare (skall og bein er trukket fra): kcal, protein, karbohydrat, tilsatt sukker, fett, mettet fett, fiber.
 // Kilde: Matvaretabellen, Mattilsynet. Tre typer som ikke står der, er anslag.
-const NAERING = {"12.017":[475.0,7.4,57.4,0.0,22.5,2.0,7.0],"03.007":[127.8,16.6,0.0,0.0,6.8,2.1,0.0],"03.205":[111.0,23.0,0.0,0.0,2.1,0.5,0.0],"06.001":[44.8,1.2,9.3,0.0,0.1,0.0,0.8],"01.127":[48.0,4.0,5.9,2.9,0.8,0.5,0.4],"09.116":[522.0,9.1,51.8,44.0,30.3,16.2,3.0],"09.106":[369.0,3.8,88.5,61.8,0.0,0.0,0.0],"09.017":[541.0,8.1,53.1,45.0,32.3,19.9,3.0],"05.150":[482.0,7.0,64.6,28.0,21.3,10.3,2.0],"01.015":[353.0,2.0,2.9,0.0,37.0,23.4,0.0],"01.020":[112.0,3.4,17.7,13.0,2.8,1.8,1.0],"01.331":[254.0,4.3,27.9,21.9,13.7,7.7,0.7],"01.240":[280.0,3.6,31.3,18.5,15.5,9.8,0.8],"01.018":[178.0,3.8,20.0,13.9,9.2,5.8,0.0],"01.023":[148.0,2.8,15.4,11.2,8.3,5.3,0.2],"01.280":[50.0,4.0,4.6,0.0,1.3,0.8,2.0],"01.078":[129.0,3.0,16.0,10.1,5.8,3.7,0.4],"12.011":[268.0,2.3,62.0,59.6,1.2,0.6,0.0],"05.154":[466.0,8.6,53.5,5.6,23.4,12.1,4.0],"05.078":[480.0,5.9,65.3,30.3,21.2,12.5,2.0],"05.077":[420.0,10.1,62.4,12.9,12.9,2.0,7.0],"05.317":[464.0,3.3,59.1,46.1,23.4,8.9,2.0],"05.187":[339.0,8.1,52.8,13.8,10.0,4.1,3.0],"05.199":[423.0,7.7,45.0,15.8,23.1,11.0,2.0],"05.118":[388.0,6.8,37.2,17.0,23.2,8.8,2.0],"05.207":[354.0,7.7,55.8,9.2,10.2,3.2,4.0],"05.217":[353.0,8.1,52.8,10.1,11.3,3.5,4.0],"05.108":[347.0,4.3,59.5,45.3,9.9,4.2,1.0],"09.134":[544.0,5.1,60.7,50.0,31.2,19.5,0.0],"09.018":[470.0,9.1,51.9,44.0,24.3,11.2,4.0],"09.159":[498.0,7.5,52.2,30.3,28.2,9.2,3.0],"09.102":[529.0,7.8,54.2,39.8,30.4,16.4,3.0],"09.012":[386.0,4.5,83.3,80.0,2.5,1.5,6.0],"01.008":[62.0,4.0,8.5,4.1,1.2,0.8,0.3],"popkorn":[470,8,50,0,24,8,10],"12.014":[384.0,11.5,68.7,2.0,5.7,0.5,6.0],"06.558":[623.0,26.7,9.5,0.0,51.0,7.8,10.0],"06.007":[502.0,6.1,50.5,0.0,29.3,3.0,6.0],"13.047":[0.0,0.0,0.0,0.0,0.0,0.0,0.0],"13.045":[42.0,0.0,10.6,10.6,0.0,0.0,0.0],"06.571":[42.0,0.0,10.2,0.0,0.1,0.0,0.3],"06.568":[43.0,0.6,9.6,0.0,0.2,0.0,0.0],"13.033":[0.0,0.0,0.0,0.0,0.0,0.0,0.0],"01.212":[278.0,6.0,2.7,0.0,27.0,17.1,0.0],"13.009":[1.0,0.1,0.0,0.0,0.0,0.0,0.0],"13.010":[0.0,0.1,0.0,0.0,0.0,0.0,0.0],"09.150":[218.0,13.4,24.0,0.0,7.0,3.3,3.0],"05.062":[252.0,8.4,45.1,0.0,3.4,0.4,3.0],"10.034":[70.0,1.3,12.4,1.2,1.5,0.2,1.0],"05.381":[260.0,8.5,44.8,0.0,4.8,1.3,2.0],"03.242":[153.0,27.7,0.0,0.0,4.7,1.3,0.0],"04.352":[180.0,11.1,15.5,0.0,7.9,0.6,1.0],"05.061":[300.0,7.9,48.0,4.9,7.9,0.7,3.0],"05.063":[302.0,7.8,48.7,6.2,7.8,0.7,3.0],"05.186":[257.0,8.9,43.1,0.0,4.6,0.5,4.0],"05.215":[289.0,8.4,48.7,0.0,5.3,1.6,7.0],"05.216":[272.0,9.1,50.0,0.0,3.2,1.0,4.0],"05.360":[232.0,7.1,45.5,0.0,1.5,0.2,4.0],"05.248":[305.0,4.8,60.9,0.0,3.7,0.4,5.0],"05.284":[240.0,8.4,42.9,0.0,2.9,0.3,4.0],"04.057":[31.5,6.3,0.0,0.0,0.7,0.1,0.0],"04.220":[223.0,19.9,0.0,0.0,15.9,2.3,0.0],"04.110":[39.0,9.7,0.0,0.0,0.0,0.0,0.0],"04.097":[257.0,13.2,3.2,0.7,21.0,3.8,1.0],"03.397":[197.0,19.4,0.0,0.0,13.2,6.4,0.0],"03.132":[160.0,20.1,0.0,0.0,8.9,4.2,0.0],"03.058":[134.0,21.8,0.0,0.0,5.2,2.5,0.0],"03.066":[118.0,22.5,0.0,0.0,3.1,1.4,0.0],"03.083":[171.0,15.2,0.1,0.0,12.3,4.4,0.0],"03.090":[308.8,15.5,0.1,0.0,27.3,10.0,0.0],"03.512":[262.0,31.1,0.3,0.3,15.1,4.3,0.0],"03.106":[95.0,16.7,0.7,0.7,2.8,1.0,0.0],"03.363":[360.0,20.7,3.4,0.0,29.1,11.3,1.0],"03.144":[217.0,10.4,1.9,0.0,18.5,6.5,0.6],"03.476":[131.0,22.0,0.0,0.0,4.7,2.2,0.0],"08.254":[728.0,3.0,0.5,0.0,79.4,9.2,0.1],"02.001":[131.1,11.4,0.3,0.0,9.4,2.6,0.0],"01.272":[60.0,4.0,3.0,0.0,3.5,2.2,0.0],"01.001":[63.0,3.4,4.5,0.0,3.5,2.2,0.0],"01.118":[43.0,4.0,4.5,0.0,1.0,0.6,0.0],"drommelett":[85,4,5,0,5,3.2,0],"01.087":[189.0,3.0,3.7,0.0,18.0,11.4,0.0],"01.086":[335.0,2.0,2.9,0.0,35.0,22.2,0.0],"01.297":[213.0,15.6,0.4,0.0,16.6,10.6,0.0],"01.200":[414.0,31.1,0.0,0.0,32.2,20.7,0.0],"01.269":[281.0,6.1,2.7,0.0,27.3,18.0,0.0],"01.185":[348.0,26.9,0.0,0.0,26.7,16.9,0.0],"01.275":[68.0,4.0,5.3,0.0,3.4,2.2,0.0],"08.103":[381.0,4.4,0.9,0.0,40.0,11.0,0.0],"08.212":[679.0,0.5,0.5,0.0,75.0,30.0,0.0],"06.010":[8.7,0.8,1.3,0.0,0.0,0.0,0.4],"ketchupu":[45,1.5,7,0,0.2,0,2],"06.081":[24.0,0.8,4.0,0.0,0.2,0.0,1.0],"06.080":[84.0,4.8,14.5,0.0,0.2,0.0,2.0],"06.079":[110.0,1.0,23.6,15.2,0.4,0.1,4.0],"06.752":[17.0,0.6,2.5,0.0,0.2,0.0,1.0],"06.048":[22.1,0.7,3.6,0.0,0.2,0.1,1.7],"06.038":[83.7,6.2,12.9,0.0,0.5,0.1,1.6],"06.113":[22.1,1.7,2.2,0.0,0.2,0.0,2.9],"06.042":[27.9,0.9,4.1,0.0,0.0,0.0,3.7],"06.524":[141.3,1.3,0.3,0.0,14.5,2.5,2.2],"06.015":[21.1,0.7,2.0,0.0,0.1,0.0,4.9],"06.036":[22.2,0.0,4.7,0.0,0.0,0.0,1.8],"06.100":[25.0,3.3,0.0,0.0,0.7,0.1,3.0],"06.059":[11.0,0.9,1.7,0.0,0.0,0.0,0.6],"06.004":[65.6,1.6,14.0,0.0,0.1,0.0,1.6],"06.736":[88.0,2.6,15.4,0.0,1.1,0.2,3.0],"06.115":[25.6,1.4,3.9,0.0,0.3,0.0,1.5],"06.050":[21.1,2.0,1.1,0.0,0.3,0.0,3.3],"06.133":[73.0,6.1,6.7,0.0,0.7,0.1,8.0],"06.052":[24.1,1.2,3.2,0.0,0.0,0.0,3.3],"06.603":[12.6,0.5,1.3,0.0,0.1,0.0,2.2],"06.550":[12.2,0.6,1.3,0.0,0.2,0.0,1.6],"06.520":[32.0,0.7,6.4,0.0,0.1,0.0,1.6],"06.848":[49.5,0.0,11.1,0.0,0.0,0.0,2.7],"06.525":[58.1,0.7,13.0,0.0,0.1,0.1,1.3],"06.756":[65.3,0.7,14.6,0.0,0.2,0.1,1.0],"06.504":[33.3,0.5,6.5,0.0,0.2,0.0,2.0],"06.667":[61.0,0.3,12.5,0.0,0.3,0.0,3.0],"06.503":[29.0,1.1,3.2,0.0,0.4,0.0,4.0],"06.672":[155.0,1.6,1.0,0.0,15.5,2.7,3.0],"06.149":[27.0,1.9,4.0,0.0,0.1,0.0,2.0],"06.202":[25.0,0.6,2.6,0.0,0.9,0.1,2.0],"08.126":[296.0,1.6,12.8,12.6,26.5,3.3,0.2],"08.009":[705.0,1.0,2.0,2.0,77.0,5.0,0.0],"05.016":[347.0,11.9,69.8,0.0,1.3,0.1,4.0],"05.015":[355.0,0.0,88.8,0.0,0.0,0.0,0.0],"05.022":[347.0,7.7,75.7,0.0,1.2,0.2,1.0],"05.010":[343.0,12.1,68.1,0.0,1.4,0.2,5.0],"05.003":[369.0,14.1,57.2,0.0,6.7,1.0,12.0],"09.002":[400.0,0.0,100.0,100.0,0.0,0.0,0.0]};
+const NAERING = {"09.017":[541.0,8.1,53.1,45.0,32.3,19.9,3.0],"01.018":[178.0,3.8,20.0,13.9,9.2,5.8,0.0],"09.150":[218.0,13.4,24.0,0.0,7.0,3.3,3.0],"12.017":[475.0,7.4,57.4,0.0,22.5,2.0,7.0],"03.007":[127.8,16.6,0.0,0.0,6.8,2.1,0.0],"03.205":[111.0,23.0,0.0,0.0,2.1,0.5,0.0],"06.001":[44.8,1.2,9.3,0.0,0.1,0.0,0.8],"01.127":[48.0,4.0,5.9,2.9,0.8,0.5,0.4],"09.116":[522.0,9.1,51.8,44.0,30.3,16.2,3.0],"09.106":[369.0,3.8,88.5,61.8,0.0,0.0,0.0],"05.150":[482.0,7.0,64.6,28.0,21.3,10.3,2.0],"01.015":[353.0,2.0,2.9,0.0,37.0,23.4,0.0],"01.020":[112.0,3.4,17.7,13.0,2.8,1.8,1.0],"01.331":[254.0,4.3,27.9,21.9,13.7,7.7,0.7],"01.240":[280.0,3.6,31.3,18.5,15.5,9.8,0.8],"01.023":[148.0,2.8,15.4,11.2,8.3,5.3,0.2],"01.280":[50.0,4.0,4.6,0.0,1.3,0.8,2.0],"01.078":[129.0,3.0,16.0,10.1,5.8,3.7,0.4],"12.011":[268.0,2.3,62.0,59.6,1.2,0.6,0.0],"05.154":[466.0,8.6,53.5,5.6,23.4,12.1,4.0],"05.078":[480.0,5.9,65.3,30.3,21.2,12.5,2.0],"05.077":[420.0,10.1,62.4,12.9,12.9,2.0,7.0],"05.317":[464.0,3.3,59.1,46.1,23.4,8.9,2.0],"05.187":[339.0,8.1,52.8,13.8,10.0,4.1,3.0],"05.199":[423.0,7.7,45.0,15.8,23.1,11.0,2.0],"05.118":[388.0,6.8,37.2,17.0,23.2,8.8,2.0],"05.207":[354.0,7.7,55.8,9.2,10.2,3.2,4.0],"05.217":[353.0,8.1,52.8,10.1,11.3,3.5,4.0],"05.108":[347.0,4.3,59.5,45.3,9.9,4.2,1.0],"09.134":[544.0,5.1,60.7,50.0,31.2,19.5,0.0],"09.018":[470.0,9.1,51.9,44.0,24.3,11.2,4.0],"09.159":[498.0,7.5,52.2,30.3,28.2,9.2,3.0],"09.102":[529.0,7.8,54.2,39.8,30.4,16.4,3.0],"09.012":[386.0,4.5,83.3,80.0,2.5,1.5,6.0],"01.008":[62.0,4.0,8.5,4.1,1.2,0.8,0.3],"popkorn":[470,8,50,0,24,8,10],"12.014":[384.0,11.5,68.7,2.0,5.7,0.5,6.0],"06.558":[623.0,26.7,9.5,0.0,51.0,7.8,10.0],"06.007":[502.0,6.1,50.5,0.0,29.3,3.0,6.0],"13.047":[0.0,0.0,0.0,0.0,0.0,0.0,0.0],"13.045":[42.0,0.0,10.6,10.6,0.0,0.0,0.0],"06.571":[42.0,0.0,10.2,0.0,0.1,0.0,0.3],"06.568":[43.0,0.6,9.6,0.0,0.2,0.0,0.0],"13.033":[0.0,0.0,0.0,0.0,0.0,0.0,0.0],"01.212":[278.0,6.0,2.7,0.0,27.0,17.1,0.0],"13.009":[1.0,0.1,0.0,0.0,0.0,0.0,0.0],"13.010":[0.0,0.1,0.0,0.0,0.0,0.0,0.0],"05.062":[252.0,8.4,45.1,0.0,3.4,0.4,3.0],"10.034":[70.0,1.3,12.4,1.2,1.5,0.2,1.0],"05.381":[260.0,8.5,44.8,0.0,4.8,1.3,2.0],"03.242":[153.0,27.7,0.0,0.0,4.7,1.3,0.0],"04.352":[180.0,11.1,15.5,0.0,7.9,0.6,1.0],"05.061":[300.0,7.9,48.0,4.9,7.9,0.7,3.0],"05.063":[302.0,7.8,48.7,6.2,7.8,0.7,3.0],"05.186":[257.0,8.9,43.1,0.0,4.6,0.5,4.0],"05.215":[289.0,8.4,48.7,0.0,5.3,1.6,7.0],"05.216":[272.0,9.1,50.0,0.0,3.2,1.0,4.0],"05.360":[232.0,7.1,45.5,0.0,1.5,0.2,4.0],"05.248":[305.0,4.8,60.9,0.0,3.7,0.4,5.0],"05.284":[240.0,8.4,42.9,0.0,2.9,0.3,4.0],"04.057":[31.5,6.3,0.0,0.0,0.7,0.1,0.0],"04.220":[223.0,19.9,0.0,0.0,15.9,2.3,0.0],"04.110":[39.0,9.7,0.0,0.0,0.0,0.0,0.0],"04.097":[257.0,13.2,3.2,0.7,21.0,3.8,1.0],"03.397":[197.0,19.4,0.0,0.0,13.2,6.4,0.0],"03.132":[160.0,20.1,0.0,0.0,8.9,4.2,0.0],"03.058":[134.0,21.8,0.0,0.0,5.2,2.5,0.0],"03.066":[118.0,22.5,0.0,0.0,3.1,1.4,0.0],"03.083":[171.0,15.2,0.1,0.0,12.3,4.4,0.0],"03.090":[308.8,15.5,0.1,0.0,27.3,10.0,0.0],"03.512":[262.0,31.1,0.3,0.3,15.1,4.3,0.0],"03.106":[95.0,16.7,0.7,0.7,2.8,1.0,0.0],"03.363":[360.0,20.7,3.4,0.0,29.1,11.3,1.0],"03.144":[217.0,10.4,1.9,0.0,18.5,6.5,0.6],"03.476":[131.0,22.0,0.0,0.0,4.7,2.2,0.0],"08.254":[728.0,3.0,0.5,0.0,79.4,9.2,0.1],"02.001":[131.1,11.4,0.3,0.0,9.4,2.6,0.0],"01.272":[60.0,4.0,3.0,0.0,3.5,2.2,0.0],"01.001":[63.0,3.4,4.5,0.0,3.5,2.2,0.0],"01.118":[43.0,4.0,4.5,0.0,1.0,0.6,0.0],"drommelett":[85,4,5,0,5,3.2,0],"01.087":[189.0,3.0,3.7,0.0,18.0,11.4,0.0],"01.086":[335.0,2.0,2.9,0.0,35.0,22.2,0.0],"01.297":[213.0,15.6,0.4,0.0,16.6,10.6,0.0],"01.200":[414.0,31.1,0.0,0.0,32.2,20.7,0.0],"01.269":[281.0,6.1,2.7,0.0,27.3,18.0,0.0],"01.185":[348.0,26.9,0.0,0.0,26.7,16.9,0.0],"01.275":[68.0,4.0,5.3,0.0,3.4,2.2,0.0],"08.103":[381.0,4.4,0.9,0.0,40.0,11.0,0.0],"08.212":[679.0,0.5,0.5,0.0,75.0,30.0,0.0],"06.010":[8.7,0.8,1.3,0.0,0.0,0.0,0.4],"ketchupu":[45,1.5,7,0,0.2,0,2],"06.081":[24.0,0.8,4.0,0.0,0.2,0.0,1.0],"06.080":[84.0,4.8,14.5,0.0,0.2,0.0,2.0],"06.079":[110.0,1.0,23.6,15.2,0.4,0.1,4.0],"06.752":[17.0,0.6,2.5,0.0,0.2,0.0,1.0],"06.048":[22.1,0.7,3.6,0.0,0.2,0.1,1.7],"06.038":[83.7,6.2,12.9,0.0,0.5,0.1,1.6],"06.113":[22.1,1.7,2.2,0.0,0.2,0.0,2.9],"06.042":[27.9,0.9,4.1,0.0,0.0,0.0,3.7],"06.524":[141.3,1.3,0.3,0.0,14.5,2.5,2.2],"06.015":[21.1,0.7,2.0,0.0,0.1,0.0,4.9],"06.036":[22.2,0.0,4.7,0.0,0.0,0.0,1.8],"06.100":[25.0,3.3,0.0,0.0,0.7,0.1,3.0],"06.059":[11.0,0.9,1.7,0.0,0.0,0.0,0.6],"06.004":[65.6,1.6,14.0,0.0,0.1,0.0,1.6],"06.736":[88.0,2.6,15.4,0.0,1.1,0.2,3.0],"06.115":[25.6,1.4,3.9,0.0,0.3,0.0,1.5],"06.050":[21.1,2.0,1.1,0.0,0.3,0.0,3.3],"06.133":[73.0,6.1,6.7,0.0,0.7,0.1,8.0],"06.052":[24.1,1.2,3.2,0.0,0.0,0.0,3.3],"06.603":[12.6,0.5,1.3,0.0,0.1,0.0,2.2],"06.550":[12.2,0.6,1.3,0.0,0.2,0.0,1.6],"06.520":[32.0,0.7,6.4,0.0,0.1,0.0,1.6],"06.848":[49.5,0.0,11.1,0.0,0.0,0.0,2.7],"06.525":[58.1,0.7,13.0,0.0,0.1,0.1,1.3],"06.756":[65.3,0.7,14.6,0.0,0.2,0.1,1.0],"06.504":[33.3,0.5,6.5,0.0,0.2,0.0,2.0],"06.667":[61.0,0.3,12.5,0.0,0.3,0.0,3.0],"06.503":[29.0,1.1,3.2,0.0,0.4,0.0,4.0],"06.672":[155.0,1.6,1.0,0.0,15.5,2.7,3.0],"06.149":[27.0,1.9,4.0,0.0,0.1,0.0,2.0],"06.202":[25.0,0.6,2.6,0.0,0.9,0.1,2.0],"08.126":[296.0,1.6,12.8,12.6,26.5,3.3,0.2],"08.009":[705.0,1.0,2.0,2.0,77.0,5.0,0.0],"05.016":[347.0,11.9,69.8,0.0,1.3,0.1,4.0],"05.015":[355.0,0.0,88.8,0.0,0.0,0.0,0.0],"05.022":[347.0,7.7,75.7,0.0,1.2,0.2,1.0],"05.010":[343.0,12.1,68.1,0.0,1.4,0.2,5.0],"05.003":[369.0,14.1,57.2,0.0,6.7,1.0,12.0],"09.002":[400.0,0.0,100.0,100.0,0.0,0.0,0.0]};
 const VARETYPER = [
   ['hus', /\b(BÆREPOSER?|PLASTPOSER?|BRØDPOSER?|FRYSEPOSER?|GLIDELÅSPOSE|BAKEARK|ALUMINIUM\w*|GRILLFORM|SERV\.|SERVIETT\w*|LOMMETØRKLE|TANNKREM|TANNSTIKKER|SHAMPOO|OPPVASK\w*|BATTERIER?|TØRKERULL|TOALETTPAPIR|WC\W|JIF|OMO|FINISH|PARACET|IBUX|MIKROFIBER\w*|BADEROMSSPRAY|SÅPE|DEO|BLEIER?|LYSPÆRE|SPRØYTESETT)/, ''],
   ['alkohol', /\b(CORONA|HANSA|RINGNES|AASS|HARD SELTZER|PILS|ØL|CIDER|TUBORG|CARLSBERG|HEINEKEN|DAHLS|FRYDENLUND)\b/, ''],
   ['godteri', /\b(EXTRA (WHITE|REFRESHERS)|TYGGEGUMMI|STIMOROL|DOC ORIGINAL|IFA|LÄKEROL|FISHERMAN)/, ''],
+  ['godteri', /MELKESJOKOLADE/, '09.017'],
+  ['is', /\b(VANILJEIS|SJOKOLADEIS|JORDBÆRIS|ISKREM)/, '01.018'],
+  ['ferdig', /GRANDIOSA/, '09.150'],
   ['snacks', /\bTORT\.? ?CH\b/, '12.017'],
   ['kjott', /(KYLL\.? ?VING|HOT WINGS)/, '03.007'],
   ['kjott', /\bKYLL\./, '03.205'],
@@ -4394,9 +4404,9 @@ function kvBox(t) {
 // Budsjett-appen for Android legger inn BudsjettApp. I en vanlig nettleser finnes den ikke, og da brukes filer.
 const KLUBBER = { trumf: { navn: 'Trumf', klar: true }, coop: { navn: 'Coop' }, rema: { navn: 'Rema 1000' } };
 const KLS = 'budsjett.klubb';
-let klubb = (() => { try { return JSON.parse(localStorage.getItem(KLS)) || {}; } catch (e) { return {}; } })();
+let klubb = (() => { if (DEMO) return {}; try { return JSON.parse(localStorage.getItem(KLS)) || {}; } catch (e) { return {}; } })();
 const klubbGar = {}; // det som hentes akkurat nå, lagres ikke
-function klubbSave() { try { localStorage.setItem(KLS, JSON.stringify(klubb)); } catch (e) {} }
+function klubbSave() { if (DEMO) return; try { localStorage.setItem(KLS, JSON.stringify(klubb)); } catch (e) {} }
 function klubbAntall(k) { return Object.values(S.kvitt || {}).filter(x => x.kilde === k).length; }
 function klubbStatus(k) { const x = klubb[k], g = klubbGar[k]; return g ? (g.av ? `Henter ${g.n} av ${g.av}` : 'Henter …') : x?.ut ? '<span class="w">Logg inn på nytt</span>' : x?.paa ? 'Tilkoblet' : klubbAntall(k) ? `${klubbAntall(k)} ${klubbAntall(k) === 1 ? 'kvittering' : 'kvitteringer'}` : 'Ingen kvitteringer'; }
 // Brede logoer uten beskjæring: tom kant kuttes, resten beholdes slik den er
@@ -4438,11 +4448,12 @@ function openKlubb(k) {
     ${bredKnapp(k)}${x.paa || x.ut ? '<button class="btn danger block" data-klfra>Koble fra</button>' : ''}</div>`;
   showSheet();
 }
-function klubbHent(k) { if (!inApp || klubbGar[k]) return; klubbGar[k] = { n: 0, av: 0 }; delete klubb[k]?.feil; BudsjettApp.hent(k, JSON.stringify(Object.keys(S.kvitt || {}).filter(id => id.startsWith(k + ':') && S.kvitt[id].varer.length).map(id => id.slice(k.length + 1)))); klubbTegn(); }
+function klubbHent(k) { if (DEMO || !inApp || klubbGar[k]) return; klubbGar[k] = { n: 0, av: 0 }; delete klubb[k]?.feil; BudsjettApp.hent(k, JSON.stringify(Object.keys(S.kvitt || {}).filter(id => id.startsWith(k + ':') && S.kvitt[id].varer.length).map(id => id.slice(k.length + 1)))); klubbTegn(); }
 function klubbTegn() { if (ui.sheet === '__klubb') openKlubb(ui.klubb); if (ui.tab === 'klubb') render(); }
 // Svar fra Android-appen
 window.appSvar = o => {
   if (o.t === 'lagret') return toast(o.ok ? 'Filen er lagret' : 'Filen ble ikke lagret');
+  if (DEMO) { if (o.t === 'delt' && (o.feil || o.nr >= o.av)) toast('Bytt til Mine tall for å legge til filer'); return; }
   if (o.t === 'delt') return delFil(o);
   if (o.t === 'bank') return bankFraApp(String(o.d || ''));
   if (o.t !== 'klubb' || !KLUBBER[o.k]) return;
@@ -4455,9 +4466,10 @@ window.appSvar = o => {
   } else if (o.s === 'ute') { if (x.paa) x.ut = true; } else if (o.s === 'feil') x.feil = o.info || 'Fikk ikke hentet kvitteringer.';
   klubbSave(); klubbTegn();
 };
-function klubbAuto() { if (!inApp) return; for (const k in KLUBBER) { const x = klubb[k]; if (x?.paa && !x.ut && (!x.sist || Date.now() - Date.parse(x.sist) > 6 * 36e5)) klubbHent(k); } }
+function klubbAuto() { if (DEMO || !inApp) return; for (const k in KLUBBER) { const x = klubb[k]; if (x?.paa && !x.ut && (!x.sist || Date.now() - Date.parse(x.sist) > 6 * 36e5)) klubbHent(k); } }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if ('demo' in d) return byttDemo(!!d.demo);
   if (d.klubb) return openKlubb(d.klubb);
   if ('kvvelg' in d) return document.getElementById('fileKv').click();
   if ('klkoble' in d) { if (d.klkoble) ui.klubb = d.klkoble; klubbGar[ui.klubb] = undefined; return BudsjettApp.koble(ui.klubb, JSON.stringify(Object.keys(S.kvitt || {}).filter(id => id.startsWith(ui.klubb + ':') && S.kvitt[id].varer.length).map(id => id.slice(ui.klubb.length + 1)))); }
@@ -4701,7 +4713,7 @@ function kvJson(tekst) {
 }
 function kvLeggAlle(L) { let nye = 0; const brukt = new Set(); for (const k of L) nye += kvLegg(sammeKv(k, brukt)); return { nye, ider: L.map(k => k.kilde + ':' + k.id) }; }
 // Tar imot alle slags filer samlet og sorterer dem etter innhold
-async function kvFil(files) {
+async function kvFil(files) { if (DEMO) return demoNei();
   const json = [], rest = [], feil = [], csv = []; let bankfil = false;
   for (const f of [...files]) if (/\.zip$|zip/i.test(f.name + f.type)) { files = files.filter(x => x !== f); try { files.push(...await pakkUt(f)); } catch (e) { feil.push(e.message); } }
   for (const f of files) { const t = f.name + ' ' + f.type; if (/\.json$|json/i.test(t)) json.push(f); else if (/\.xlsx?$|spreadsheetml/i.test(f.name) || /spreadsheetml/.test(f.type)) feil.push('Excel-filer kan ikke leses. Lagre den som CSV først.'); else if (/\.(csv|tsv|txt)$|csv|text\/plain/i.test(t)) csv.push(f); else rest.push(f); }
@@ -4767,6 +4779,100 @@ async function pakkUt(f) {
     if (!/\.(csv|json|pdf|txt|png|jpe?g)$/i.test(navn) || /^__MACOSX/.test(navn)) continue; if (flagg & 1) throw new Error('ZIP-filen er låst med passord.'); if (stor > 6e7) continue; const a = o + 30 + v.getUint16(o + 26, true) + v.getUint16(o + 28, true), d = u.subarray(a, a + l);
     ut.push(new File([m === 8 ? await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob() : d], navn.split('/').pop()));
   } return ut;
+}
+
+// ===== Demo: oppdiktede tall til å vise frem appen =====
+// Alt lages i minnet hver gang appen åpnes og lagres aldri. De ekte dataene blir liggende urørt på telefonen.
+function demoNei() { toast('Ikke tilgjengelig i demo'); }
+function byttDemo(paa) {
+  if (DEMO === paa) return; flushMemo();
+  try { if (paa) localStorage.setItem('budsjett.demo', '1'); else localStorage.removeItem('budsjett.demo'); } catch (e) { return toast('Kunne ikke bytte'); }
+  document.documentElement.style.visibility = 'hidden'; const ga = () => { history.replaceState(null, '', location.pathname); location.reload(); };
+  if (nav.idx > 0) { nav.resetting = ga; history.go(-nav.idx); setTimeout(ga, 900); } else ga();
+}
+if (DEMO) {
+  const NEI = ['bksjekk', 'bkoppsett', 'bkstart', 'bkkonto', 'bkstopp', 'klkoble', 'klhent', 'klfra', 'kvvelg'], FIL = ['fileCsv', 'fileKv', 'fileKvBilde', 'filePdf', 'fileBackup', 'fileSetup'];
+  const stopp = e => { e.preventDefault(); e.stopImmediatePropagation(); demoNei(); };
+  document.addEventListener('click', e => { const b = e.target.closest?.('button'), l = e.target.closest?.('label[for]'); if (b && NEI.some(k => k in b.dataset) || l && FIL.includes(l.htmlFor)) stopp(e); }, true);
+  document.addEventListener('change', e => { if (FIL.includes(e.target.id)) { e.target.value = ''; stopp(e); } }, true);
+}
+// Varer: navn, pris, hvor ofte, moms, pant, mest typiske måneder
+const DEMOVARER = [['TINE LETTMELK 0,5% 1L', 23.9, 10], ['GROVBRØD FULLKORN 750G', 41.9, 8], ['NORVEGIA SKIVET 300G', 56.9, 3], ['YOGHURT NATURELL 500G', 25.9, 4], ['SKYR VANILJE 160G', 20.9, 4], ['EGG FRITTGÅENDE 12STK', 54.9, 4], ['SMØR 500G', 64.9, 2], ['KYLLINGFILET 700G', 119.9, 4], ['KJØTTDEIG STORFE 14% 400G', 71.9, 5], ['LAKSEFILET 400G', 109.9, 3], ['TORSKEFILET 400G', 86.9, 2], ['BACON SKIVET 140G', 32.9, 2], ['KOKT SKINKE 110G', 29.9, 3], ['PASTA PENNE 500G', 19.9, 3], ['RIS JASMIN 1KG', 36.9, 2], ['HAKKEDE TOMATER 400G', 14.9, 4], ['BANAN', 27.9, 6, 15, 0, 'kg', .9], ['EPLER RØDE', 36.9, 4, 15, 0, 'kg', .8], ['AGURK STK', 24.9, 5], ['PAPRIKA RØD', 64.9, 4, 15, 0, 'kg', .35], ['GULROT 1KG', 27.9, 3], ['BROKKOLI 400G', 26.9, 4], ['POTET 2KG', 39.9, 3], ['LØK GUL 1KG', 22.9, 2], ['SALATMIKS 175G', 28.9, 4], ['TOMAT CHERRY 250G', 26.9, 4], ['BLÅBÆR 125G', 32.9, 3], ['DRUER 500G', 44.9, 3], ['KAFFE FILTERMALT 250G', 57.9, 3], ['APPELSINJUICE 1L', 31.9, 3], ['PEPSI MAX 1,5L', 29.9, 4, 15, 3], ['FARRIS LIME 1,5L', 26.9, 3, 15, 3], ['MELKESJOKOLADE 200G', 46.9, 3], ['SMÅGODT', 159, 2, 15, 0, 'kg', .3], ['POTETGULL SALT 250G', 38.9, 3], ['PEANØTTER 275G', 34.9, 1], ['GRANDIOSA ORIGINAL 575G', 56.9, 2], ['TORTILLA LEFSER 320G', 27.9, 2], ['SALSA MEDIUM 230G', 24.9, 2], ['REVET OST 400G', 58.9, 2], ['VANILJEIS 0,9L', 54.9, 2], ['KNEKKEBRØD RUG 500G', 34.9, 2], ['HAVREGRYN 1KG', 23.9, 2], ['MAKRELL I TOMAT 170G', 22.9, 3], ['COOKIES SJOKOLADE 200G', 35.9, 2], ['TOMATKETCHUP 500G', 36.9, 1], ['TOALETTPAPIR 8PK', 56.9, 1.5, 25], ['OPPVASKMIDDEL 500ML', 27.9, 1, 25], ['TANNKREM 75ML', 34.9, 1, 25]];
+function demoData(ekte) {
+  const D0 = new Date(); D0.setHours(12, 0, 0, 0); const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, pluss = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + n); return iso(d); }, IDAG = iso(D0), SLUTT = pluss(IDAG, -1), M1 = SLUTT.slice(0, 7), M0 = addMonths(M1, -18), START = M0 + '-01';
+  let fro = 1; const r = () => { fro = fro + 0x6D2B79F5 | 0; let t = Math.imul(fro ^ fro >>> 15, 1 | fro); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }, mel = (a, b) => a + r() * (b - a), hel = (a, b) => Math.floor(mel(a, b + 1)), velg = L => L[Math.floor(r() * L.length)], ore = x => Math.round(x * 100) / 100, ni = x => Math.max(9, Math.round(x / 10) * 10 - 1);
+  const KONTO = '1234 56 78903', NAVN = 'Kari Nordmann', kort4 = '*4821', dm = s => s.slice(8) + '.' + s.slice(5, 7), nok = x => x.toFixed(2), krN = x => { const [a, b] = x.toFixed(2).split('.'); return a.replace(/\B(?=(\d{3})+$)/g, '.') + ',' + b; };
+  const R = [], etter = [], ukedag = s => new Date(s + 'T12:00').getDay(), arbeid = s => { while ([0, 6].includes(ukedag(s))) s = pluss(s, -1); return s; };
+  const legg = (o, x) => { if (o.date > SLUTT || o.date < START) return null; const t = { desc: '', type: '', sub: '', fromAcc: '', sender: '', toAcc: '', recv: '', msg: '', booked: o.date, value: o.date, cur: 'NOK', ...o, amount: ore(o.amount) }; R.push(t); if (x) etter.push([t, x]); return t; };
+  const kort = (d, navn, gate, belop, x) => { const n = pluss(d, [1, 1, 1, 1, 3, 3, 2][ukedag(d)]), b = `${dm(d)} ${navn.slice(0, 15).padEnd(15)} ${gate.slice(0, 12)} BERGEN`; return legg({ date: n, desc: b, type: 'Varekjøp', sub: 'Varekjøp debetkort', fromAcc: KONTO, sender: NAVN, amount: -belop, msg: b }, x); };
+  const nett = (d, navn, belop, x) => legg({ date: pluss(d, 2), desc: navn, type: 'Varekjøp', sub: 'Varekjøp i utlandet', fromAcc: KONTO, sender: NAVN, amount: -belop, msg: `${kort4} ${dm(d)} NOK ${nok(Math.abs(belop))} ${navn} Kurs: 1.0000` }, x);
+  const giro = (d, navn, konto, belop, msg, x) => { d = arbeid(d); return legg({ date: d, desc: `${navn} (${konto})`, type: 'Betaling innland - Avtalegiro', sub: 'Betaling med KID innland', fromAcc: KONTO, sender: NAVN, toAcc: konto.replace(/^(....)(..)(.....)$/, '$1 $2 $3'), recv: navn, amount: -belop, msg: (msg || navn).replace(/\s+/g, ' '), ...(msg && msg.includes('\n') ? { lines: msg } : {}) }, x); };
+  const vipps = (d, navn, belop, note, x) => legg(belop < 0 ? { date: d, desc: `${navn} (98760012345)`, type: 'immediate', sub: 'Straksbetaling', fromAcc: KONTO, sender: NAVN, toAcc: '9876 00 12345', recv: navn, amount: belop, msg: `Til: ${navn} Betalt: ${dm(d)}.${d.slice(2, 4)} ${note || ''}`.trim() } : { date: d, desc: navn, type: 'immediate', sub: 'Straksbetaling', fromAcc: '9876 00 12345', sender: navn, toAcc: KONTO, recv: NAVN, amount: belop, msg: `Fra: ${navn} Betalt: ${dm(d)}.${d.slice(2, 4)} ${note || ''}`.trim() }, x);
+  const inn = (d, navn, belop, msg, x) => legg({ date: arbeid(d), desc: navn, type: 'Betaling innland', sub: 'Overføring fra annen konto', fromAcc: '9876 00 54321', sender: navn, toAcc: KONTO, recv: NAVN, amount: belop, msg: `Fra: ${navn} Betalt: ${dm(d)}.${d.slice(2, 4)} ${msg || ''}`.trim() }, x);
+  const VENN = ['Emma Dahl', 'Jonas Berg', 'Sara Holm', 'Henrik Lunde', 'Nora Strand'], UTE = [['PEPPES PIZZA', 'pizza', 320, 620], ['EGON BYPARKEN', 'middag', 420, 980], ['SUSHI BARONEN', 'sushi', 380, 760], ['KEBABHUSET', 'kebab', 150, 290], ['MCDONALDS 104', 'burger', 120, 260], ['BURGER KING', 'burger', 130, 270]], KAFE = [['GODT BRØD', 60, 140], ['NARVESEN 312', 40, 110], ['BAKER HANSEN', 55, 130], ['7-ELEVEN 7014', 45, 105]];
+  const kv = [], slip = {}, B = [['KIWI 512 TORGET', 'TORGET 4', 'trumf', 'Kiwi Torget', 'KIWI', 5], ['MENY SENTRUM', 'STRANDGATEN', 'trumf', 'Meny Sentrum', 'MENY', 2], ['REMA 1000 NORD', 'NORDGATEN 9', 'rema', 'REMA 1000 Nord', 'Rema 1000', 4], ['EXTRA LAGUNEPAR', 'PARKVEIEN 2', 'coop', 'Extra Parken', 'Coop', 3]];
+  const vektet = L => { let s = L.reduce((a, x) => a + x[2], 0) * r(); for (const x of L) if ((s -= x[2]) <= 0) return x; return L[0]; };
+  const handle = (d, n, i) => {
+    let b = r() * 14; const bu = B.find(x => (b -= x[5]) <= 0) || B[0], pris = 1 + (i - 18) * .0028, sett = new Map(); for (let k = 0; k < n; k++) { const v = vektet(DEMOVARER); sett.set(v, (sett.get(v) || 0) + 1); }
+    const varer = []; let pant = 0; for (const [v, a] of sett) { const [navn, p, , mva = 15, pa = 0, kg, vk] = v; if (kg) { const q = Math.round(vk * mel(.6, 1.5) * 1000) / 1000; varer.push({ navn, antall: q, enhet: 'KG', belop: ore(p * pris * q), mva }); } else { const q = navn.startsWith('TINE') || pa ? a + (r() < .4 ? 1 : 0) : a; varer.push({ navn, antall: q, enhet: 'STK', belop: ore(Math.round(p * pris * 2 - .9) / 2 * q + 0), mva }); pant += pa * q; } }
+    if (pant) varer.push({ navn: 'PANT', antall: 1, enhet: 'STK', belop: pant, mva: 0 }); if (r() < .6) varer.push({ navn: 'BÆREPOSE', antall: 1, enhet: 'STK', belop: 5.5, mva: 25 });
+    const sum = ore(varer.reduce((a, v) => a + v.belop, 0)); if (!kort(d, bu[0], bu[1], sum)) return; if (bu[2] !== 'trumf' && r() < .18) return;
+    kv.push({ kilde: bu[2], id: `demo-${d}-${kv.length}`, tid: `${d}T${hel(10, 20)}:${hel(10, 59)}`, butikk: bu[3], kjede: bu[4], sum, bonus: bu[2] === 'trumf' ? ore(sum * .01) : 0, varer });
+  };
+  let hittil = { gross: 0, tax: 0, hol: 0 }, laan = 2236000, billaan = 171500, studie = 226400; const laan0 = laan, bil0 = billaan, stu0 = studie, fond0 = 128000;
+  for (let i = 0; i <= 18; i++) {
+    const m = addMonths(M0, i), [Y, MM] = m.split('-').map(Number), d = n => `${m}-${String(Math.min(n, new Date(Y, MM, 0).getDate())).padStart(2, '0')}`, vinter = [1, 2, 3, 11, 12].includes(MM); fro = Y * 100 + MM;
+    // Lønn og lønnsslipp
+    if (MM === 1) hittil = { gross: 0, tax: 0, hol: 0 }; { const dato = arbeid(d(12)), fast = Y * 12 + MM >= +M1.slice(0, 4) * 12 + 5 - (+M1.slice(5) < 5 ? 12 : 0) ? 50900 : 49200, sats = ore(fast / 162.5), rows = []; let skatt;
+      if (MM === 6) { rows.push({ n: 'Fastlønn', a: fast }, { n: 'Trekk for ferie', a: -ore(fast * 25 / 21.67) }, { n: 'Feriepenger', a: 67840 }); skatt = 0; } else { rows.push({ n: 'Fastlønn', a: fast }); const ot = r() < .6 ? hel(2, 11) : 0; if (ot) rows.push({ n: 'Overtid 50 %', a: ore(ot * sats * 1.5), q: ot }); if (r() < .25) rows.push({ n: 'Overtid 100 %', a: ore(4 * sats * 2), q: 4 }); }
+      const gross = ore(rows.reduce((a, x) => a + x.a, 0)); if (skatt == null) skatt = Math.round((fast * .262 + (gross - fast) * .43) * (MM === 12 ? .5 : 1)); const tr = -Math.round(fast * .02); rows.push({ n: 'Trekk tjenestepensjon', a: tr, after: true }); if (r() < .22) rows.push({ n: 'Utlegg reise', a: hel(180, 940), after: true });
+      const net = ore(gross + rows.filter(x => x.after).reduce((a, x) => a + x.a, 0) - skatt), hol = ore(gross * .12); hittil = { ...hittil, gross: ore(hittil.gross + gross), tax: hittil.tax + skatt, hol: ore(hittil.hol + hol) }; for (const x of rows) hittil[x.n] = ore((hittil[x.n] || 0) + x.a);
+      if (legg({ date: dato, desc: 'Lønn fra FJORDVIK DESIGN AS', type: 'Lønn', sub: 'Lønn', fromAcc: '9876 00 11111', toAcc: KONTO, recv: NAVN, amount: net, msg: 'Fra: FJORDVIK DESIGN AS' })) slip[dato] = { id: dato, date: dato, rows, tax: skatt, gross, net, hol, ytd: { ...hittil } }; }
+    // Bolig, lån og faste trekk
+    { const ren = Math.round(laan * .0489 / 12), avd = 12180 - 65 - ren; if (legg({ date: arbeid(d(15)), desc: 'Til konto: 9876 55 44332', type: 'Betaling innland', sub: 'Nedbetaling av lån', fromAcc: KONTO, sender: NAVN, toAcc: '9876 55 44332', amount: -12180, msg: `Til :98765544332 Avdrag: kr ${krN(avd)} Renter: kr ${krN(ren)} Terminomkostninger: kr 65,00` })) laan -= avd; }
+    giro(d(20), 'Solbakken Borettslag', '98760022222', i > 11 ? 3290 : 3120, `Solbakken Borettslag\nFelleskostnader  ${MM}. termin, ${Y}       ${i > 11 ? '2.541,00' : '2.371,00'}\nBredbånd og TV  ${MM}. termin, ${Y}       449,00\nParkering  ${MM}. termin, ${Y}       300,00`);
+    giro(d(18), 'Tibber Norge AS', '98760033333', ore([1490, 1380, 1120, 790, 520, 390, 360, 410, 560, 830, 1150, 1420][MM - 1] * mel(.9, 1.12)), 'Tibber strøm'); if (MM % 3 === 2) giro(d(20), 'Bergen Kommune', '98760044444', 1864, 'Kommunale avgifter');
+    giro(d(16), 'DNB Bilfinans', '98760055555', 2790, 'DNB Bilfinans billån'); giro(d(3), 'Gjensidige Forsikring', '98760066666', i > 13 ? 929 : 862, 'Bilforsikring'); giro(d(3), 'Storebrand Innbo', '98760067676', 214, 'Innboforsikring', { cat: 'bolig/forsikring' }); giro(d(25), 'Statens Lånekasse for Utdannin', '98760077777', 1465, `Terminbeløp ${dm(d(25)).slice(3)}`);
+    giro(d(21), 'Talkmore', '98760088888', 329); giro(d(8), 'SATS Bergen', '98760099999', 549, 'SATS medlemskap'); nett(d(5), 'Netflix.com', i > 15 ? 149 : 129); nett(d(9), 'Spotify', 139); nett(d(22), 'iCloud', 39); if (i < 13) nett(d(14), 'Viaplay', 179); if (i > 16) nett(d(6), 'Disney Plus', 109); if (MM === 9) nett(d(17), 'Microsoft 365', 1099); giro(d(26), 'NORDNET BANK', '98760012121', i > 11 ? 3000 : 2500, 'Månedlig sparing');
+    // Hverdagen
+    for (let x = hel(1, 3); x <= 31; x += hel(2, 4)) if (`${m}-${String(x).padStart(2, '0')}` <= d(31)) handle(d(x), hel(4, 13), i);
+    for (let k = hel(2, 4); k--;) { const [n, o, a, b] = velg(UTE), dag = d(hel(2, 28)), sum = Math.round(mel(a, b)); kort(dag, n, 'BRYGGEN 11', sum); if (sum > 380 && r() < .6) { const del = Math.round(sum / 2); vipps(pluss(dag, 1), velg(VENN), del, o); } }
+    for (let k = hel(3, 6); k--;) { const [n, a, b] = velg(KAFE); kort(d(hel(1, 28)), n, 'OLAV KYRRES', Math.round(mel(a, b))); } if (r() < .7) kort(d(hel(8, 27)), 'VINMONOPOLET', 'VALKENDORFS', ni(mel(190, 520))); if (r() < .5) kort(d(hel(5, 27)), 'STASJONEN PUB', 'ØVRE OLE BU', Math.round(mel(140, 420)));
+    for (let k = hel(2, 3); k--;) kort(d(hel(1, 28)), velg(['CIRCLE K DANMAR', 'RECHARGE', 'UNO-X LAGUNEN']), 'DANMARKS PL', Math.round(mel(120, 420))); giro(d(23), 'Ferde AS', '98760013131', Math.round(mel(140, 380)), 'Passeringer'); for (let k = hel(0, 3); k--;) kort(d(hel(1, 28)), 'EASYPARK', 'STOCKHOLM', Math.round(mel(25, 95))); for (let k = hel(0, 2); k--;) kort(d(hel(1, 28)), velg(['RYDE', 'SKYSS KAFE'].slice(0, 1)), 'BERGEN', Math.round(mel(28, 74)));
+    for (let k = hel(1, 3); k--;) { const [n, a, b] = velg([['H&M 114', 199, 749], ['ZALANDO', 399, 1299], ['CLAS OHLSON', 89, 499], ['XXL SPORT', 199, 999], ['KID INTERIØR', 149, 699], ['ELKJØP LAGUNEN', 199, 1490], ['NORMAL', 49, 199], ['EUROPRIS', 79, 349]]); kort(d(hel(2, 27)), n, 'LAGUNEN', ni(mel(a, b))); }
+    if (r() < .55) kort(d(hel(3, 27)), velg(['APOTEK 1', 'VITUSAPOTEK']), 'NESTTUN', Math.round(mel(69, 320))); if (i % 2 === 0) kort(d(17), 'CUTTERS LAGUNEN', 'LAGUNEN', 449); if (r() < .6) kort(d(hel(3, 27)), velg(['ODEON KINO', 'KINO KONSERTPAL']), 'NEUMANNSGT', velg([155, 310, 340])); if (r() < .5) nett(d(hel(3, 27)), velg(['PlayStation Network', 'STEAM PURCHASE']), velg([99, 199, 349, 599])); if (r() < .35) nett(d(hel(3, 27)), 'Norsk Tipping', velg([50, 100, 150]));
+    // Årets faste hendelser
+    if (MM === 2) kort(d(13), 'INTERFLORA', 'TORGALLM', 449, { cat: 'gaver/valentin' }); if (MM === 2) kort(d(8), 'MESTERGRØNN', 'LAGUNEN', 299, { cat: 'gaver/mors' }); if (MM === 5) vipps(d(9), 'Ida Solheim', -800, 'Konfirmasjon, gratulerer!'); if (MM === 8) vipps(d(15), 'Marte og Ola', -1500, 'Bryllup, gratulerer!'); if ([3, 6, 10].includes(MM)) kort(d(11), velg(['KREMMERHUSET', 'EXTRA LEKER', 'KITCHN LAGUNEN']), 'LAGUNEN', ni(mel(249, 599)), { cat: 'gaver/bursdag', memo: 'Bursdagsgave' });
+    if (MM === 12) for (const [n, b, x] of [['KITCHN LAGUNEN', 899, 'Til mamma'], ['XXL SPORT', 749, 'Til pappa'], ['EXTRA LEKER', 449, 'Til nevøen'], ['NORLI BOKHANDEL', 379, 'Bøker']]) kort(d(hel(5, 20)), n, 'LAGUNEN', b, { cat: 'gaver/jul', memo: x });
+    if (MM === 6) inn(d(24), 'SKATTEETATEN', 5870, 'Skatteoppgjør'); if (MM === 7) { nett(d(4), 'Norwegian Air Shuttle', 3680); nett(d(11), 'Airbnb', 6240, { oneoff: true, memo: 'Sommerferie' }); vipps(d(14), 'Emma Dahl', 3120, 'Airbnb'); kort(d(16), 'RESTAURANT PLAZ', 'BARCELONA', 684); } if (MM === 10) giro(d(14), 'Vianor Dekk', '98760014141', 1290, 'Dekkskift og hjulhotell'); if (MM === 4) kort(d(14), 'TANNLEGE FJELL', 'STRANDGATEN', 1240); if (MM === 9) vipps(d(19), 'Tante Berit', 1000, 'Gratulerer med dagen!', { cat: 'inntekt/gave' });
+    if (MM === 3) kort(d(12), 'OBS BYGG', 'LAGUNEN', 638); if (MM === 4) kort(d(22), 'MEKONOMEN', 'MINDEMYREN', 1890, { memo: 'Service' }); if (MM % 4 === 1) kort(d(18), 'VY', 'STRØMGATEN', 389); if (MM === 11) legg({ date: d(25), desc: 'Omkostninger', type: 'Omkostning', sub: 'Omkostninger', fromAcc: KONTO, sender: NAVN, amount: -320, msg: 'Årspris kort' }); if (MM === 8) giro(d(28), 'Universitetet i Bergen', '98760015151', 1450, 'Kveldskurs', { cat: 'utdanning/annet' }); if (MM === 5) inn(d(22), 'HELFO', 412, ''); if (MM === 4) inn(d(7), 'KUNDEUTBYTTE SPAREBANKEN', 1840, '', { cat: 'inntekt/annet' }); if (i > 4) nett(d(11), 'VG+', 69); if (MM === 10) kort(d(24), 'INTERFLORA', 'TORGALLM', 389);
+    if (i === 6) kort(d(21), 'BOHUS LAGUNEN', 'LAGUNEN', 14990, { oneoff: true, memo: 'Ny sofa' }); if (i === 11) kort(d(9), 'ELKJØP LAGUNEN', 'LAGUNEN', 8490, { oneoff: true, memo: 'Vaskemaskin' });
+  }
+  // Ting som nettopp har skjedd, så forsiden og gjennomgangen har noe å vise uansett dato
+  fro = 77; const f = n => pluss(SLUTT, -n); nett(f(9), 'HBO Max', 129); kort(f(4), 'LILLE HANDEL', 'MARKEN 7', 318); kort(f(12), 'VERKSTED OG LEV', 'DAMSGÅRDSV', 189); kort(f(7), 'PEPPES PIZZA', 'OLE BULLS', 642); vipps(f(6), 'Jonas Berg', 214, 'pizza'); vipps(f(6), 'Sara Holm', 214, 'pizza'); kort(f(10), 'ODEON KINO', 'NEUMANNSGT', 340); vipps(f(9), 'Nora Strand', 170, 'kino'); kort(f(16), 'INTERSPORT', 'LAGUNEN', 6490); kort(f(20), 'ZALANDO', 'BERLIN', 1398); { const g = kort(f(13), 'ZALANDO', 'BERLIN', 1); if (g) Object.assign(g, { amount: 599, fromAcc: '', toAcc: KONTO }); } kort(f(3), 'EGON BYPARKEN', 'BYPARKEN', 1184); vipps(f(2), 'Emma Dahl', 592, 'middag');
+  R.sort((a, b) => a.date.localeCompare(b.date));
+  // Settes sammen av de samme funksjonene som leser bankens egne filer
+  S = { ...blank(), owner: NAVN, coverage: [[START, SLUTT]], lastImport: new Date().toISOString(), lastBackup: new Date(Date.now() - 6 * 864e5).toISOString(), csvTo: SLUTT, gaveV: 1, budgets: { bolig: 18500, mat: 7500, transport: 5500, abonnement: 900, shopping: 2500, fritid: 1500, helse: 1000, gaver: 1000, finans: 1500 } }; resetCaches();
+  const sum = ore(R.reduce((a, t) => a + t.amount, 0)), saldo = 38462.15; S.tx = reconcile([], [], R, { from: START, to: SLUTT, account: KONTO }).added; const paa = new Map(S.tx.map(t => [t.sig + t.amount, t])); for (const [t, x] of etter) { const y = paa.get(txSig(t) + t.amount); if (y) Object.assign(y, x); }
+  S.pending = [{ date: IDAG, desc: 'KIWI 512 TORGET', amount: -214.7 }, { date: SLUTT, desc: 'Ryde', amount: -46 }]; S.control = { from: START, to: SLUTT, open: ore(saldo - sum), close: saldo, pending: 0, account: KONTO }; S.payslips = slip;
+  const nk = n => S.tx.find(t => t.desc.toUpperCase().includes(n))?.key; const avt = (n, o) => { const k = nk(n); if (k) S.deals[k] = o; };
+  avt('SATS', { status: 'active', name: 'SATS', group: 'annet', every: 1, note: 'Kan sies opp med én måneds varsel', link: '' }); avt('VIAPLAY', { status: 'ended', endedAt: `${addMonths(M0, 12)}-28`, name: 'Viaplay', group: 'abo', every: 1, note: '', link: '' }); avt('MICROSOFT', { status: 'active', name: 'Microsoft 365', group: 'abo', every: 12, note: 'Deles med familien', link: '' });
+  S.deals['demo-reise'] = { manual: true, status: 'active', name: 'Reiseforsikring', group: 'fors', price: 1190, every: 12, note: 'Gjelder hele verden', link: '', start: `${addMonths(M1, -5)}-10` };
+  { const k = nk('STASJONEN PUB'); if (k) S.rules[k] = 'mat/bar'; } kvImport({ app: 'budsjett-kvitteringer', kilde: 'trumf', kvitteringer: [] }, true); for (const q of ['trumf', 'rema', 'coop']) kvImport({ app: 'budsjett-kvitteringer', kilde: q, kvitteringer: kv.filter(x => x.kilde === q) }, true);
+  S.trash = [{ ...S.tx[40], id: 'demo-slettet', why: 'Dobbel', deletedAt: new Date(Date.now() - 9 * 864e5).toISOString() }]; resetCaches();
+  // Eldre tilbakebetalinger er alt bekreftet, de ferske ligger til gjennomgang
+  const sett = []; for (const t of S.tx) { const p = t.date < f(30) && matchOf(t)?.purchaseId; if (p) sett.push([t, p, catOf(txById(p))]); } for (const [t, p, c] of sett) { t.link = p; t.cat = c; } for (const t of S.tx) if (t.date < f(30) && t.amount < -3900 && !t.oneoff) t.seenBig = true; resetCaches();
+  // Formue
+  const it = (id, kind, name, value, updated, x = {}) => ({ id, kind, name, value, updated, rate: null, noAmort: false, history: [{ date: START, value: ore(value * .95) }, { date: updated, value }], ...x }), nylig = pluss(SLUTT, -18);
+  S.wealth = { items: [it('d1', 'bolig', 'Leilighet', 3450000, nylig), it('d2', 'bil', 'Volkswagen ID.3', 231000, nylig, { dep: 14, floor: 60000 }), it('d3', 'boliglan', 'Boliglån', laan0, pluss(START, -1), { rate: 4.89, years: 28, history: [{ date: START, value: laan0 }] }), it('d4', 'billan', 'Billån', bil0, pluss(START, -1), { rate: 6.45, years: 6, history: [{ date: START, value: bil0 }] }), it('d5', 'studielan', 'Studielån', stu0, pluss(START, -1), { rate: 4.7, years: 17, history: [{ date: START, value: stu0 }] }), it('d6', 'fond', 'Global indeksfond', 187400, nylig), it('d7', 'fond', 'Aksjesparekonto', 46200, nylig), it('d8', 'konto', 'Bufferkonto', 92000, nylig)], snaps: [] };
+  setAccountBalance(KONTO, { date: SLUTT, amount: saldo }); const bk = S.wealth.items.find(x => x.auto); if (bk) { bk.name = 'Brukskonto'; bk.history = [{ date: START, value: 24100 }, { date: SLUTT, value: saldo }]; }
+  { const T = wealthTotals(); S.wealth.snaps = []; fro = 9; for (let i = 0; i < 19; i++) { const a = (18 - i) / 18, dato = i === 18 ? null : monthEnd(addMonths(M0, i)); if (!dato || dato >= SLUTT) continue; const assets = ore(T.assets - a * 214000 + (i % 5 - 2) * 3100 + mel(-3500, 3500)), debts = ore(T.debts + a * 104000); S.wealth.snaps.push({ date: dato, assets, debts, net: ore(assets - debts) }); } snapWealth(); }
+  // Utseendet følger med: tema, sveip, sedler og rådgiver, og logoer for butikker som finnes i demoen
+  const es = ekte.settings || {}; for (const k of ['theme', 'swipeBack', 'tvMute']) if (es[k] != null) S.settings[k] = es[k]; S.settings.avgN = 6; for (const k of ['notes', 'adviser', 'voices']) if (ekte[k]) S[k] = ekte[k];
+  if (ekte.logos && ekte.imgs) { S.logoV = 2; S.logos = {}; S.imgs = {}; const med = new Set(['bred-trumf', 'bred-coop', 'bred-rema', 'klubb-trumf', 'klubb-coop', 'klubb-rema', 'vipps']); resetCaches(); for (const t of S.tx) { const b = brandOf(t); if (!b.person && t.amount < 0 && baseCat(t) !== 'bolig/laan') { med.add(b.id); med.add('x:' + shopKey(t)); } } for (const k of med) { const l = ekte.logos[k]; if (l && (l === '-' || ekte.imgs[l])) { S.logos[k] = l; if (l !== '-') S.imgs[l] = ekte.imgs[l]; } } }
+  resetCaches(); const naa = new Date().toISOString();
+  bank = { url: 'https://demo.invalid', kode: '', klar: true, okt: 'demo', konto: 0, kontoer: [{ navn: 'Brukskonto', slutt: '8903' }], sist: naa, til: new Date(Date.now() + 158 * 864e5).toISOString(), rapport: null };
+  klubb = { trumf: { paa: true, sist: naa } };
 }
 
 // ===== Formue: utvikling, sammensetning og små målere =====
@@ -5099,7 +5205,7 @@ function saveCat(cat) {
 }
 
 // ===== Import / eksport =====
-async function importFiles(files) {
+async function importFiles(files) { if (DEMO) return demoNei();
   const kvitt = files.filter(f => /\.json$/i.test(f.name)); if (kvitt.length) { await kvFil(kvitt); files = files.filter(f => !kvitt.includes(f)); if (!files.length) return; }
   const varefil = []; for (const f of files) if (/\.zip$/i.test(f.name) || csvErKvitt(csvTabell(await lesTekst(f)))) varefil.push(f); if (varefil.length) { await kvFil(varefil); files = files.filter(f => !varefil.includes(f)); if (!files.length) return; }
   const items = [];
@@ -5148,8 +5254,8 @@ async function importTexts(items) {
   else toast('Import ferdig', true);
 }
 // Kopien fra før siste import ligger på telefonen, så importen kan angres også etter at appen har vært lukket
-function keepPrev(json) { try { const o = JSON.parse(json); for (const k of ['imgs', 'notes', 'adviser', 'voices', 'kvitt', 'vareGr']) delete o[k]; json = JSON.stringify(o); } catch (e) {} try { localStorage.setItem(LS + '.prev', JSON.stringify({ at: new Date().toISOString(), json })); } catch (e) { try { localStorage.removeItem(LS + '.prev'); } catch (e2) {} } }
-function prevImport() { try { return JSON.parse(localStorage.getItem(LS + '.prev')); } catch (e) { return null; } }
+function keepPrev(json) { if (DEMO) return; try { const o = JSON.parse(json); for (const k of ['imgs', 'notes', 'adviser', 'voices', 'kvitt', 'vareGr']) delete o[k]; json = JSON.stringify(o); } catch (e) {} try { localStorage.setItem(LS + '.prev', JSON.stringify({ at: new Date().toISOString(), json })); } catch (e) { try { localStorage.removeItem(LS + '.prev'); } catch (e2) {} } }
+function prevImport() { if (DEMO) return null; try { return JSON.parse(localStorage.getItem(LS + '.prev')); } catch (e) { return null; } }
 // Dager mellom to filer som ingen av dem dekker
 function coverageGaps() {
   const c = S.coverage || [], out = [];
@@ -5164,7 +5270,7 @@ function bankCheck() {
   return { ok: Math.abs(diff) < .015, diff, from: c.from, to: c.to };
 }
 function checkLine(ck) { return ck.ok ? `<p class="okline">${ICO.ok}Stemmer med saldoen i banken</p>` : `<p class="okline bad">${ICO.warn}${kr(Math.abs(ck.diff))} avvik fra saldoen i banken</p>`; }
-async function exportBackup() {
+async function exportBackup() { if (DEMO) return demoNei();
   S.lastBackup = new Date().toISOString();
   const data = JSON.stringify({ app: 'budsjett', version: 1, exported: new Date().toISOString(), ...S });
   const name = `budsjett-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -5177,7 +5283,7 @@ async function exportBackup() {
   document.body.appendChild(a); a.click(); a.remove();
   S.lastBackup = new Date().toISOString(); save(); render();
 }
-async function restoreBackup(f) {
+async function restoreBackup(f) { if (DEMO) return demoNei();
   try {
     const s = JSON.parse(await f.text());
     if (!Array.isArray(s.tx)) throw new Error('Filen er ikke en sikkerhetskopi fra denne appen.');
@@ -5433,6 +5539,7 @@ function applyThemeColor() {
   if (inApp) glidFarge(document.getElementById('themeColor').getAttribute('content'), dark);
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThemeColor);
+if (DEMO) { let ekte = {}; try { ekte = JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) {} demoData(ekte); }
 if (S.settings.theme) document.documentElement.dataset.theme = S.settings.theme;
 gaveFlytt(); resetCaches();
 const bankTilbake = bankReturn();
