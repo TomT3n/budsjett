@@ -570,6 +570,7 @@ body.onboard{background:#F4B72E; padding:0; overflow:hidden} body.onboard nav.ta
 .kblogo{width:126px} .kblogo img{transition:opacity .15s; max-width:none; max-height:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kblogo:not(.tekst){box-sizing:border-box; width:146px; max-width:146px; height:56px; padding:0; justify-content:center}}
 :root[data-theme="dark"] .kblogo:not(.tekst){box-sizing:border-box; width:146px; max-width:146px; height:56px; padding:0; justify-content:center}
+.draned{position:fixed; z-index:15; left:50%; top:0; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; background:var(--surface); color:var(--muted); box-shadow:0 4px 18px rgba(0,0,0,.22); opacity:0; pointer-events:none; transform:translate(-50%,-50px)} .draned .ic{width:22px; height:22px} .draned.klar{color:var(--accent)} .draned.slipp{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s} .draned.gar .ic{animation:draned .8s linear infinite} @keyframes draned{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -1110,7 +1111,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.prove', LS_EKTE = 'budsjett.v1', inApp = typeof BudsjettApp === 'object', IKKE_KOPI = inApp ? [] : ['notes', 'adviser', 'voices']; // prøven har sin egen kopi
-const APP_VERSION = 'Prøve 7 (2026-12-25h)';
+const APP_VERSION = 'Prøve 8 (2026-12-25h)';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1456,8 +1457,8 @@ function viewSettings() {
       <label class="setrow">Ta med engangsposter i snittet<input type="checkbox" class="sw" data-setting="oneoffInAvg" ${S.settings.oneoffInAvg ? 'checked' : ''}></label>
     </div>
     <ul class="acts">${go('klubb', 'Tilkoblinger', bankErr || Object.values(klubb).some(x => x.ut || x.feil) ? '<span class="w">Sjekk</span>' : `${Object.values(klubb).filter(x => x.paa).length + (bank.okt ? 1 : 0) || 'Ingen'} tilkoblet`)}${go('kopi', 'Sikkerhetskopi', S.lastBackup ? `<span class="${old ? 'w' : ''}">${ago(bAge)}</span>` : old ? '<span class="w">Aldri tatt</span>' : '')}${go('oppsett', 'Oppsett')}${go('slettet', 'Slettede transaksjoner', (S.trash || []).length || '')}</ul>
-    <ul class="acts">${go('hjelp', 'Slik regner appen')}</ul>
-    <p class="muted small" style="text-align:center;margin-top:16px">Versjon ${APP_VERSION}</p>`;
+    <ul class="acts">${go('hjelp', 'Slik regner appen')}<li><button class="go" data-versjon>Versjon<span class="v">${APP_VERSION.replace(/ \(.*/, '')}</span></button></li></ul>
+`;
 }
 const none = t => `<p class="muted" style="margin:24px 2px">${t}</p>`;
 function looseNames() { const sk = new Map(S.tx.map(t => [exactKey(t), shopKey(t)])); return Object.entries(S.namesExact || {}).filter(([k, v]) => (S.nameShop || {})[sk.get(k)] !== v); }
@@ -2631,7 +2632,7 @@ function doneSheet() { if (ui.review) { render(); return nextReview(); } closeSh
 function emptyState() {
   return `<div class="empty"><h2>Ingen transaksjoner ennå</h2>
     <p class="muted">Last ned kontoutskriften som CSV fra nettbanken og importer den her. Alt lagres bare på denne enheten.</p>
-    <div class="stack" style="max-width:320px;margin:0 auto">${inApp ? '<label class="btn primary block" for="fileBackup">Hent sikkerhetskopi</label>' : ''}<label class="btn ${inApp ? '' : 'primary'} block" for="fileCsv">Velg CSV-fil</label><button class="btn block" data-paste>Lim inn tekst i stedet</button>${S.imgs && Object.keys(S.imgs).length || S.adviser || Object.keys(S.nameShop || {}).length ? '<p class="okline" style="justify-content:center">Oppsettet er lagt inn</p>' : '<label class="btn block" for="fileSetup">Hent oppsettfil</label>'}</div></div>`;
+    <div class="stack" style="max-width:320px;margin:0 auto">${inApp ? '<label class="btn primary block" for="fileBackup">Hent sikkerhetskopi</label>' : ''}<label class="btn ${inApp ? '' : 'primary'} block" for="fileCsv">Velg CSV-fil</label><button class="btn block" data-bank>Koble til banken</button><button class="btn block" data-paste>Lim inn tekst i stedet</button>${S.imgs && Object.keys(S.imgs).length || S.adviser || Object.keys(S.nameShop || {}).length ? '<p class="okline" style="justify-content:center">Oppsettet er lagt inn</p>' : '<label class="btn block" for="fileSetup">Hent oppsettfil</label>'}</div></div>`;
 }
 
 function viewHome() {
@@ -3851,7 +3852,8 @@ function bankSave() { try { localStorage.setItem(BLS, JSON.stringify(bank)); } c
 let bankBusy = false, bankErr = '';
 const klokke = iso => new Date(iso).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
 function bankWhen() { if (!bank.sist) return ''; const d = daysSince(new Date(bank.sist).toDateString()); return d <= 0 ? klokke(bank.sist) : `${shortDate(bank.sist.slice(0, 10))} ${klokke(bank.sist)}`; }
-function bankPill() { return `<button class="asofpill ${bankErr || !bank.okt ? 'old' : ''}" data-bank>${svg('M20 11a8 8 0 1 0-2.300 5.700M20 5v6h-6')}${inApp ? '' : 'Prøve · '}${bankBusy ? 'Henter …' : !bank.okt ? 'Koble til banken' : bankErr ? 'Ikke oppdatert' : bank.sist ? 'Oppdatert ' + bankWhen() : 'Hent fra banken'}</button>`; }
+// Uten bankkobling viser knappen hvor ferske CSV-dataene er, og fører til siden der begge deler ligger
+function bankPill() { const til = dataSpan().to; return `<button class="asofpill ${bankErr && bank.okt ? 'old' : ''}" ${bank.okt ? 'data-bank' : 'data-tab="klubb"'}>${svg('M20 11a8 8 0 1 0-2.300 5.700M20 5v6h-6')}${inApp ? '' : 'Prøve · '}${bankBusy ? 'Henter …' : !bank.okt ? (til ? `Data til ${shortDate(til)}` : 'Hent data') : bankErr ? 'Ikke oppdatert' : bank.sist ? 'Oppdatert ' + bankWhen() : 'Hent fra banken'}</button>`; }
 
 async function bankKall(sti, data = {}) {
   let r;
@@ -4428,6 +4430,7 @@ function viewKlubb() {
   const knapp = (a, t) => `<button class="kobk" ${a}>${t}</button>`, merke = t => `<span class="kobs">${t}</span>`, paaT = '<i></i>Tilkoblet';
   const bankU = bankErr ? `<span class="w">${esc(bankErr)}</span>` : bank.okt && bank.sist ? `Oppdatert ${bankWhen()}${bank.til ? ` · tilgang til ${shortDate(bank.til.slice(0, 10))} ${bank.til.slice(0, 4)}` : ''}` : '';
   return `<div class="section-head" style="margin-top:8px"><h2>Bank</h2></div><ul class="kobs-l">${kobling('data-bank', 'bank', 'Din bank', !!bank.okt, bank.okt ? merke(paaT) : knapp('data-bank', 'Koble til'), bankU)}</ul>
+  <ul class="acts"><li><button class="go" data-tab="data"><span>Importer CSV-fil</span><span class="v">${S.csvTo || S.lastImport ? `Til ${shortDate(S.csvTo || S.lastImport.slice(0, 10))}` : ''}</span></button></li></ul>
   <div class="section"><div class="section-head"><h2>Kundeklubber</h2></div><ul class="kobs-l">${Object.keys(KLUBBER).map(k => {
     const x = klubb[k], g = klubbGar[k], D = dekning(k), K = KLUBBER[k];
     const h = g ? merke(g.av ? `Henter ${g.n} av ${g.av}` : 'Henter …') : !K.klar ? merke('Ikke mulig ennå') : x?.ut ? knapp(`data-klkoble="${k}"`, 'Logg inn på nytt') : x?.paa ? merke(paaT) : inApp ? knapp(`data-klkoble="${k}"`, 'Koble til') : knapp(`data-klubb="${k}"`, 'Legg til fil');
@@ -4558,6 +4561,43 @@ const nettoUt = (t, idx = refundIndex_) => Math.max(0, -t.amount - (idx.get(t.id
 const logoForhold = new Map();
 function logoStil(src) { const f = logoForhold.get(src); if (!f) return 'opacity:0'; let b = Math.sqrt(3700 * f); b = Math.min(126, b); if (b / f > 40) b = 40 * f; return `width:${b.toFixed(0)}px;height:${(b / f).toFixed(0)}px`; }
 document.addEventListener('load', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.closest?.('.kblogo') || !i.naturalWidth) return; const src = i.getAttribute('src'); if (!logoForhold.has(src)) { logoForhold.set(src, i.naturalWidth / i.naturalHeight); i.style.cssText = logoStil(src); } }, true);
+
+// ===== Oppdatering =====
+// Nettsiden kan ligge i telefonens mellomlager i ti minutter. Her spørres det alltid forbi det
+let versjonSjekk = 0;
+async function nyVersjon() {
+  versjonSjekk = Date.now(); let tekst; try { const r = await fetch('./prove.html', { cache: 'reload', referrerPolicy: 'no-referrer' }); if (!r.ok) return false; tekst = await r.text(); } catch (e) { return false; }
+  const v = tekst.match(/const APP_VERSION = '([^']+)'/)?.[1]; if (!v || v === APP_VERSION) return false;
+  try { if (sessionStorage.getItem('budsjett.ny') === v) return false; sessionStorage.setItem('budsjett.ny', v); } catch (e) { return false; } // prøver én gang per versjon, så den aldri går i ring
+  save(); location.reload(); return true;
+}
+function ledig() { return !ui.sheet && ui.tab !== 'tavle' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ''); }
+function versjonAuto() { if (location.protocol === 'https:' && ledig() && Date.now() - versjonSjekk > 5 * 6e4) nyVersjon(); }
+let oppdaterer = false;
+async function oppdaterAlt() {
+  if (oppdaterer) return; oppdaterer = true;
+  try {
+    if (await nyVersjon()) return; const nylig = iso => iso && Date.now() - Date.parse(iso) < 2 * 6e4;
+    if (bank.okt && bank.konto != null && !nylig(bank.sist)) await bankHent(true); if (bankErr) return toast(bankErr);
+    if (inApp) for (const k in KLUBBER) if (klubb[k]?.paa && !klubb[k].ut && !nylig(klubb[k].sist)) klubbHent(k);
+    if (!document.getElementById('toast').classList.contains('show')) toast('Alt er oppdatert');
+  } finally { oppdaterer = false; }
+}
+// Dra ned fra toppen for å oppdatere. I nettleseren finnes det fra før, i Android-appen lages det her
+(function draNed() {
+  if (!inApp) return; const el = document.createElement('div'); el.className = 'draned'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = svg('M20 11a8 8 0 1 0-2.300 5.700M20 5v6h-6'); document.body.appendChild(el);
+  let g = null; const sett = (y, r, o) => { el.style.transform = `translate(-50%,${y}px) rotate(${r}deg)`; el.style.opacity = o; };
+  document.addEventListener('touchstart', e => { g = null; if (e.touches.length > 1 || scrollY > 0 || !ledig() || oppdaterer || e.target.closest('.wgraf,.chips,.strip')) return; g = { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false, d: 0 }; }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!g) return; const dy = e.touches[0].clientY - g.y, dx = Math.abs(e.touches[0].clientX - g.x);
+    if (!g.on) { if (dx > 12 && dx > dy || dy < -6 || scrollY > 0) { g = null; return; } if (dy < 14) return; g.on = true; el.classList.remove('slipp'); }
+    g.d = Math.max(0, dy - 14); const y = 110 * (1 - Math.exp(-g.d / 130)); sett(y - 50, g.d * 1.6, Math.min(1, g.d / 60)); el.classList.toggle('klar', g.d > 90);
+  }, { passive: true });
+  const slutt = async () => { if (!g) return; const kjor = g.on && g.d > 90; g = null; el.classList.add('slipp'); if (!kjor) return sett(-50, 0, 0); sett(22, 0, 1); el.classList.add('gar'); await Promise.all([oppdaterAlt(), new Promise(r => setTimeout(r, 650))]); el.classList.remove('gar', 'klar'); sett(-50, 0, 0); };
+  document.addEventListener('touchend', slutt); document.addEventListener('touchcancel', () => { if (g) { g = null; el.classList.add('slipp'); sett(-50, 0, 0); } });
+})();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) versjonAuto(); });
+document.addEventListener('click', async e => { const b = e.target.closest('[data-versjon]'); if (!b || b.disabled) return; b.disabled = true; const v = b.querySelector('.v'), t = v.textContent; v.textContent = 'Sjekker …'; if (await nyVersjon()) return; b.disabled = false; v.textContent = t; toast(navigator.onLine === false ? 'Du er ikke på nett' : 'Du har nyeste versjon'); });
 
 function restoreNavOnLoad() {
   const h = history.state;
@@ -4958,7 +4998,8 @@ render();
 // ===== PWA: offline og varig lagring =====
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
-if (bankTilApp) tilAppArk(); else if (bankTilbake || !bank.okt && !(inApp && !S.tx.length)) openBank();
+if (bankTilApp) tilAppArk(); else if (bankTilbake) openBank();
+if (!bankTilApp && !bankTilbake) versjonAuto();
 klubbAuto();
 if (bank.okt && bank.konto != null && (!bank.sist || Date.now() - Date.parse(bank.sist) > 36e5)) bankHent(!bankTilbake);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && bank.okt && bank.konto != null && bank.sist && Date.now() - Date.parse(bank.sist) > 36e5) bankHent(true); });
