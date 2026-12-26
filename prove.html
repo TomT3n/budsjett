@@ -577,6 +577,8 @@ body.onboard{background:#F4B72E; padding:0; overflow:hidden} body.onboard nav.ta
 .ftopp{padding:16px} .ftopp .mstor{margin:2px 0 12px} .ftopp .wst{margin:0 0 10px}
 .pfor{height:14px; margin:0 0 12px} .section-head h2 .matdot{vertical-align:.08em}
 .hub,.seg2{position:relative} .gli{position:absolute; z-index:0} .glir button{position:relative; z-index:1} .glir button[aria-selected="true"]{background:none!important}
+.gammel{position:fixed; inset:0; overflow:hidden; pointer-events:none} .gammel.lagover{z-index:6} .gammel.lagunder{z-index:0} .gammel main{will-change:transform,opacity}
+html.skifter{overflow-x:hidden} .gammel.lagover>main{background:none} main.nyside{position:relative; z-index:1; min-height:100vh; background:var(--bg); box-shadow:-14px 0 34px rgba(0,0,0,.18)} .nyside~.gammel.lagover>main{background:var(--bg); box-shadow:-14px 0 34px rgba(0,0,0,.18)}
 </style>
 </head>
 <body>
@@ -1117,7 +1119,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { matchRefunds,
 <script>
 // ===== Tilstand og lagring (lokalt i nettleseren/telefonen) =====
 const LS = 'budsjett.prove', LS_EKTE = 'budsjett.v1', inApp = typeof BudsjettApp === 'object', IKKE_KOPI = inApp ? [] : ['notes', 'adviser', 'voices']; // prøven har sin egen kopi
-const APP_VERSION = 'Prøve 9 (2026-12-25h)';
+const APP_VERSION = 'Prøve 10 (2026-12-25h)';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1338,24 +1340,11 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)'), EASE = 'cubic-bezie
 const ORDER = ['hjem', 'oversikt', 'oversikt:avg', 'inntekt', 'avtaler', 'budsjett', 'tx', 'mat', 'matg', 'matt', 'formue'];
 let lastView = null;
 function viewKey() { return { v: ui.tab === 'oversikt' && ui.mode === 'avg' ? 'oversikt:avg' : ui.tab, d: [ui.drill, ui.avgDrill, ui.cat].filter(Boolean).join('|'), p: ui.tab === 'budsjett' ? ui.budPeriod || '' : ui.tab === 'inntekt' ? ui.incYear || ui.incPeriod || '' : ui.tab === 'tx' || /^mat|klubb/.test(ui.tab) ? '' : ui.period || '', k: ui.kind + (ui.bkMonth || '') }; }
-function moveIn() {
-  const a = lastView, b = lastView = viewKey(); if (!a || calm.matches || !document.body.animate) return;
-  let x = 0, fresh = false; const back = nav.restoring || nav.expectPop;
-  if (a.v !== b.v) { const i = ORDER.indexOf(a.v), j = ORDER.indexOf(b.v); x = back ? -1 : i >= 0 && j >= 0 ? Math.sign(j - i) : 1; fresh = true; }
-  else if (a.d !== b.d) { x = back || b.d.length < a.d.length ? -1 : 1; fresh = true; }
-  else if (a.p !== b.p) x = b.p > a.p ? 1 : -1;
-  else if (a.k === b.k) return;
-  const app = document.getElementById('app'), H = innerHeight, els = movers().filter(e => fresh || swipeFrom || !e.matches('.wtopp,.period,.seg2')), px = swipeFrom ? 56 : 20; if (swipeFrom) x = swipeFrom;
-  let n = 0;
-  for (const e of els) {
-    if (n > 7 || e.getBoundingClientRect().top - (fresh ? Math.min(scrollY, 0) : 0) > H * 1.5) break;
-    e.animate([{ opacity: 0, transform: x ? `translate3d(${x * px}px,0,0)` : 'translate3d(0,8px,0)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: Math.min(n++, 5) * 18, easing: EASE, fill: 'backwards' });
-  }
-  if (x) {
-    for (const e of [...app.querySelectorAll('.buckets .bar i,.meter i,.budget-row .bar i')].slice(0, 16)) { e.style.transformOrigin = 'left'; e.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 520, delay: 90, easing: EASE, fill: 'backwards' }); }
-    // Donuten: alle delene vokser samtidig fra toppen og rundt, så de henger sammen hele veien
-    for (const c of app.querySelectorAll('.donut .seg')) c.animate([{ strokeDasharray: '0 ' + c.getAttribute('stroke-dasharray').split(' ')[1], strokeDashoffset: 0 }, { strokeDasharray: c.getAttribute('stroke-dasharray'), strokeDashoffset: c.getAttribute('stroke-dashoffset') }], { duration: 750, delay: 90, easing: 'cubic-bezier(.35,.1,.15,1)', fill: 'backwards' });
-  }
+function moveIn(skiftet) {
+  const a = lastView, b = lastView = viewKey(); if (!a || skiftet || calm.matches || !document.body.animate) return;
+  let x = 0; if (a.v !== b.v || a.d !== b.d) x = 0; else if (a.p !== b.p) { if (!swipeFrom) return; } else if (a.k === b.k) return;
+  if (swipeFrom) x = swipeFrom; let n = 0;
+  for (const e of movers()) { if (n > 7 || e.getBoundingClientRect().top > innerHeight * 1.5) break; e.animate([{ opacity: 0, transform: x ? `translate3d(${x * 56}px,0,0)` : 'translate3d(0,8px,0)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: Math.min(n++, 5) * 14, easing: EASE, fill: 'backwards' }); }
 }
 function movers() {
   if (ui.tab === 'tavle') return [];
@@ -4359,22 +4348,6 @@ function openVare(key) {
     <ul class="kv">${L.slice(0, 60).map(({ k, v }) => `<li><span>${shortDate(k.dato)} · ${esc(k.butikk)}</span><b class="num">${v.antall !== 1 ? String(v.antall).replace('.', ',') + (v.enhet === 'KG' ? ' kg · ' : ' stk · ') : ''}${fmt2(v.belop)}</b></li>`).join('')}</ul>`;
   document.getElementById('sheet').scrollTop = 0; showSheet();
 }
-// Tall teller og stolper vokser fra der de sto, så du ser hva som endret seg
-let matFor = {};
-function matLiv() {
-  if (!/^mat/.test(ui.tab)) { matFor = {}; return; }
-  const app = document.getElementById('app'), rot = [ui.tab, ui.matg, ui.matt].join('|'), gml = matFor.rot === rot ? matFor : { t: {}, b: {} }, ny = { rot, t: {}, b: {} }, still = calm.matches || !document.body.animate;
-  app.querySelectorAll('[data-vokse]').forEach((e, i) => {
-    const h = e.dataset.h != null, k = (h ? 'h' : 'b') + e.dataset.vokse, v = +(h ? e.dataset.h : e.dataset.b); ny.b[k] = v; const f = gml.b[k] ?? 0; if (still || Math.abs(v - f) < .002) return; const p = h ? 'height' : 'width', u = x => h ? x * 114 + 'px' : x * 100 + '%';
-    e.animate([{ [p]: u(f) }, { [p]: u(v) }], { duration: 520, delay: gml.rot ? 0 : Math.min(i, 14) * 16, easing: EASE, fill: 'backwards' });
-  });
-  app.querySelectorAll('[data-flytt]').forEach(e => { const k = 'x' + e.dataset.flytt, v = +e.dataset.x; ny.b[k] = v; const f = gml.b[k] ?? 0; if (!still && Math.abs(v - f) > .3) e.animate([{ left: f + '%' }, { left: v + '%' }], { duration: 620, easing: EASE }); });
-  const T = [...app.querySelectorAll('[data-tell]')].map(e => { const v = +e.dataset.v, f = gml.t[e.dataset.tell] ?? 0; ny.t[e.dataset.tell] = v; return { e, v, f, slutt: e.textContent }; }).filter(x => Math.abs(x.v - x.f) > .5 && !still);
-  matFor = ny; if (!T.length) return;
-  const vis = (x, v) => /,\d\d.kr$/.test(x.slutt) ? fmt2(v) : /kr$/.test(x.slutt) ? kr(v) : /%$/.test(x.slutt) ? Math.round(v) + ' %' : tall1(v), t0 = performance.now(), D = 480;
-  const steg = t => { const p = Math.min(1, Math.max(0, (t - t0) / D)), q = 1 - (1 - p) ** 3; let inne = false; for (const x of T) if (x.e.isConnected) { inne = true; x.e.textContent = p < 1 ? vis(x, x.f + (x.v - x.f) * q) : x.slutt; } if (p < 1 && inne) requestAnimationFrame(steg); };
-  steg(t0); requestAnimationFrame(steg);
-}
 function settFam(key, g, f) { mark(); S.vareFam = { ...(S.vareFam || {}), [key]: { g, f } }; save(); if (ui.tab === 'matt' && !matLinjer().some(x => x.f === ui.matt)) ui.matt = f; openVare(key); render(); toast(`Flyttet til ${f}`, true); }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -4512,24 +4485,16 @@ function wBalanse(T) {
 function wRing(andel, farge) { const a = Math.max(0, Math.min(1, andel)), C = 2 * Math.PI * 17; return `<svg class="wring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="none" stroke="var(--line)" stroke-width="6"/><circle class="wr" cx="22" cy="22" r="17" fill="none" stroke="${farge}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(a * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/></svg>`; }
 function wPrikker(v) { return `<span class="wpr" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<i style="--f:${Math.round(Math.max(0, Math.min(1, v - i)) * 100)}%"></i>`).join('')}</span>`; }
 // Hele grafen tegnes i ett strøk: linjen, punktet, flaten og tallet følger samme klokke
-function wTegn(app) {
-  const s = app.querySelector('[data-wsum]'), l = app.querySelector('.wlinje'); if (!s) return; const v = +s.dataset.wsum, m = app.querySelector('.wmerke'), k = app.querySelector('#wk rect'), slutt = m?.getAttribute('transform'), Le = l ? l.getTotalLength() : 0, T = l ? 1250 : 700, t0 = performance.now();
+function wTegn(app, K) {
+  const s = app.querySelector('[data-wsum]'), l = app.querySelector('.wlinje'); if (!s) return; const v = +s.dataset.wsum, m = app.querySelector('.wmerke'), k = app.querySelector('#wk rect'), slutt = m?.getAttribute('transform'), Le = l ? l.getTotalLength() : 0, T = K.D, t0 = K.start + K.del;
   const ferdig = () => { if (l) { l.removeAttribute('stroke-dasharray'); k.setAttribute('width', 340); } };
   const f = t => {
-    if (!s.isConnected) return; if (s.dataset.dra) return ferdig();
-    const p = Math.min(1, Math.max(0, (t - t0) / T)), q = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2; // rolig start og slutt
+    if (!s.isConnected || !app.contains(s)) return; if (s.dataset.dra) return ferdig();
+    const p = Math.min(1, Math.max(0, (t - t0) / T)), q = mykt(p);
     if (l) { const c = l.getPointAtLength(Le * q); l.setAttribute('stroke-dasharray', `${(Le * q).toFixed(2)} ${Le.toFixed(2)}`); m.setAttribute('transform', p < 1 ? `translate(${c.x.toFixed(2)},${c.y.toFixed(2)})` : slutt); k.setAttribute('width', (c.x + 20 * Math.max(0, (q - .96) / .04)).toFixed(2)); }
     s.textContent = kr(v * (.88 + .12 * q)); if (p < 1) requestAnimationFrame(f); else { s.textContent = kr(v); ferdig(); }
   };
-  f(t0); requestAnimationFrame(f);
-}
-let wFor = '';
-function wLiv() {
-  const nå = ui.tab === 'formue', før = wFor; wFor = ui.tab; if (!nå || før === 'formue' || calm.matches || !document.body.animate) return; const app = document.getElementById('app');
-  wTegn(app);
-  app.querySelectorAll('.wst').forEach((e, i) => e.animate([{ clipPath: 'inset(0 100% 0 0 round 9px)' }, { clipPath: 'inset(0 0 0 0 round 9px)' }], { duration: 700, delay: 150 + i * 130, easing: EASE, fill: 'backwards' }));
-  app.querySelectorAll('.wr').forEach((e, i) => { const d = e.getAttribute('stroke-dasharray'); e.animate([{ strokeDasharray: '0 ' + d.split(' ')[1] }, { strokeDasharray: d }], { duration: 700, delay: 250 + i * 90, easing: EASE, fill: 'backwards' }); });
-  app.querySelectorAll('.wpr i').forEach((e, i) => e.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: 300 + i * 55, easing: EASE, fill: 'backwards' }));
+  f(performance.now());
 }
 // Dra langs grafen for å se formuen på en dato
 (function wDra() {
@@ -4584,14 +4549,6 @@ function fasteTopp(FA, active, inc) {
     ${inc > 0 ? `<div class="wl"><span>${Math.round(sum / inc * 100)} % av inntekten</span><b class="num ${fri < 0 ? 'neg' : ''}">${kr(fri)} fritt</b></div>` : ''}</div>`;
 }
 const fPrikk = k => `<i class="matdot" style="background:${FFARGE[k]}"></i>`;
-let innFor = {};
-function innLiv() {
-  const før = innFor, s = document.querySelector('[data-innsum]'); innFor = { tab: ui.tab, sum: s ? +s.dataset.innsum : 0 }; if (calm.matches || !document.body.animate) return; const app = document.getElementById('app'), ny = før.tab !== ui.tab;
-  if (ui.tab === 'avtaler' && ny) app.querySelectorAll('.ftopp .wst').forEach(e => e.animate([{ clipPath: 'inset(0 100% 0 0 round 9px)' }, { clipPath: 'inset(0 0 0 0 round 9px)' }], { duration: 750, delay: 100, easing: EASE, fill: 'backwards' }));
-  if (ui.tab !== 'inntekt' || !s) return;
-  if (ny) app.querySelectorAll('.igraf span').forEach((e, i) => { e.style.transformOrigin = 'bottom'; e.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 560, delay: 60 + i * 28, easing: EASE, fill: 'backwards' }); });
-  const v = +s.dataset.innsum, f0 = ny ? v * .88 : før.sum, t0 = performance.now(), f = t => { if (!s.isConnected) return; const p = Math.min(1, Math.max(0, (t - t0) / 480)); s.textContent = kr(f0 + (v - f0) * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(f); }; if (Math.abs(v - f0) > 1) f(t0);
-}
 // Merket i en valgrad glir til det nye valget i stedet for å hoppe
 let gliFor = new Map();
 function gliLiv() {
@@ -4641,6 +4598,112 @@ async function oppdaterAlt() {
 })();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) versjonAuto(); });
 document.addEventListener('click', async e => { const b = e.target.closest('[data-versjon]'); if (!b || b.disabled) return; b.disabled = true; const v = b.querySelector('.v'), t = v.textContent; v.textContent = 'Sjekker …'; if (await nyVersjon()) return; b.disabled = false; v.textContent = t; toast(navigator.onLine === false ? 'Du er ikke på nett' : 'Du har nyeste versjon'); });
+
+// ===== Bevegelse: én klokke og én kurve for hele appen =====
+// Første gang en side åpnes får grafene god tid. Når du kommer tilbake eller bytter periode, går det raskere.
+const LANG = 1200, KORT = 600, SKIFT = 360, MYK = 'cubic-bezier(.65,0,.35,1)', INN = 'cubic-bezier(.25,.1,.2,1)', mykt = p => p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
+const kanBev = () => !calm.matches && !!document.body.animate;
+const forelder = v => { const t = v.split(':')[0]; return PARENT[t] || t; }, iRad = v => { const t = v.split(':')[0]; return HUB_TABS.includes(t) || HUB_TABS.includes(v); };
+
+// ---- Sidebytte: den gamle siden blir liggende til den nye er på plass ----
+let skiftNa = null;
+function skiftSlutt() { if (!skiftNa) return; const s = skiftNa; skiftNa = null; clearTimeout(s.tid); s.lag.remove(); for (const a of s.an) a.cancel(); s.app.classList.remove('nyside'); document.documentElement.classList.remove('skifter'); }
+function skiftType() {
+  const a = lastView, b = viewKey(); if (!a || !kanBev() || swipeFrom || ui.tab === 'tavle' || a.v === 'tavle' || document.hidden) return null;
+  const dyp = v => v.d ? v.d.split('|').length : 0; if (a.v === b.v && a.d === b.d) return null; const bak = nav.restoring || nav.expectPop;
+  if (forelder(a.v) !== forelder(b.v)) return { t: 'ton', x: Math.sign(ORDER.indexOf(b.v) - ORDER.indexOf(a.v)) || 1 };
+  if (a.v !== b.v && iRad(a.v) && iRad(b.v)) return { t: 'rad', x: Math.sign(ORDER.indexOf(b.v) - ORDER.indexOf(a.v)) || 1 };
+  return { t: 'dybde', x: bak || a.v === b.v && dyp(b) < dyp(a) || MAIN_TABS.includes(b.v) && a.v !== b.v ? -1 : 1 };
+}
+function skiftForbered(s) { // flytter de gamle elementene over i et eget lag, på nøyaktig samme sted
+  const app = document.getElementById('app'); if (!s || !app.firstChild) return null; skiftSlutt();
+  const r = app.getBoundingClientRect(), fast = [...app.querySelectorAll(':scope > .appbar,:scope > .hub')].map(e => [e, e.getBoundingClientRect().top]), lag = document.createElement('div'), m = document.createElement('main'); lag.className = 'gammel'; lag.setAttribute('aria-hidden', 'true'); lag.inert = true;
+  m.style.cssText = `position:absolute;box-sizing:border-box;margin:0;top:${r.top}px;left:${r.left}px;width:${r.width}px;min-height:${innerHeight - Math.min(0, r.top)}px`; m.append(...app.childNodes); lag.append(m); document.body.append(lag);
+  for (const [e, y] of fast) { const d = y - e.getBoundingClientRect().top; if (Math.abs(d) > .5) e.style.transform = `translateY(${d}px)`; } // den faste tittelen følger ikke med når siden er rullet
+  return { ...s, lag, m };
+}
+function skiftKjor(s) {
+  const app = document.getElementById('app'), an = [], o = { duration: SKIFT, easing: INN, fill: 'both' }, bev = (e, k, x) => an.push(e.animate(k, { ...o, ...x })); document.documentElement.classList.add('skifter');
+  if (s.t === 'dybde') {
+    app.classList.add('nyside'); const fram = s.x > 0; s.lag.classList.add(fram ? 'lagunder' : 'lagover');
+    bev(app, fram ? [{ transform: 'translateX(100%)' }, { transform: 'none' }] : [{ transform: 'translateX(-22%)', opacity: .45 }, { transform: 'none', opacity: 1 }], { easing: MYKSKIFT });
+    bev(s.m, fram ? [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-22%)', opacity: .45 }] : [{ transform: 'none' }, { transform: 'translateX(100%)' }], { easing: MYKSKIFT });
+  } else {
+    s.lag.classList.add('lagover'); const rad = s.t === 'rad', fast = '.appbar,.hub', G = rad ? [...s.m.children].filter(e => !e.matches(fast)) : [s.m], N = rad ? [...app.children].filter(e => !e.matches(fast)).slice(0, 9) : [app];
+    if (rad) for (const e of s.m.children) if (e.matches(fast)) e.style.visibility = 'hidden';
+    for (const e of G) bev(e, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-16 * s.x}px)` }], { duration: SKIFT * .62 });
+    for (const e of N) bev(e, [{ opacity: 0, transform: `translateX(${26 * s.x}px)` }, { opacity: 1, transform: 'none' }], { delay: SKIFT * .16, duration: SKIFT * .84 });
+  }
+  skiftNa = { lag: s.lag, app, an, tid: setTimeout(skiftSlutt, SKIFT + 40) };
+}
+const MYKSKIFT = 'cubic-bezier(.3,.05,.15,1)';
+
+// ---- Grafer, stolper og tall ----
+let liv = { rot: '', start: 0, D: 0, del: 0, fra: new Map(), til: new Map(), rad: null, apen: new Set(), slutt: 0 }; const livSett = new Set();
+let livIO = null, livVent = new Map();
+const livRot = () => { const v = viewKey(); return [v.v, v.d, /^mat[gt]$/.test(ui.tab) ? ui.matg : '', ui.tab === 'matt' ? ui.matt : ''].join('|'); };
+function tallLes(s) { // «12 345 kr», «9,88 kr», «57 %», «3,8 mnd»: tallet og hvordan det skrives
+  const m = s.match(/^([+−-]?)(\d[\d\s]*?)(?:,(\d+))?(\s?(?:kr|%|mnd))?$/); if (!m) return null;
+  const sk = m[2].match(/\d(\s)\d/)?.[1] || ' ', d = (m[3] || '').length, v = (m[1] && m[1] !== '+' ? -1 : 1) * +(m[2].replace(/\s/g, '') + '.' + (m[3] || 0));
+  return { v, vis: x => (x < 0 ? '−' : m[1] === '+' ? '+' : '') + Math.abs(x).toFixed(d).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))(?<!,\d*)/g, sk) + (m[4] || '') };
+}
+function livStart(skiftet) {
+  const app = document.getElementById('app'), nå = performance.now(), rot = livRot(), samme = liv.rot === rot && !skiftet, midt = samme && nå < liv.slutt; livIO?.disconnect(); livIO = null; livVent = new Map();
+  if (ui.tab === 'tavle') { liv = { ...liv, rot, fra: new Map(), til: new Map(), rad: null, slutt: 0 }; return; }
+  const til = new Map(), L = [], teller = {}, side = viewKey().v;
+  const nøkkel = (k, e) => { const b = e.closest('button,li'), n = k + (b ? JSON.stringify({ ...(b.matches('li') ? b.querySelector('button')?.dataset : b.dataset) }) : ''); teller[n] = (teller[n] || 0) + 1; return n + teller[n]; };
+  const legg = (k, e, v, bygg, x = {}) => { const n = nøkkel(k, e); til.set(n, v); L.push({ n, e, v, bygg, ...x }); };
+  const pst = p => (f, t) => [{ [p]: f + '%' }, { [p]: t + '%' }];
+  for (const e of app.querySelectorAll('.meter i,.buckets .bar i,.budget-row .bar i,.mst i,.kobst i,.matbar:not(.pfor) i')) legg('b', e, parseFloat(e.style.width) || 0, pst('width'));
+  for (const g of app.querySelectorAll('.mgraf,.igraf')) { const S1 = [...g.querySelectorAll('button>span')]; S1.forEach((e, i) => legg('h', e, parseFloat(e.style.height) || 0, (f, t) => [{ height: f + 'px' }, { height: t + 'px' }], { bølge: i / S1.length })); }
+  for (const e of app.querySelectorAll('[data-flytt]')) legg('x', e, +e.dataset.x, pst('left'));
+  for (const e of app.querySelectorAll('.wr')) { const [a, c] = e.getAttribute('stroke-dasharray').split(' '); legg('r', e, +a, (f, t) => [{ strokeDasharray: `${f} ${c}` }, { strokeDasharray: `${t} ${c}` }]); }
+  for (const e of app.querySelectorAll('.donut .seg')) { const [a, c] = e.getAttribute('stroke-dasharray').split(' '), o = +e.getAttribute('stroke-dashoffset'), n = 'd' + e.dataset.id; til.set(n, a + ' ' + o); L.push({ n, e, v: a + ' ' + o, bygg: f => { const [l, s] = f ? f.split(' ') : ['0', samme ? o : 0]; return [{ strokeDasharray: `${l} ${c}`, strokeDashoffset: s }, { strokeDasharray: `${a} ${c}`, strokeDashoffset: o }]; } }); }
+  // Bare når siden åpnes: stolper i ett sammenhengende strøk, prikker og søylediagram
+  for (const w of app.querySelectorAll('.wst,.pfor')) {
+    const I = [...w.querySelectorAll('i')], b = I.map(e => e.offsetWidth), sum = b.reduce((a, x) => a + x, 0) || 1; let a = 0;
+    I.forEach((e, i) => { const fra = a / sum, del = b[i] / sum; a += b[i]; legg('s', e, 1, () => Array.from({ length: 25 }, (_, k) => ({ clipPath: `inset(0 ${(100 - Math.max(0, Math.min(1, (mykt(k / 24) - fra) / (del || 1))) * 100).toFixed(2)}% 0 0)` })), { easing: 'linear' }); });
+    w.querySelectorAll('em').forEach(e => legg('e', e, 1, () => [{ opacity: 0 }, { opacity: 0, offset: .72 }, { opacity: 1 }], { easing: 'linear' }));
+  }
+  for (const e of app.querySelectorAll('.wpr i')) { const i = [...e.parentNode.children].indexOf(e); legg('p', e, 1, () => [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { bølge: i / 6 }); }
+  for (const s of app.querySelectorAll('svg.bars')) { const R = [...s.querySelectorAll('rect[rx="2"]')], bunn = Math.max(0, ...R.map(e => +e.getAttribute('y') + +e.getAttribute('height'))); for (const e of R) { e.style.transformOrigin = `0 ${bunn}px`; legg('v', e, 1, () => [{ transform: 'scaleY(0)' }, { transform: 'none' }]); } s.querySelectorAll('.val').forEach(e => legg('t', e, 1, () => [{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }], { easing: 'linear' })); }
+  // Tall
+  const T = []; [...app.querySelectorAll('.big,.big strong,.networth strong,.mstor,.figures strong,[data-tell],[data-wsum],[data-innsum]')].forEach((e, i) => { if (e.childElementCount) return; const t = tallLes(e.textContent.trim()); if (!t) return; const n = 'n' + (e.dataset.tell || i); til.set(n, t.v); T.push({ n, e, slutt: e.textContent, ...t }); });
+  const bev = kanBev(), endret = samme && [...til].some(([n, v]) => liv.til.has(n) && liv.til.get(n) !== v), gjør = bev && (!samme || endret || midt);
+  if (!samme || endret) { // ny klokke
+    const D = samme || livSett.has(side) ? KORT : LANG; livSett.add(side); liv = { rot, start: nå, D, del: samme ? 0 : skiftet ? Math.round(SKIFT * .35) : 60, fra: samme ? liv.til : new Map(), til, rad: liv.rad, apen: samme ? liv.apen : new Set(L.map(o => o.n)), samme }; liv.slutt = nå + liv.del + D;
+  } else liv.til = til; // samme side tegnet på nytt: fortsett der bevegelsen var
+  const K = liv;
+  if (bev) {
+    livIO = new IntersectionObserver(E => { for (const x of E) if (x.isIntersecting) { const V = livVent.get(x.target); if (!V) continue; livVent.delete(x.target); livIO?.unobserve(x.target); const t = performance.now(), sen = t > K.start + K.del + 250; for (const { a, n } of V) { const forst = K.apen.delete(n); if (sen && forst) { a.currentTime = K.del; a.playbackRate = K.D / KORT; } else a.currentTime = t - K.start; a.play(); } } }, { rootMargin: '0px 0px -76px 0px' });
+    for (const o of L) {
+      const venter = K.apen.has(o.n), f = K.fra.get(o.n); let fra = 0;
+      if (!venter) { if (nå >= K.slutt) continue; if (K.samme) { if (!/^[bhxrd]/.test(o.n) || f === o.v) continue; fra = f ?? 0; } }
+      const b = o.bølge ? o.bølge * K.D * .22 : 0, a = o.e.animate(o.bygg(fra, o.v), { duration: K.D - (o.bølge != null ? K.D * .22 : 0), delay: K.del + b, easing: o.easing || MYK, fill: 'backwards' }); a.pause();
+      const m = o.e.closest('svg,.mgraf,.igraf,.wst,.matbar,button,li,.card') || o.e; if (!livVent.has(m)) livVent.set(m, []); livVent.get(m).push({ a, n: o.n });
+    }
+    for (const m of livVent.keys()) livIO.observe(m);
+  }
+  livRader(app, K, endret && bev && !swipeFrom);
+  if (!gjør) return;
+  const graf = app.querySelector('.wlinje'); if (graf && !K.samme) wTegn(app, K);
+  const A = T.map(o => ({ ...o, f: K.fra.has(o.n) ? K.fra.get(o.n) : K.samme ? o.v : o.v * .88 })).filter(o => Math.abs(o.f - o.v) > .004 && !(graf && !K.samme && o.e.dataset.wsum)); if (!A.length) return;
+  const steg = () => { const p = Math.min(1, Math.max(0, (performance.now() - K.start - K.del) / K.D)), q = mykt(p); let inne = false; for (const o of A) if (o.e.isConnected && app.contains(o.e)) { inne = true; o.e.textContent = p < 1 ? o.vis(o.f + (o.v - o.f) * q) : o.slutt; } if (p < 1 && inne) requestAnimationFrame(steg); }; steg();
+}
+// Rader som bytter plass når du bytter måned eller periode, glir til den nye plassen
+function livRader(app, K, flytt) {
+  if (!/^(oversikt|mat)/.test(ui.tab)) { K.rad = null; return; } const R = [...app.querySelectorAll('.list>li,.acts>li')]; if (R.length > 70) { K.rad = null; return; }
+  const ny = new Map(), sett = {}; for (const e of R) { const k0 = [...app.querySelectorAll('.list,.acts')].indexOf(e.parentNode) + JSON.stringify({ ...e.querySelector('button')?.dataset }); sett[k0] = (sett[k0] || 0) + 1; ny.set(k0 + sett[k0], [e, e.offsetTop - e.parentNode.offsetTop]); }
+  if (flytt && K.rad) for (const [k, [e, y]] of ny) { const g = K.rad.get(k); if (g === undefined) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: KORT, easing: MYK }); else if (Math.abs(g - y) > 1) e.animate([{ transform: `translateY(${g - y}px)` }, { transform: 'none' }], { duration: KORT, easing: MYK }); }
+  K.rad = new Map([...ny].map(([k, v]) => [k, v[1]]));
+}
+
+// Statuslinjen i Android-appen toner sammen med siden
+let fargeFra = null, fargeTid = 0;
+function glidFarge(hex, dark) {
+  cancelAnimationFrame(fargeTid); const les = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), til = les(hex), fra = fargeFra; if (!fra || !kanBev() || fra.join() === til.join()) { fargeFra = til; return BudsjettApp.farge(hex, dark); }
+  const t0 = performance.now(); let n = 0; const f = () => { const p = Math.min(1, (performance.now() - t0) / 260), c = fra.map((v, i) => Math.round(v + (til[i] - v) * p)); fargeFra = c; if (n++ % 2 === 0 || p === 1) BudsjettApp.farge('#' + c.map(v => v.toString(16).padStart(2, '0')).join(''), dark); if (p < 1) fargeTid = requestAnimationFrame(f); }; f();
+}
 
 function restoreNavOnLoad() {
   const h = history.state;
@@ -4809,7 +4872,8 @@ function render() {
   if (!ui.period || (ui.period !== '12m' && !ui.period.startsWith('r:') && !monthsInData().includes(ui.period))) ui.period = monthsInData().at(-1) || null;
   const v = { hjem: viewStart, plan: viewPlan, merker: viewMarks, navn: viewNames, regler: viewRules, slettet: viewTrash, oppsett: viewSetup, oppsettvalg: viewSetupPick, tavle: viewBoard, sedler: viewNotes, kopi: viewBackup, oversikt: viewHome, snitt: viewHome, tx: viewTx, budsjett: viewBudget, formue: viewWealth, avtaler: viewDeals, data: viewData, innst: viewSettings, hjelp: viewHelp, inntekt: viewIncome, mat: viewMat, matg: viewMatG, matt: viewMatT, klubb: viewKlubb }[ui.tab];
   const cs = document.querySelector('.chips')?.scrollLeft;
-  document.getElementById('app').innerHTML = ui.tab === 'hjem' ? v() : (syncHistory(), appBar() + (HUB_TABS.includes(ui.tab) && S.tx.length ? hubBar() : '') + v());
+  const type = skiftType(), ny = ui.tab === 'hjem' ? v() : (syncHistory(), appBar() + (HUB_TABS.includes(ui.tab) && S.tx.length ? hubBar() : '') + v()), skift = skiftForbered(type);
+  document.getElementById('app').innerHTML = ny;
   document.body.classList.toggle('onboard', ui.tab === 'tavle' && !!completeMonths().length);
   if (boardOn && ui.tab !== 'tavle') boardLeave();
   if (ui.tab === 'merker') filterMarks();
@@ -4817,10 +4881,8 @@ function render() {
   document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === (PARENT[ui.tab] || ui.tab) ? 'page' : 'false'));
   document.querySelector('nav.tabs').style.setProperty('--at', Math.max(0, MAIN_TABS.indexOf(PARENT[ui.tab] || ui.tab)));
   if (cs && ui.tab === lastView?.v) { const c = document.querySelector('.chips'); if (c) c.scrollLeft = cs; }
-  moveIn(); matLiv(); wLiv(); innLiv(); gliLiv();
-  if (ui.tab === 'klubb' && kobFor !== ui.tab && !calm.matches) app.querySelectorAll('[data-kob]').forEach((e, i) => e.animate([{ width: 0 }, { width: e.style.width }], { duration: 620, delay: 120 + i * 60, easing: EASE, fill: 'backwards' })); kobFor = ui.tab;
+  moveIn(!!skift); if (skift) skiftKjor(skift); livStart(!!skift); gliLiv();
 }
-let kobFor = '';
 function go(tab) { ui.tab = tab; ui.limit = 60; render(); window.scrollTo(0, 0); }
 
 document.addEventListener('click', e => {
@@ -5025,7 +5087,7 @@ function applyThemeColor() {
   // Statuslinjen dempes sammen med resten når et ark er åpent
   const dim = document.getElementById('sheet').classList.contains('open') || ui.sheetOpening ? [12, 20, 22] : null;
   document.getElementById('themeColor').setAttribute('content', dim ? '#' + [1, 3, 5].map((p, i) => Math.round(parseInt(hex.slice(p, p + 2), 16) * .54 + dim[i] * .46).toString(16).padStart(2, '0')).join('') : hex);
-  if (inApp) BudsjettApp.farge(document.getElementById('themeColor').getAttribute('content'), dark);
+  if (inApp) glidFarge(document.getElementById('themeColor').getAttribute('content'), dark);
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThemeColor);
 if (S.settings.theme) document.documentElement.dataset.theme = S.settings.theme;
