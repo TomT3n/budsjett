@@ -583,7 +583,8 @@ label.kobk{cursor:pointer; display:inline-flex; align-items:center}
 .herobar{position:relative} .demomrk{position:absolute; left:0; top:50%; transform:translateY(-50%); padding:4px 10px; border-radius:99px; background:#F2B45C; color:#2A1D08; font-size:.75rem; font-weight:700; letter-spacing:.02em}
 .rapf span{flex:1; min-width:0; margin-left:16px} .rapf input{width:100%; min-height:40px; padding:0; border:0; background:none; color:var(--ink); font:inherit; text-align:right; outline:0} .rapf:focus-within{color:var(--accent)} .rapf input::placeholder{color:var(--muted); opacity:.7}
 .rapark{display:grid; gap:14px} .rapark svg{display:block; width:100%; height:auto; background:#fff; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,.18); font-family:Helvetica,Arial,sans-serif}
-.lrom{display:flex; justify-content:space-between; margin-top:10px} .lbar{padding:12px 0} .lbar>div{display:flex; justify-content:space-between; gap:12px} .lbar i{display:block; height:8px; margin:8px 0 6px; border-radius:4px; background:var(--line); overflow:hidden} .lbar u{display:block; height:100%; border-radius:4px; background:var(--accent)} .lbar em{font-style:normal; font-size:.82rem; color:var(--muted)}
+.lrom{display:grid; grid-template-columns:44px 1fr auto; column-gap:14px; align-items:center; width:100%; margin:14px 0 4px; padding:16px 18px; border:0; border-radius:22px; color:#fff; text-align:left; font:inherit; background:linear-gradient(120deg,#2A3569 0%,#46549B 60%,#7565BE 100%); transition:transform .15s} .lrom:active{transform:scale(.98)} .lrik{grid-row:1/3; display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:rgba(255,255,255,.16)} .lrik svg{width:22px; height:22px} .lrt1{font-size:.88rem; opacity:.85} .lrom b{grid-column:2; font-size:1.45rem; line-height:1.2; letter-spacing:-.02em} .lrpil{grid-column:3; grid-row:1/3; font-size:1.6rem; opacity:.7} .lrom i{grid-column:1/-1; height:6px; margin-top:14px; border-radius:3px; background:rgba(255,255,255,.22); overflow:hidden} .lrom u{display:block; height:100%; border-radius:3px; background:rgba(255,255,255,.85)}
+.lbar{padding:12px 0} .lbar>div{display:flex; justify-content:space-between; gap:12px} .lbar i{display:block; height:8px; margin:8px 0 6px; border-radius:4px; background:var(--line); overflow:hidden} .lbar u{display:block; height:100%; border-radius:4px; background:var(--accent)} .lbar em{font-style:normal; font-size:.82rem; color:var(--muted)}
 .lvelg{width:100%; height:44px; accent-color:var(--accent); touch-action:pan-y}
 .setrow>b{margin-left:auto; text-align:right}
 .wtopp.lrt{padding-bottom:20px}
@@ -1144,7 +1145,7 @@ let LS = 'budsjett.v1'; const inApp = typeof BudsjettApp === 'object';
     const b = localStorage.getItem(G + '.bank'); if (b) { if (!localStorage.getItem('budsjett.bank')) localStorage.setItem('budsjett.bank', b); localStorage.removeItem(G + '.bank'); } localStorage.removeItem('budsjett.visning');
   } catch (e) {}
 })();
-const APP_VERSION = '2026-12-27b';
+const APP_VERSION = '2026-12-27c';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -3458,10 +3459,10 @@ function viewWealth() {
     <div class="btns"><button class="btn primary" data-wsuggest="${i}">Legg til</button></div></div>`).join('');
   if (noAcct && S.tx.length) html += `<div class="match" style="border-left-color:var(--warn)">Saldoen på brukskontoen mangler.
     <div class="btns"><button class="btn primary" data-wacct>Legg inn saldo</button><button class="btn" data-tab="data">Importer på nytt</button></div></div>`;
-  html += `<div class="section"><div class="section-head"><h2>Eiendeler</h2></div>
+  html += laanRad() + `<div class="section"><div class="section-head"><h2>Eiendeler</h2></div>
     ${assets.length ? `<ul class="list">${assets.map(row).join('')}</ul>` : ''}<button class="btn block" style="margin-top:10px" data-witem="new:asset">Legg til eiendel</button></div>
     <div class="section"><div class="section-head"><h2>Gjeld</h2></div>
-    ${sugg}${debts.length ? `<ul class="list">${debts.map(row).join('')}</ul>` : ''}<button class="btn block" style="margin-top:10px" data-witem="new:debt">Legg til gjeld</button>${laanRad()}</div>`;
+    ${sugg}${debts.length ? `<ul class="list">${debts.map(row).join('')}</ul>` : ''}<button class="btn block" style="margin-top:10px" data-witem="new:debt">Legg til gjeld</button></div>`;
   return html;
 }
 function openWealthSheet(id, pre) {
@@ -4995,7 +4996,7 @@ function laaneRom() {
   const inntekt = T.brutto ? T.brutto * STRESS.grad - T.gjeld : null, bolig = T.bolig ? T.bolig * STRESS.belaaning / 100 - T.blaan : null, g = [inntekt, bolig].filter(x => x != null);
   return { T, over, rente, st: st(rente), etter, inntekt, bolig, tak: g.length ? ned(Math.min(...g)) : null, idag: ned(maks(false)), test: ned(maks(true)) };
 }
-const laanRad = () => { const R = S.tx.length && completeMonths().length ? laaneRom() : null; return R?.tak == null ? '' : `<button class="btn block lrom" data-tab="laanerom"><span>Kan låne mer</span><b>${kr(R.tak)}</b></button>`; };
+const laanRad = () => { const R = S.tx.length && completeMonths().length ? laaneRom() : null; if (R?.tak == null) return ''; const g = R.T.gjeld, p = Math.min(100, g / Math.max(1, g + R.tak) * 100); return `<button class="lrom" data-tab="laanerom"><span class="lrik">${svg(P.bolig)}</span><span class="lrt1">Kan låne mer</span><b>${kr(R.tak)}</b><span class="lrpil" aria-hidden="true">›</span><i><u style="width:${p.toFixed(1)}%"></u></i></button>`; };
 function viewLaanerom() {
   if (!completeMonths().length) return none('Trenger minst én hel måned med transaksjoner'); const R = laaneRom(), T = R.T, topp = Math.max(5e5, Math.ceil(Math.max(R.inntekt || 0, R.bolig || 0, R.test) * 1.25 / 1e5) * 1e5), L = Math.min(topp, ui.laan ?? (R.tak || 0));
   const bar = (n, brukt, grense, s) => `<div class="lbar"><div><span>${n}</span><b class="${grense < brukt ? 'neg' : ''}">${kr(Math.max(0, grense - brukt))}</b></div><i><u style="width:${Math.min(100, brukt / Math.max(1, grense) * 100).toFixed(1)}%"></u></i><em>${s}</em></div>`;
