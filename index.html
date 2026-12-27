@@ -588,6 +588,13 @@ label.kobk{cursor:pointer; display:inline-flex; align-items:center}
 .lvelg{width:100%; height:44px; accent-color:var(--accent); touch-action:pan-y}
 .setrow>b{margin-left:auto; text-align:right}
 .wtopp.lrt{padding-bottom:20px}
+.tile .delt{margin-left:4px; color:var(--muted); font-weight:600; font-size:.8rem}
+.phode{display:flex; align-items:center; gap:12px; padding:14px} .phode h2{flex:1; min-width:0; margin:0; font-size:1.2rem; overflow-wrap:anywhere} .pikon,.pvalg button{display:grid; place-items:center; flex:none; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:none; color:var(--muted)} .pikon svg,.pvalg button svg{width:20px; height:20px}
+.paar{margin-top:12px; padding:8px 16px} .paar>div{display:grid; grid-template-columns:1fr 1fr 1fr; padding:8px 0} .paar>div+div{border-top:1px solid var(--line)} .paar span{text-align:right} .paar .ph{font-size:.82rem; color:var(--muted)}
+.pvalg{padding:4px 6px 4px 14px; margin-bottom:12px} .pvalg>div{display:flex; align-items:center; gap:12px; min-height:56px} .pvalg>div+div{border-top:1px solid var(--line)} .pvalg .vn{flex:1; min-width:0; overflow-wrap:anywhere} .pvalg input{width:76px; min-height:40px; padding:0 10px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); font:inherit; text-align:right} .pvalg small{color:var(--muted); margin-left:-6px}
+.persfor{margin-top:10px} #tilLst,#persLst{margin-top:12px} .gfl .vn{flex:1} .gfl .vn small{display:block; color:var(--muted)}
+#tilSok,#persSok{background:var(--bg)}
+.persfor .vn,#tilLst .vn,#persLst .vn{flex:1}
 </style>
 </head>
 <body>
@@ -904,7 +911,7 @@ function msgCompat(a, b) {
   const [sh, lo] = A.length <= B.length ? [A, B] : [B, A];
   return sh.every((w, i) => w === lo[i]) || sh.slice().sort().join(' ') === lo.slice().sort().join(' ');
 }
-const EDIT_FIELDS = ['cat', 'oneoff', 'link', 'alias', 'dateEdited', 'origDate', 'logo', 'memo'];
+const EDIT_FIELDS = ['cat', 'oneoff', 'link', 'alias', 'dateEdited', 'origDate', 'logo', 'memo', 'til'];
 function findDupes(list = S.tx) {
   const groups = new Map();
   for (const t of list) { const k = dupKey(t); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
@@ -1145,7 +1152,7 @@ let LS = 'budsjett.v1'; const inApp = typeof BudsjettApp === 'object';
     const b = localStorage.getItem(G + '.bank'); if (b) { if (!localStorage.getItem('budsjett.bank')) localStorage.setItem('budsjett.bank', b); localStorage.removeItem(G + '.bank'); } localStorage.removeItem('budsjett.visning');
   } catch (e) {}
 })();
-const APP_VERSION = '2026-12-27d';
+const APP_VERSION = '2026-12-27e';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -2003,7 +2010,7 @@ function openInsight(i) {
 function ring(t, cat) { const s = ui.kind === 'want' ? 0 : kosAv(t, refundIndex_), a = s / Math.max(.01, nettoUt(t)); return s >= 1 && a < .995 ? `<i class="ring" style="--a:${(a * 100).toFixed(1)}%" role="img" aria-label="${Math.round(a * 100)} % kos"></i>` : `<i style="background:${BUCKETS[ui.kind === 'want' || s >= 1 ? 'want' : bucketOf(cat)].c}"></i>`; }
 function tile(t) {
   const cat = catOf(t), k = kindOf(t, cat), uk = cat === 'ukat/ukat', dot = k !== 'exp' ? '' : ring(t, cat);
-  return `<li><button class="tile ${uk ? 'uk' : ''} ${t.amount > 0 ? 'in' : ''}" data-tx="${esc(t.id)}"><span class="r1">${badge(t)}<span class="d">${dot}${shortDate(t.date).replace('.', '')}</span></span><span class="who">${esc(niceName(t))}</span>${t.memo ? `<span class="memo">${esc(t.memo)}</span>` : ''}${t.amount < 0 && (refundIndex_.get(t.id) || 0) > .5 ? `<span class="memo">Din del ${kr(nettoUt(t))}</span>` : ''}<strong class="num">${t.amount > 0 ? '+' : ''}${kr(visBelop(t))}</strong></button></li>`;
+  return `<li><button class="tile ${uk ? 'uk' : ''} ${t.amount > 0 ? 'in' : ''}" data-tx="${esc(t.id)}"><span class="r1">${badge(t)}<span class="d">${dot}${shortDate(t.date).replace('.', '')}</span></span><span class="who">${esc(niceName(t))}</span><strong class="num">${t.amount > 0 ? '+' : ''}${kr(visBelop(t))}${t.amount < 0 && (refundIndex_.get(t.id) || 0) > .5 ? '<span class="delt" role="img" aria-label="Delvis tilbakebetalt">↩</span>' : ''}</strong></button></li>`;
 }
 function tiles(list) { return `<ul class="tiles">${list.map(tile).join('')}</ul>`; }
 
@@ -2680,7 +2687,7 @@ function viewOverview() {
     html += `<button class="back" data-drill="">‹ Alle kategorier</button>`;
     html += `<div class="donut-wrap">${items.length ? donutSVG(items, M.name) : ''}<div class="donut-center"><div class="big num">${kr(tot)}</div><div class="cap">${esc(M.name)}${n > 1 ? `<br>${kr(tot / n)} per mnd` : ''}</div></div></div>`;
     html += listRows(items, tot, 'sub', A && A.bySub, done);
-    html += `<div class="section"><div class="section-head"><h2>Siste 12 måneder</h2></div>${trendSVG(ui.drill, single ? p : null, A ? A.byMain[ui.drill] : null)}</div>`; if (ui.drill === 'gaver') html += gaveAar();
+    html += `<div class="section"><div class="section-head"><h2>Siste 12 måneder</h2></div>${trendSVG(ui.drill, single ? p : null, A ? A.byMain[ui.drill] : null)}</div>`; if (ui.drill === 'gaver') html += gaveAar() + gavePers();
     html += topPlaces(ui.drill, p, 1);
     html += `<div class="section"><button class="btn block" data-showcat="${ui.drill}">Vis alle transaksjoner i ${esc(M.name.toLowerCase())}</button></div>`;
   } else {
@@ -2737,7 +2744,7 @@ function filteredTx() {
     if (ui.kind === 'transfer' && k !== 'transfer') return false;
     if (ui.kind === 'oneoff' && !t.oneoff) return false;
     if (ui.kind === 'stor' && !bigIds.has(t.id)) return false;
-    if (q && ui.qx === ui.q ? niceName(t) !== ui.q : q && !(niceName(t) + ' ' + t.desc + ' ' + t.msg + ' ' + (t.memo || '') + ' ' + catLabel(cat) + ' ' + t.amount + (q.length > 2 && S.kvitt ? ' ' + (kvFor(t)?.varer.map(v => v.navn).join(' ') || '') : '')).toLowerCase().includes(q)) return false;
+    if (q && ui.qx === ui.q ? niceName(t) !== ui.q : q && !(niceName(t) + ' ' + t.desc + ' ' + t.msg + ' ' + (t.memo || '') + ' ' + (t.til ? t.til.map(x => persNavn(pid(x.p))).join(' ') + ' ' : '') + catLabel(cat) + ' ' + t.amount + (q.length > 2 && S.kvitt ? ' ' + (kvFor(t)?.varer.map(v => v.navn).join(' ') || '') : '')).toLowerCase().includes(q)) return false;
     return true;
   }).sort((a, b) => b.date.localeCompare(a.date) || a.amount - b.amount);
 }
@@ -2767,12 +2774,14 @@ function catPeriodBar() {
 }
 function viewTx() {
   if (!S.tx.length) return emptyState();
+  if (ui.pers && !ui.cat) return viewPers(); ui.persB = null;
   const uk = uncategorizedCount(), rv = reviewItems().length, grid = S.settings.txView !== 'list', dot = c => `<i style="background:${c}"></i>`;
   const kinds = [['alle', 'Alle'], ...(uk ? [['ukat', 'Ukategorisert']] : []), ['need', dot('var(--need)') + 'Nødvendig'], ['want', dot('var(--want)') + 'Valgfritt'], ['inc', 'Inntekter'], ['transfer', 'Overføringer'], ['antatt', 'Tilbakebetalt'], ['oneoff', 'Engangsposter'], ...(bigTransfers().length ? [['stor', 'Store overføringer']] : [])];
   let html = `<div class="txtop"><input class="search" type="search" placeholder="Søk" value="${esc(ui.q)}" data-search aria-label="Søk etter butikk, person eller beløp"><button data-txview aria-label="${grid ? 'Vis som liste' : 'Vis som ruter'}">${svg(grid ? 'M4 6h16M4 12h16M4 18h16' : 'M4.500 4.500h6v6h-6zM13.500 4.500h6v6h-6zM4.500 13.500h6v6h-6zM13.500 13.500h6v6h-6z')}</button></div>
     <div class="chips" role="group" aria-label="Filter">${rv ? `<button class="chip rv" data-review>Gjennomgå ${rv}</button>` : ""}${kinds.map(([k, l]) => `<button class="chip" data-kind="${k}" aria-pressed="${ui.kind === k}">${l}</button>`).join('')}</div>`;
   if (ui.cat) html += catPeriodBar();
   if (ui.bkMonth && (ui.kind === 'need' || ui.kind === 'want')) html += `<div class="filterbar"><div class="top"><b>${BUCKETS[ui.kind].name} i ${periodLabel(ui.bkMonth)}</b><button class="close" data-clearbk>Vis alle måneder</button></div></div>`;
+  if (!ui.cat && ui.qx !== ui.q) html += persForslag(ui.q);
   const list = filteredTx();
   if (!list.length) return html + `<p class="muted" style="margin-top:24px">Ingen transaksjoner passer filteret.</p>`;
   if ((S.pending || []).length && !ui.cat && !ui.q && ui.kind === 'alle') html += `<div class="day">Venter på bokføring</div><ul class="list wait">${S.pending.map(t => `<li><div class="tx">${badge({ ...t, id: 'p:' + t.desc + t.amount + t.date, type: 'Varekjøp', sub: '', recv: '', msg: '', key: '' })}<span class="who">${esc(makeName({ ...t, sub: '', msg: '' }))}</span><span class="amt num">${kr(t.amount)}</span><span class="cat">${shortDate(t.date)}</span></div></li>`).join('')}</ul>`;
@@ -2790,7 +2799,7 @@ function viewTx() {
     if (m !== lastMonth) {
       if (open) { html += '</ul>'; open = false; }
       const o = mSum.get(m);
-      html += `<div class="monthhead"><b>${cap(periodLabel(m))}</b><span>${o.ut ? `Ut ${kr(o.ut)}` : ''}${o.ut && o.inn ? ' · ' : ''}${o.inn ? `Inn ${kr(o.inn)}` : ''}</span></div>`;
+      html += `<div class="monthhead"><b>${cap(periodLabel(m))}</b><span>${o.ut > .5 ? `Ut ${kr(o.ut)}` : ''}${o.ut > .5 && o.inn ? ' · ' : ''}${o.inn ? `Inn ${kr(o.inn)}` : ''}</span></div>`;
       lastMonth = m; lastDay = '';
       if (grid) html += tiles(shown.filter(x => x.date.startsWith(m)));
     }
@@ -2802,7 +2811,7 @@ function viewTx() {
     const cat = catOf(t), uk = cat === 'ukat/ukat';
     html += `<li><button class="tx ${uk ? 'ukat' : ''}" data-tx="${esc(t.id)}">
       ${badge(t)}<span class="who">${esc(niceName(t))}</span><span class="amt num ${t.amount > 0 ? 'pos' : ''}">${t.amount > 0 ? '+' : ''}${kr(visBelop(t))}</span>
-      <span class="cat">${esc(CATS[mainOf(cat)]?.subs[cat.split('/')[1]] || catLabel(cat))}${t.memo ? ` · <span class="memo">${esc(t.memo)}</span>` : noteOf(t) ? ` · ${esc(noteOf(t))}` : ''}${t.oneoff ? ' <span class="flag">engangs</span>' : ''}${matchOf(t) ? ' <span class="flag">antatt</span>' : ''}${ui.kind !== 'want' && kosAv(t, refundIndex_) >= 1 ? ` <span class="flag">kos ${kr(kosAv(t, refundIndex_))}</span>` : ''}${refundIndex_.has(t.id) ? ` <span class="flag">din andel ${kr(-t.amount - refundIndex_.get(t.id))}</span>` : ''}</span></button></li>`;
+      <span class="cat">${esc(CATS[mainOf(cat)]?.subs[cat.split('/')[1]] || catLabel(cat))}${noteOf(t) ? ` · ${esc(noteOf(t))}` : ''}${t.oneoff ? ' <span class="flag">engangs</span>' : ''}${matchOf(t) ? ' <span class="flag">antatt</span>' : ''}${ui.kind !== 'want' && kosAv(t, refundIndex_) >= 1 ? ` <span class="flag">kos ${kr(kosAv(t, refundIndex_))}</span>` : ''}${refundIndex_.has(t.id) ? ` <span class="flag">din andel ${kr(-t.amount - refundIndex_.get(t.id))}</span>` : ''}</span></button></li>`;
   }
   if (open) html += '</ul>';
   if (list.length > ui.limit) html += `<button class="more" data-more>Vis flere (${list.length - ui.limit} igjen)</button>`;
@@ -2897,7 +2906,7 @@ function viewAvg() {
     html += `<button class="back" data-avgdrill="">‹ Alle kategorier</button>
       <div class="donut-wrap">${items.length ? donutSVG(items, M.name) : ''}<div class="donut-center"><div class="big num">${kr(tot)}</div><div class="cap">${esc(M.name)}<br>per måned</div></div></div>`;
     html += items.length ? rows(items, tot, 'sub') : '';
-    html += `<div class="section"><div class="section-head"><h2>Siste 12 måneder</h2></div>${trendSVG(ui.avgDrill, null, tot)}</div>`; if (ui.avgDrill === 'gaver') html += gaveAar();
+    html += `<div class="section"><div class="section-head"><h2>Siste 12 måneder</h2></div>${trendSVG(ui.avgDrill, null, tot)}</div>`; if (ui.avgDrill === 'gaver') html += gaveAar() + gavePers();
     html += topPlaces(ui.avgDrill, rng, months.length);
     html += `<div class="section"><button class="btn block" data-showcat="${ui.avgDrill}" data-range="${rng}">Vis alle transaksjoner i perioden</button></div>`;
   } else {
@@ -3780,7 +3789,7 @@ function setMemo(id, v) {
 function flushMemo() { if (memoTimer) { clearTimeout(memoTimer); memoTimer = null; save(); } }
 window.addEventListener('pagehide', flushMemo); document.addEventListener('visibilitychange', () => { if (document.hidden) flushMemo(); });
 function hideSheet() {
-  flushMemo(); if (memoDirty) { memoDirty = false; setTimeout(render); }
+  flushMemo(); if (memoDirty || ui.persSk) { ui.persSk = false; memoDirty = false; setTimeout(render); }
   document.getElementById('sheet').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); ui.sheet = null; ui.sheetOpening = false; applyThemeColor();
 }
 function showSheet() {
@@ -3798,11 +3807,11 @@ function closeSheet() {
 // Hvert «lag» (fane, kategori, underkategori, ark) blir et steg i nettleserhistorikken.
 // Tilbake-bevegelsen går da ett lag opp i stedet for å lukke appen, og en oppdatering
 // (dra ned) beholder fanen du står i.
-const NAV_KEYS = ['matg', 'matt', 'tab', 'mode', 'drill', 'avgDrill', 'cat', 'kind', 'period'];
+const NAV_KEYS = ['matg', 'matt', 'tab', 'mode', 'drill', 'avgDrill', 'cat', 'kind', 'period', 'pers'];
 history.scrollRestoration = 'manual'; // appen husker selv hvor du var, ellers åpner en ny side seg midt på
 const nav = { idx: 0, stack: [], scroll: [], restoring: false, expectPop: false, closing: false, sheetEntry: false };
-function navState() { const o = {}; for (const k of NAV_KEYS) o[k] = ui[k] ?? null; if (!/^mat[gt]$/.test(o.tab)) o.matg = o.matt = null; if (o.tab === 'matg') o.matt = null; if (o.tab !== 'oversikt') o.mode = o.drill = o.avgDrill = null; if (o.tab !== 'tx') o.cat = o.kind = null; if (o.mode !== 'avg') o.mode = null; return o; }
-function navSig(s) { return [s.tab, s.mode, s.drill, s.avgDrill, s.cat, s.kind, s.tab === 'matg' || s.tab === 'matt' ? s.matg : '', s.tab === 'matt' ? s.matt : ''].join('|'); }
+function navState() { const o = {}; for (const k of NAV_KEYS) o[k] = ui[k] ?? null; if (!/^mat[gt]$/.test(o.tab)) o.matg = o.matt = null; if (o.tab === 'matg') o.matt = null; if (o.tab !== 'oversikt') o.mode = o.drill = o.avgDrill = null; if (o.tab !== 'tx') o.cat = o.kind = o.pers = null; if (o.mode !== 'avg') o.mode = null; return o; }
+function navSig(s) { return [s.tab, s.mode, s.drill, s.avgDrill, s.cat, s.kind, s.tab === 'matg' || s.tab === 'matt' ? s.matg : '', s.tab === 'matt' ? s.matt : '', s.pers || ''].join('|'); }
 function syncHistory() {
   if (nav.restoring || nav.closing || nav.sheetEntry || nav.expectPop || nav.resetting || nav.rebuilding) return;
   const cur = navState(), sig = navSig(cur), h = history.state;
@@ -4494,7 +4503,7 @@ function kosAv(t, idx) {
 }
 function kosI(m, medEngangs) { if (!S.kvitt) return 0; let s = 0; const idx = refundIndex(); for (const [id] of kvKart().tilKv) { const t = txById(id); if (t && t.date.startsWith(m) && (medEngangs || !t.oneoff) && kindOf(t) === 'exp') s += kosAv(t, idx); } return s; }
 // Beløpet slik det teller i filteret Nødvendig eller Valgfritt
-function visBelop(t) { if (ui.kind !== 'need' && ui.kind !== 'want' || !S.kvitt) return t.amount; const k = kosAv(t); return !k ? t.amount : ui.kind === 'want' ? -k : t.amount + k; }
+function visBelop(t) { if (ui.pers && ui.persB?.has(t.id)) return ui.persB.get(t.id); if (ui.kind !== 'need' && ui.kind !== 'want' || !S.kvitt) return t.amount; const k = kosAv(t); return !k ? t.amount : ui.kind === 'want' ? -k : t.amount + k; }
 
 document.addEventListener('change', e => { if (e.target.id === 'fileBred' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; bredLogo(ui.sheet === '__bank' ? 'bank' : ui.klubb, f); } });
 
@@ -4789,6 +4798,105 @@ async function pakkUt(f) {
   } return ut;
 }
 
+// ===== Personer: hvem gaver er til og fra, og alt mellom deg og én person =====
+// En person er enten en Vipps-kontakt ('v:NAVN') eller et navn du har skrevet selv ('n:NAVN').
+// t.til = [{ p: person, b: beløp }]. Mangler beløpet, deles resten likt. En gave på Vipps er til den som fikk pengene, til du velger noe annet.
+// S.personer = { id: { navn, vipps: [kontakter som hører til] } }
+function pid(p) { const P = S.personer || {}; if (!p.startsWith('v:')) return p; const k = p.slice(2); for (const id in P) if (P[id].vipps?.includes(k)) return id; return P['n:' + k] ? 'n:' + k : p; }
+function vKey(t) { if (!isPersonTransfer(t) || !brandOf(t).person || /^overforing\/(?!personer)/.test(catOf(t))) return ''; const k = shopKey(t); return !k || /^(OVERFORING|VIPPS|BETALING)\b/.test(k) || S.owner && k === normName(S.owner) ? '' : k; }
+function kontakter() { if (hurtig?.per) return hurtig.per; const m = new Map(); for (const t of S.tx) { const k = vKey(t); if (!k) continue; const o = m.get(k) || { navn: '', n: 0, siste: '' }; o.n++; if (t.date > o.siste) { o.siste = t.date; o.navn = niceName(t); } m.set(k, o); } if (hurtig) hurtig.per = m; return m; }
+function persNavn(id, K = kontakter()) { return S.personer?.[id]?.navn || K.get(id.slice(2))?.navn || cap(id.slice(2).toLowerCase()); }
+const erGave = t => t.amount < 0 ? mainOf(catOf(t)) === 'gaver' : catOf(t) === 'inntekt/gave';
+function tilOf(t) { if (t.til) return t.til.map(x => ({ ...x, p: pid(x.p) })); const k = vKey(t); return k && erGave(t) ? [{ p: pid('v:' + k) }] : []; }
+function andeler(t, idx) { const L = tilOf(t), tot = t.amount > 0 ? t.amount : nettoUt(t, idx), faste = L.reduce((a, x) => a + (x.b || 0), 0), n = L.filter(x => !x.b).length, f = faste > tot && faste ? tot / faste : 1; return L.map(x => ({ p: x.p, b: x.b ? x.b * f : Math.max(0, tot - faste) / n })); }
+function allePersoner() { // de du gir gaver til først, så de du vippser mest med
+  const K = kontakter(), m = new Map(), o = id => m.get(id) || (m.set(id, { id, navn: persNavn(id, K), n: 0, g: 0 }), m.get(id)); for (const id in S.personer || {}) o(pid(id)); for (const [k, x] of K) o(pid('v:' + k)).n += x.n; for (const t of S.tx) if (t.til && erGave(t)) for (const x of tilOf(t)) o(x.p).g++; return [...m.values()].sort((a, b) => b.g - a.g || b.n - a.n || a.navn.localeCompare(b.navn, 'nb'));
+}
+const persTreff = (navn, q) => { const n = normName(navn), k = normName(q); return n.startsWith(k) || n.split(' ').some(w => w.startsWith(k)); };
+function persMerke(id, navn, c = '') { const w = navn.split(/\s+/).filter(Boolean); let h = 0; for (const x of navn) h = (h * 31 + x.charCodeAt(0)) >>> 0; return `<span class="mb round ${c}" style="--m:${MP[h % MP.length]}"><b>${esc(((w[0]?.[0] || '') + (w.length > 1 ? w.at(-1)[0] : '')).toUpperCase())}</b></span>`; }
+
+// ---- Siden for én person ----
+function persTx(id, slag = 'alle') {
+  const idx = refundIndex(), ut = []; for (const t of S.tx) { const k = vKey(t), v = !!k && pid('v:' + k) === id, a = erGave(t) ? andeler(t, idx).filter(x => x.p === id).reduce((a, x) => a + x.b, 0) : 0; if (slag === 'vipps' ? !v : slag === 'gaver' ? a < .5 : !v && a < .5) continue; ut.push({ t, b: slag === 'gaver' || !v ? Math.sign(t.amount) * a : t.amount }); } return ut.sort((a, b) => b.t.date.localeCompare(a.t.date));
+}
+function viewPers() {
+  const id = ui.pers = pid(ui.pers), k = ui.pslag || 'alle', L = persTx(id, k), navn = persNavn(id), aar = new Map(), g = k === 'gaver'; ui.persB = new Map(L.map(x => [x.t.id, x.b]));
+  for (const x of L) { const y = x.t.date.slice(0, 4), o = aar.get(y) || [0, 0]; x.b < 0 ? o[0] -= x.b : o[1] += x.b; aar.set(y, o); }
+  let html = `<div class="card phode">${persMerke(id, navn, 'xl')}<h2>${esc(navn)}</h2><button class="pikon" data-persred aria-label="Rediger person">${svg('M4 20h4L19 9l-4-4L4 16zM13 7l4 4')}</button><button class="pikon" data-persut aria-label="Lukk">${svg('M6 6l12 12M18 6 6 18')}</button></div>
+    <div class="chips" role="group" aria-label="Filter">${[['alle', 'Alle'], ['vipps', 'Vipps'], ['gaver', 'Gaver']].map(([v, l]) => `<button class="chip" data-pslag="${v}" aria-pressed="${k === v}">${l}</button>`).join('')}</div>`;
+  if (!L.length) return html + `<p class="muted" style="margin-top:24px">${g ? 'Ingen gaver er koblet til denne personen.' : 'Ingen transaksjoner.'}</p>`;
+  html += `<div class="card paar"><div class="ph"><span></span><span>${g ? 'Gitt' : 'Ut'}</span><span>${g ? 'Fått' : 'Inn'}</span></div>${[...aar].map(([y, o]) => `<div><b>${y}</b>${o.map(v => `<span class="num">${v >= .5 ? kr(Math.round(v)) : '–'}</span>`).join('')}</div>`).join('')}</div>`;
+  refundIndex_ = refundIndex(); for (const m of [...new Set(L.map(x => x.t.date.slice(0, 7)))]) html += `<div class="monthhead"><b>${cap(periodLabel(m))}</b></div>` + tiles(L.filter(x => x.t.date.startsWith(m)).map(x => x.t)); return html;
+}
+function aapnePers(id, slag) { const vis = () => { ui.tab = 'tx'; ui.cat = null; ui.pers = pid(id); ui.pslag = slag || 'alle'; ui.limit = 60; render(); window.scrollTo(0, 0); }; if (!ui.sheet) return vis(); closeSheet(); vis(); }
+function persForslag(q) { if (q.trim().length < 2) return ''; const L = allePersoner().filter(x => persTreff(x.navn, q.trim())).slice(0, 4); return L.length ? `<ul class="acts persfor">${L.map(x => `<li><button class="go" data-pers="${esc(x.id)}">${persMerke(x.id, x.navn)}<span class="vn">${esc(x.navn)}</span></button></li>`).join('')}</ul>` : ''; }
+
+// ---- Hvem gaven er til ----
+function tilRad(t) {
+  const k = vKey(t), K = kontakter(); let h = '';
+  if (erGave(t)) { const L = tilOf(t).map(x => persNavn(x.p, K)); h += `<li><button data-tilvelg class="go">${t.amount < 0 ? 'Til' : 'Fra'}<span class="v">${L.length ? esc(L.join(', ')) : 'Velg person'}</span></button></li>`; }
+  if (k) h += `<li><button data-pers="${esc(pid('v:' + k))}" class="go">Person<span class="v">${esc(persNavn(pid('v:' + k), K))}</span></button></li>`; return h;
+}
+function tilArk() {
+  const t = txById(ui.sheet); if (!t) return; document.getElementById('sheet').innerHTML = `<div class="grip"></div><div class="section-head"><h2>${t.amount < 0 ? 'Gave til' : 'Gave fra'}</h2><button class="link" data-rnback>Ferdig</button></div><div id="tilValgt"></div><input class="search" id="tilSok" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="done" maxlength="40" placeholder="Søk eller skriv et navn" aria-label="Navn"><ul class="acts" id="tilLst"></ul>`; tilTegn(); document.getElementById('sheet').scrollTop = 0;
+}
+function tilTegn() {
+  const t = txById(ui.sheet), v = document.getElementById('tilValgt'), l = document.getElementById('tilLst'); if (!t || !v) return; const L = tilOf(t), A = andeler(t, refundIndex()), q = document.getElementById('tilSok').value.trim();
+  v.innerHTML = L.length ? `<div class="card pvalg">${L.map((x, i) => `<div>${persMerke(x.p, persNavn(x.p))}<span class="vn">${esc(persNavn(x.p))}</span>${L.length > 1 ? `<input data-tilb="${i}" inputmode="decimal" aria-label="Beløp til ${esc(persNavn(x.p))}" placeholder="${Math.round(A[i].b)}" value="${x.b ? String(x.b).replace('.', ',') : ''}"><small>kr</small>` : ''}<button data-tilvekk="${i}" aria-label="Fjern">${svg('M6 6l12 12M18 6 6 18')}</button></div>`).join('')}</div>` : '';
+  const har = new Set(L.map(x => x.p)), P = allePersoner().filter(x => !har.has(x.id)), T = (q ? P.filter(x => persTreff(x.navn, q)) : P).slice(0, 8), lik = allePersoner().some(x => normName(x.navn) === normName(q));
+  l.innerHTML = T.map(x => `<li><button data-tilp="${esc(x.id)}">${persMerke(x.id, x.navn)}<span class="vn">${esc(x.navn)}</span></button></li>`).join('') + (q && !lik ? `<li><button data-tilny>${persMerke('', q)}<span class="vn">Legg til «${esc(q)}»</span></button></li>` : ''); l.hidden = !l.innerHTML;
+}
+function nyPers(navn) { navn = navn.replace(/\s+/g, ' ').trim(); const id = 'n:' + normName(navn), f = allePersoner().find(x => normName(x.navn) === normName(navn)); if (f) return f.id; S.personer = S.personer || {}; S.personer[id] = { navn: cap(navn) }; return id; }
+function tilSett(L) { const t = txById(ui.sheet); if (!t) return; t.til = L; save(); ui.persSk = true; tilTegn(); }
+function tilLegg(p) { const t = txById(ui.sheet); document.getElementById('tilSok').value = ''; tilSett([...tilOf(t), { p }]); }
+
+// ---- Rediger person ----
+function persArk() { const id = ui.pers; ui.sheet = '__pers'; document.getElementById('sheet').innerHTML = `<div class="grip"></div><div class="section-head"><h2>Rediger person</h2><button class="link" data-sclose>Ferdig</button></div><div class="form"><label>Navn<input id="persNavn" maxlength="40" autocomplete="off" value="${esc(persNavn(id))}"></label></div><div id="persKob"></div><div class="sub">Koble til samme person</div><input class="search" id="persSok" type="text" autocomplete="off" placeholder="Søk i Vipps-kontakter" aria-label="Søk i Vipps-kontakter"><ul class="acts" id="persLst"></ul>${id.startsWith('n:') ? '<div class="section"><button class="btn block danger" data-persslett>Slett personen</button></div>' : ''}`; persTegn(); showSheet(); }
+function persTegn() {
+  const id = ui.pers, K = kontakter(), V = S.personer?.[id]?.vipps || [], k = document.getElementById('persKob'); if (!k) return; const q = document.getElementById('persSok').value.trim(), f = normName(persNavn(id)).split(' ')[0];
+  k.innerHTML = V.length ? `<div class="card pvalg">${V.map(x => `<div>${persMerke('', K.get(x)?.navn || x)}<span class="vn">${esc(K.get(x)?.navn || cap(x.toLowerCase()))}</span><button data-perslos="${esc(x)}" aria-label="Fjern koblingen">${svg('M6 6l12 12M18 6 6 18')}</button></div>`).join('')}</div>` : '';
+  const P = allePersoner().filter(x => x.id !== id && (!q || persTreff(x.navn, q))).sort((a, b) => (normName(b.navn).split(' ')[0] === f) - (normName(a.navn).split(' ')[0] === f)).slice(0, 6); const l = document.getElementById('persLst'); l.innerHTML = P.map(x => `<li><button data-perskob="${esc(x.id)}">${persMerke(x.id, x.navn)}<span class="vn">${esc(x.navn)}</span></button></li>`).join(''); l.hidden = !P.length;
+}
+function persKoble(fra) {
+  const id = ui.pers, P = S.personer = S.personer || {}, o = P[id] = P[id] || { navn: persNavn(id) }, x = P[fra]; const v = new Set([...(o.vipps || []), ...(x?.vipps || []), ...(fra.startsWith('v:') ? [fra.slice(2)] : kontakter().has(fra.slice(2)) ? [fra.slice(2)] : [])]); if (id.startsWith('v:')) v.delete(id.slice(2));
+  delete P[fra]; for (const t of [...S.tx, ...(S.trash || [])]) if (t.til) { for (const y of t.til) if (y.p === fra) y.p = id; const s = new Map(); for (const y of t.til) { const z = s.get(y.p); if (!z) s.set(y.p, y); else if (z.b && y.b) z.b += y.b; else delete z.b; } t.til = [...s.values()]; } o.vipps = [...v]; if (!o.vipps.length) delete o.vipps;
+}
+
+// ---- Gaver per person, på siden for Gaver ----
+function gavePers() {
+  const til = monthsInData().at(-1), fra = addMonths(til, -11), p = `r:${fra}:${til}`, idx = refundIndex(), K = kontakter(), m = new Map(); let uten = 0;
+  for (const t of S.tx) if (t.amount < 0 && inPeriod(t, p) && erGave(t)) { const A = andeler(t, idx); let r = nettoUt(t, idx); for (const x of A) { m.set(x.p, (m.get(x.p) || 0) + x.b); r -= x.b; } uten += r; }
+  const L = [...m].filter(x => x[1] >= .5).sort((a, b) => b[1] - a[1]), n = gaveForslag().length, mx = Math.max(1, uten, ...L.map(x => x[1])), rad = (a, navn, v, c) => `<li><button class="go mrad" ${a}><span class="vn">${esc(navn)}</span><span class="v num">${kr(Math.round(v))}</span><span class="mst"><i style="width:${(v / mx * 100).toFixed(1)}%;background:${c}"></i></span></button></li>`; if (!L.length && uten < .5) return '';
+  return `<div class="section"><div class="section-head"><h2>Personer siste 12 måneder</h2></div>${n ? `<button class="btn primary block" data-gforslag style="margin-bottom:10px">Koble ${n} ${n === 1 ? 'gave' : 'gaver'} til personer</button>` : ''}<ul class="acts">${L.map(([id, v]) => rad(`data-pers="${esc(id)}" data-pslag2="gaver"`, persNavn(id, K), v, CATS.gaver.color)).join('')}${uten >= .5 ? rad(`data-showcat="gaver" data-range="${p}"`, 'Uten person', uten, 'var(--muted)') : ''}</ul></div>`;
+}
+// «Julegave til Kari og Ola» i kommentaren blir et forslag. Ingenting kobles før du godkjenner
+function gaveNavn(s) {
+  const m = /gaver?\S*\s+(?:.*?\s)?til\s+(.+)$/i.exec(s || '') || /^\s*til\s+(.+)$/i.exec(s || ''); if (!m) return []; const r = m[1].split(/[.(!?;:/]|\s[-–]\s|\s(?:fra|fordi|som|når|med|i|på|for|sin|sitt|til)\s/i)[0];
+  return r.split(/\s*(?:,|&|\+|\sog\s)\s*/i).map(x => x.replace(/^(min|mine|vår)\s+/i, '').replace(/\s+/g, ' ').trim()).filter(x => x.length > 1 && x.length <= 30 && x.split(' ').length <= 3 && !/\d/.test(x) && !/^(jul|julen|julaften|bursdag|bursdagen|meg|oss|alle|dem|noen)\b/i.test(x)).map(cap);
+}
+function gaveForslag() { return S.tx.filter(t => t.amount < 0 && !t.til && t.memo && erGave(t) && !tilOf(t).length).map(t => ({ t, navn: gaveNavn(t.memo) })).filter(x => x.navn.length); }
+function finnPers(navn, P) { const k = normName(navn), hel = P.find(x => normName(x.navn) === k); if (hel) return hel.id; const f = k.includes(' ') ? [] : P.filter(x => normName(x.navn).split(' ')[0] === k); return f.length === 1 ? f[0].id : null; }
+function forslagArk() {
+  const P = allePersoner(); ui.gf = gaveForslag().map(x => ({ id: x.t.id, navn: x.navn, paa: true })); ui.sheet = '__gf';
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>Hvem er gavene til?</h2><ul class="acts gfl">${ui.gf.map((x, i) => { const t = txById(x.id); return `<li><label>${badge(t)}<span class="vn">${esc(x.navn.map(n => { const f = finnPers(n, P); return f ? persNavn(f) : n; }).join(', '))}<small>${esc(niceName(t))}, ${kr(-t.amount)}</small></span><input type="checkbox" class="sw" data-gfi="${i}" checked></label></li>`; }).join('')}</ul><div class="sheet-actions"><button class="btn" data-sclose>Avbryt</button><button class="btn primary" data-gflegg>Koble</button></div>`; showSheet();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('button'); if (!b) return; const d = b.dataset;
+  if (d.pers) return aapnePers(d.pers, d.pslag2); if (d.pslag) { ui.pslag = d.pslag; return render(); } if ('persut' in d) { ui.pers = null; ui.persB = null; render(); return window.scrollTo(0, 0); } if ('persred' in d) return persArk();
+  if ('tilvelg' in d) return tilArk(); if (d.tilp) return tilLegg(d.tilp); if ('tilny' in d) return tilLegg(nyPers(document.getElementById('tilSok').value)); if (d.tilvekk) { const L = tilOf(txById(ui.sheet)); L.splice(+d.tilvekk, 1); return tilSett(L); }
+  if (d.perskob) { mark(); persKoble(d.perskob); resetCaches(); save(); ui.persSk = true; document.getElementById('persSok').value = ''; persTegn(); return toast('Koblet', true); } if (d.perslos) { const o = S.personer[ui.pers]; o.vipps = o.vipps.filter(x => x !== d.perslos); if (!o.vipps.length) delete o.vipps; save(); ui.persSk = true; return persTegn(); }
+  if ('persslett' in d) { if (!confirm('Slette personen? Gavene beholdes, men uten navn.')) return; mark(); for (const t of S.tx) if (t.til) { t.til = t.til.filter(x => pid(x.p) !== ui.pers); if (!t.til.length) delete t.til; } delete S.personer[ui.pers]; ui.pers = null; save(); closeSheet(); render(); return toast('Personen er slettet', true); }
+  if ('gforslag' in d) return forslagArk(); if ('gflegg' in d) { const L = ui.gf.filter(x => x.paa); if (!L.length) return closeSheet(); mark(); for (const x of L) { const P = allePersoner(); txById(x.id).til = [...new Set(x.navn.map(n => finnPers(n, P) || nyPers(n)))].map(p => ({ p })); } save(); closeSheet(); render(); return toast(`${L.length} ${L.length === 1 ? 'gave' : 'gaver'} koblet`, true); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'tilSok') tilTegn(); else if (e.target.id === 'persSok') persTegn(); });
+document.addEventListener('change', e => {
+  const i = e.target; if (i.dataset?.gfi) ui.gf[+i.dataset.gfi].paa = i.checked;
+  else if (i.dataset?.tilb) { const L = tilOf(txById(ui.sheet)), v = parseFloat(i.value.replace(/[^\d,.]/g, '').replace(',', '.')); if (v > 0) L[+i.dataset.tilb].b = v; else delete L[+i.dataset.tilb].b; tilSett(L); }
+  else if (i.id === 'persNavn' && i.value.trim()) { S.personer = S.personer || {}; S.personer[ui.pers] = { ...(S.personer[ui.pers] || {}), navn: i.value.trim() }; save(); ui.persSk = true; }
+});
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.id !== 'tilSok') return; e.preventDefault(); const f = document.querySelector('#tilLst button'); if (e.target.value.trim() && f) f.click(); });
+
 // ===== Demo: oppdiktede tall til å vise frem appen =====
 // Alt lages i minnet hver gang appen åpnes og lagres aldri. De ekte dataene blir liggende urørt på telefonen.
 function demoNei() { toast('Ikke tilgjengelig i demo'); }
@@ -4878,6 +4986,8 @@ function demoData(ekte) {
   // Utseendet følger med: tema, sveip, sedler og rådgiver, og logoer for butikker som finnes i demoen
   const es = ekte.settings || {}; for (const k of ['theme', 'swipeBack', 'tvMute']) if (es[k] != null) S.settings[k] = es[k]; S.settings.avgN = 6; S.settings.rapport = { jobb: 'Fjordvik Design AS', pris: 3900000, laan: 2400000, aar: 30, erstatt: true }; for (const k of ['notes', 'adviser', 'voices']) if (ekte[k]) S[k] = ekte[k];
   if (ekte.logos && ekte.imgs) { S.logoV = 2; S.logos = {}; S.imgs = {}; const med = new Set(['bred-trumf', 'bred-coop', 'bred-rema', 'klubb-trumf', 'klubb-coop', 'klubb-rema', 'vipps']); resetCaches(); for (const t of S.tx) { const b = brandOf(t); if (!b.person && t.amount < 0 && baseCat(t) !== 'bolig/laan') { med.add(b.id); med.add('x:' + shopKey(t)); } } for (const k of med) { const l = ekte.logos[k]; if (l && (l === '-' || ekte.imgs[l])) { S.logos[k] = l; if (l !== '-') S.imgs[l] = ekte.imgs[l]; } } }
+  // Gavene kobles til personer. Én står igjen som forslag
+  S.personer = { 'n:MAMMA': { navn: 'Mamma' }, 'n:PAPPA': { navn: 'Pappa' }, 'n:NEVOEN': { navn: 'Nevøen' } }; resetCaches(); for (const t of S.tx) { if (t.memo === 'Til mamma') t.til = [{ p: 'n:MAMMA' }]; if (t.memo === 'Til pappa') t.til = [{ p: 'n:PAPPA' }]; if (t.memo === 'Til nevøen') t.til = [{ p: 'n:NEVOEN' }]; if (t.memo === 'Bursdagsgave') t.til = [{ p: 'v:EMMA DAHL' }]; if (t.memo === 'Bøker') t.memo = 'Julegave til Emma og Ida'; }
   resetCaches(); const naa = new Date().toISOString();
   bank = { url: 'https://demo.invalid', kode: '', klar: true, okt: 'demo', konto: 0, kontoer: [{ navn: 'Brukskonto', slutt: '8903' }], sist: naa, til: new Date(Date.now() + 158 * 864e5).toISOString(), rapport: null };
   klubb = { trumf: { paa: true, sist: naa } };
@@ -5300,9 +5410,9 @@ function renderSheet() {
   document.getElementById('sheet').innerHTML = `<div class="grip"></div>${txHead(t)}<textarea class="memobox" id="memo" rows="1" maxlength="300" enterkeyhint="done" placeholder="Legg til kommentar" aria-label="Kommentar">${esc(t.memo || '')}</textarea>${bigBox(t)}${matchBox(t)}
     <ul class="acts">
       <li><button data-pick class="go">Kategori<span class="v">${esc(catLabel(cat))}</span></button></li>
-      <li><button data-rename class="go">Navn<span class="v">${esc(niceName(t))}</span></button></li>
+      ${tilRad(t)}<li><button data-rename class="go">Navn<span class="v">${esc(niceName(t))}</span></button></li>
       <li><button data-edittx class="go">Dato<span class="v">${shortDate(t.date)}${t.dateEdited ? ' (endret)' : ''}</span></button></li>
-      ${back ? `<li><button data-${back} class="go">${back === 'lkout' ? 'Tilbakebetalinger' : 'Koble til kjøp'}<span class="v">${nl || (t.link ? 'Koblet' : '')}</span></button></li>` : ''}
+      ${back ? `<li><button data-${back} class="go">${back === 'lkout' ? 'Tilbakebetalinger' : 'Koble til kjøp'}<span class="v">${t.amount < 0 && (refundIndex().get(t.id) || 0) > .5 ? `Din del ${kr(nettoUt(t, refundIndex()))}` : nl || (t.link ? 'Koblet' : '')}</span></button></li>` : ''}
       ${t.amount < 0 ? `<li><label>Engangspost<input type="checkbox" class="sw" id="oneoff" ${t.oneoff ? 'checked' : ''}></label></li>` : ''}
     </ul>
     ${kvBox(t)}<div class="sub">Fra banken</div><div class="card" style="padding:4px 14px;background:none"><ul class="kv">${bankRows(t).map(([k, v]) => `<li ${v.length > 45 ? 'class="long"' : ''}><span>${k}</span><b>${esc(v)}</b></li>`).join('')}</ul></div>
@@ -5423,7 +5533,7 @@ async function restoreBackup(f) { if (DEMO) return demoNei();
     mark();
     if (!confirm(`Erstatte dagens data med ${s.tx.length} transaksjoner fra sikkerhetskopien?`)) return;
     const kl = keepLogos();
-    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, seen: s.seen, setupPick: s.setupPick, logoV: s.logoV, nameShop: s.nameShop || {}, nameLike: s.nameLike || {}, tidyV: s.tidyV, buckets: s.buckets || {}, plan: s.plan || null, kvitt: s.kvitt || {}, vareKl: s.vareKl || {}, vareFam: s.vareFam || {}, vareGr: s.vareGr || {}, ...(s.csvTo ? { csvTo: s.csvTo } : {}) };
+    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, ...(s.personer ? { personer: s.personer } : {}), seen: s.seen, setupPick: s.setupPick, logoV: s.logoV, nameShop: s.nameShop || {}, nameLike: s.nameLike || {}, tidyV: s.tidyV, buckets: s.buckets || {}, plan: s.plan || null, kvitt: s.kvitt || {}, vareKl: s.vareKl || {}, vareFam: s.vareFam || {}, vareGr: s.vareGr || {}, ...(s.csvTo ? { csvTo: s.csvTo } : {}) };
     if (s.gaveV) S.gaveV = s.gaveV; migrate(); resetCaches(); splitOldNames(); resetCaches(); gaveFlytt(); resetCaches(); kl(); tidy(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet', true);
   } catch (e) { toast(e.message); }
 }
@@ -5466,7 +5576,7 @@ function tegn() {
   moveIn(!!skift); if (skift) skiftKjor(skift); livStart(!!skift, skift?.t === 'dybde' && skift.x < 0); gliLiv(); if (forst) forsteBilde();
   if (skift) { const t = document.getElementById('toast'); if (!t.classList.contains('act')) t.classList.remove('show'); }
 }
-function go(tab) { ui.tab = tab; ui.limit = 60; render(); window.scrollTo(0, 0); }
+function go(tab) { ui.tab = tab; ui.pers = ui.persB = null; ui.limit = 60; render(); window.scrollTo(0, 0); }
 
 document.addEventListener('click', e => {
   const el = e.target.closest('button, rect.hit, circle.seg'); if (!el) return;
