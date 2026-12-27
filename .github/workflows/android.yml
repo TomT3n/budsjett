@@ -256,7 +256,8 @@ jobs:
                   @JavascriptInterface public void koble(String k, String ider) { if ("trumf".equals(k)) trygt(() -> { sett(ider); innlogging = true; vindu.bringToFront(); vindu.setVisibility(View.VISIBLE); last(TRUMF); }); }
                   @JavascriptInterface public void frakoble(String k) { if ("trumf".equals(k)) trygt(Hoved.this::glemTrumf); }
                   @JavascriptInterface public void aapne(String url) { trygt(() -> utenfor(Uri.parse(url))); }
-                  @JavascriptInterface public void lagre(String navn, String tekst) { trygt(() -> lagreFil(navn, tekst)); }
+                  @JavascriptInterface public void lagre(String navn, String tekst) { trygt(() -> lagreFil(navn, tekst, false)); }
+                  @JavascriptInterface public void lagrePdf(String navn, String tekst) { trygt(() -> lagreFil(navn, tekst, true)); }
                   @JavascriptInterface public void farge(String hex, boolean mork) { trygt(() -> fargelegg(hex, mork)); }
               }
 
@@ -276,13 +277,15 @@ jobs:
                   try { startActivityForResult(i, VELG); } catch (ActivityNotFoundException e) { filsvar.onReceiveValue(null); filsvar = null; }
               }
 
-              private void lagreFil(String navn, String tekst) {
-                  filtekst = tekst;
-                  try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, navn.replaceAll("[^A-Za-z0-9._ -]", "")), LAGRE); }
+              private boolean pdf; // rapporten åpnes når den er lagret
+
+              private void lagreFil(String navn, String tekst, boolean erPdf) {
+                  filtekst = tekst; pdf = erPdf;
+                  try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(erPdf ? "application/pdf" : "application/json").putExtra(Intent.EXTRA_TITLE, navn.replaceAll("[^A-Za-z0-9._ -]", "")), LAGRE); }
                   catch (ActivityNotFoundException e) { lagret(false); }
               }
 
-              private void lagret(boolean ok) { filtekst = null; try { svar(new JSONObject().put("t", "lagret").put("ok", ok)); } catch (Exception e) { /* kan ikke skje */ } }
+              private void lagret(boolean ok) { filtekst = null; try { svar(new JSONObject().put("t", pdf ? "pdf" : "lagret").put("ok", ok)); } catch (Exception e) { /* kan ikke skje */ } }
 
               @Override
               protected void onActivityResult(int kode, int res, Intent d) {
@@ -296,7 +299,8 @@ jobs:
                   } else if (kode == LAGRE) {
                       boolean ok = false;
                       if (res == RESULT_OK && d != null && d.getData() != null && filtekst != null) try (OutputStream o = getContentResolver().openOutputStream(d.getData(), "wt")) { o.write(filtekst.getBytes(StandardCharsets.UTF_8)); ok = true; } catch (Exception e) { /* meldes under */ }
-                      lagret(ok);
+                      if (ok && pdf) try { startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(d.getData(), "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)); } catch (Exception e) { /* ingen PDF-leser, filen er likevel lagret */ }
+                      if (ok || !pdf || res == RESULT_OK) lagret(ok); else filtekst = null;
                   } else super.onActivityResult(kode, res, d);
               }
 
