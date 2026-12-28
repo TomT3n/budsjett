@@ -597,6 +597,7 @@ label.kobk{cursor:pointer; display:inline-flex; align-items:center}
 .persfor .vn,#tilLst .vn,#persLst .vn{flex:1}
 .cropbg #cropH{width:104px; min-height:44px; margin-left:auto; padding:0 10px; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); font:inherit; text-align:center}
 .cropbg{flex-wrap:wrap; row-gap:10px} .cropbg>span{margin-right:auto} .cropbg #cropH{margin-left:0}
+.asofpill .ic{width:18px; height:18px}
 </style>
 </head>
 <body>
@@ -1154,7 +1155,7 @@ let LS = 'budsjett.v1'; const inApp = typeof BudsjettApp === 'object';
     const b = localStorage.getItem(G + '.bank'); if (b) { if (!localStorage.getItem('budsjett.bank')) localStorage.setItem('budsjett.bank', b); localStorage.removeItem(G + '.bank'); } localStorage.removeItem('budsjett.visning');
   } catch (e) {}
 })();
-const APP_VERSION = '2026-12-28a';
+const APP_VERSION = '2026-12-28b';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -3874,7 +3875,7 @@ let bankBusy = false, bankErr = '';
 const klokke = iso => new Date(iso).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
 function bankWhen() { if (!bank.sist) return ''; const d = daysSince(new Date(bank.sist).toDateString()); return d <= 0 ? klokke(bank.sist) : `${shortDate(bank.sist.slice(0, 10))} ${klokke(bank.sist)}`; }
 // Uten bankkobling viser knappen hvor ferske CSV-dataene er, og fører til siden der begge deler ligger
-function bankPill() { const til = dataSpan().to; return `<button class="asofpill ${bankErr && bank.okt ? 'old' : ''}" ${bank.okt ? 'data-bank' : 'data-tab="klubb"'}>${svg('M20 11a8 8 0 1 0-2.300 5.700M20 5v6h-6')}${bankBusy ? 'Henter …' : !bank.okt ? (til ? `Data til ${shortDate(til)}` : 'Hent data') : bankErr ? 'Ikke oppdatert' : bank.sist ? 'Oppdatert ' + bankWhen() : 'Hent fra banken'}</button>`; }
+function bankPill() { const til = dataSpan().to; return `<button class="asofpill ${bankErr && bank.okt ? 'old' : ''}" ${bank.okt ? 'data-bank' : 'data-tab="klubb"'}>${svg('M19.150 14.400A7.550 7.550 0 1 1 16.900 6.250M18.750 5.250L15.950 8.050L19.350 8.750z')}${bankBusy ? 'Henter …' : !bank.okt ? (til ? `Data til ${shortDate(til)}` : 'Hent data') : bankErr ? 'Ikke oppdatert' : bank.sist ? 'Oppdatert ' + bankWhen() : 'Hent fra banken'}</button>`; }
 
 async function bankKall(sti, data = {}) {
   if (DEMO) throw new Error('Ikke tilgjengelig i demo.');
@@ -5250,7 +5251,7 @@ async function oppdaterAlt() {
 }
 // Dra ned fra toppen for å oppdatere. I nettleseren finnes det fra før, i Android-appen lages det her
 (function draNed() {
-  if (!inApp) return; const el = document.createElement('div'); el.className = 'draned'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = svg('M20 11a8 8 0 1 0-2.300 5.700M20 5v6h-6'); document.body.appendChild(el);
+  if (!inApp) return; const el = document.createElement('div'); el.className = 'draned'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = svg('M19.150 14.400A7.550 7.550 0 1 1 16.900 6.250M18.750 5.250L15.950 8.050L19.350 8.750z'); document.body.appendChild(el);
   let g = null; const sett = (y, r, o) => { el.style.transform = `translate(-50%,${y}px) rotate(${r}deg)`; el.style.opacity = o; };
   document.addEventListener('touchstart', e => { g = null; if (e.touches.length > 1 || scrollY > 0 || !ledig() || oppdaterer || e.target.closest('.wgraf,.chips,.strip')) return; g = { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false, d: 0 }; }, { passive: true });
   document.addEventListener('touchmove', e => {
