@@ -598,6 +598,7 @@ label.kobk{cursor:pointer; display:inline-flex; align-items:center}
 .cropbg #cropH{width:104px; min-height:44px; margin-left:auto; padding:0 10px; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); font:inherit; text-align:center}
 .cropbg{flex-wrap:wrap; row-gap:10px} .cropbg>span{margin-right:auto} .cropbg #cropH{margin-left:0}
 .asofpill .ic{width:18px; height:18px}
+.tgode{margin-top:14px; background:var(--bg)} .tgode input{font-weight:600}
 </style>
 </head>
 <body>
@@ -648,6 +649,7 @@ const KEYWORD_RULES = [
   ['-', ['EXTRA LEKER'], 'gaver/gaver'], // lekebutikk, ikke Coop Extra
   // Inntekt / refusjon (retning sjekkes i categorize)
   ['+', ['HELFO', 'NAV'], 'inntekt/refusjon'],
+  ['+', ['TRUMF', 'NORGESGRUPPEN*'], 'overforing/egne'], // uttak av bonus
   ['+', ['SKATTEETATEN', 'SKATTEINNKREVIN*'], 'inntekt/skatt'],
   ['+', ['UNIVERSITET*', 'HØGSKOLE*'], 'inntekt/refusjon'],
   ['+', ['COOP SØRVEST', 'COOP'], 'inntekt/annet'],
@@ -1155,7 +1157,7 @@ let LS = 'budsjett.v1'; const inApp = typeof BudsjettApp === 'object';
     const b = localStorage.getItem(G + '.bank'); if (b) { if (!localStorage.getItem('budsjett.bank')) localStorage.setItem('budsjett.bank', b); localStorage.removeItem(G + '.bank'); } localStorage.removeItem('budsjett.visning');
   } catch (e) {}
 })();
-const APP_VERSION = '2026-12-28b';
+const APP_VERSION = '2027-01-01a';
 const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const fmt = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
 const kr = n => fmt.format(Math.round(n)).replace(/\u00a0/g, ' ') + ' kr';
@@ -1954,11 +1956,11 @@ function fixedLeft(m) {
   return fixedCosts().filter(f => monthDiff(f.last.slice(0, 7), m) > 0 && monthDiff(f.last.slice(0, 7), m) % f.every === 0).map(f => ({ ...f, sum: f.perMonth * f.every }));
 }
 function monthFacts(m) {
-  const T = totals(m), wage = expectedWage(m), left = fixedLeft(m), leftSum = left.reduce((a, f) => a + f.sum, 0), pend = partialNote(m) && m === monthsInData().at(-1) ? (S.pending || []).filter(t => t.date.startsWith(m) && t.amount < 0) : [], pendSum = pend.reduce((a, t) => a - t.amount, 0), inc = T.inc + wage, free = inc - T.exp - leftSum - pendSum;
+  const T = totals(m), wage = expectedWage(m), left = fixedLeft(m), leftSum = left.reduce((a, f) => a + f.sum, 0), pend = partialNote(m) && m === monthsInData().at(-1) ? (S.pending || []).filter(t => t.date.startsWith(m) && t.amount < 0) : [], pendSum = pend.reduce((a, t) => a - t.amount, 0), inc = T.inc + wage, bonus = bonusI(m), free = inc - T.exp - leftSum - pendSum - bonus;
   const N = totals(m, { noOneoff: true }), b = { need: 0, want: 0 }; for (const [c, v] of Object.entries(N.bySub)) b[bucketOf(c)] += v; { const k = kosI(m); b.need -= k; b.want += k; }
   for (const f of left) b[bucketOf(f.cat)] += f.sum;
   for (const t of pend) b[bucketOf(autoCategory({ ...t, type: 'Varekjøp', sub: '', recv: '', msg: '' }, S.owner))] -= t.amount;
-  return { T, wage, pendSum, left, leftSum, inc, free, b: { ...b, save: inc - b.need - b.want } };
+  return { T, wage, bonus, pendSum, left, leftSum, inc, free, b: { ...b, save: inc - b.need - b.want } };
 }
 
 // ===== Innsikt: det som skiller seg ut denne måneden =====
@@ -2050,7 +2052,7 @@ function bucketBars(F) {
 }
 function openFree() {
   const m = homeMonth(), F = monthFacts(m), one = F.T.oneoffs.reduce((a, t) => a - (kindOf(t) === 'exp' ? t.amount : 0), 0), li = (a, b, c = '') => `<li class="${c}"><span>${a}</span><b class="num">${b}</b></li>`; ui.sheet = '__free';
-  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>${cap(periodLabel(m))}</h2><ul class="kv" style="margin-top:8px">${li('Inn', kr(F.T.inc))}${F.wage ? li('Lønn som ikke har kommet (anslag)', kr(F.wage)) : ''}${li('Brukt', kr(-F.T.exp + one))}${one ? li('Engangsposter', kr(-one)) : ''}${F.pendSum ? li('Venter på bokføring', kr(-F.pendSum)) : ''}${F.left.map(f => li(`${esc(f.name)} (ventet)`, kr(-f.sum))).join('')}${li(F.left.length || F.wage || F.pendSum ? 'Fritt igjen' : 'Til overs', kr(F.free), 'sum')}</ul>
+  document.getElementById('sheet').innerHTML = `<div class="grip"></div><h2>${cap(periodLabel(m))}</h2><ul class="kv" style="margin-top:8px">${li('Inn', kr(F.T.inc))}${F.wage ? li('Lønn som ikke har kommet (anslag)', kr(F.wage)) : ''}${li('Brukt', kr(-F.T.exp + one))}${one ? li('Engangsposter', kr(-one)) : ''}${F.bonus >= .5 ? li('Trumf-bonus, ikke i banken', kr(-F.bonus)) : ''}${F.pendSum ? li('Venter på bokføring', kr(-F.pendSum)) : ''}${F.left.map(f => li(`${esc(f.name)} (ventet)`, kr(-f.sum))).join('')}${li(F.left.length || F.wage || F.pendSum ? 'Fritt igjen' : 'Til overs', kr(F.free), 'sum')}</ul>
     <div class="stack" style="margin-top:14px"><button class="btn block" data-sclose>Lukk</button></div>`; showSheet();
 }
 function openMonths() {
@@ -2072,7 +2074,7 @@ function totals(p, opt = {}) {
     if (k === 'inc') res.inc += t.amount;
     else if (k === 'transfer') res.transfer += t.amount;
     else {
-      const v = -t.amount; res.exp += v;
+      const v = -t.amount - (opt.noBonus ? 0 : bonusAv(t)); res.exp += v;
       const m = mainOf(cat); res.byMain[m] = (res.byMain[m] || 0) + v;
       res.bySub[cat] = (res.bySub[cat] || 0) + v;
     }
@@ -2794,7 +2796,7 @@ function viewTx() {
   const mSum = new Map();
   for (const t of list) {
     const m = regnDato(t).slice(0, 7), o = mSum.get(m) || { inn: 0, ut: 0, n: 0 }, k = kindOf(t); if (!mSum.has(t.date.slice(0, 7))) mSum.set(t.date.slice(0, 7), { inn: 0, ut: 0, n: 0 });
-    o.n++; if (k === 'inc') o.inn += t.amount; else if (k === 'exp') o.ut -= visBelop(t); mSum.set(m, o);
+    o.n++; if (k === 'inc') o.inn += t.amount; else if (k === 'exp') o.ut -= visBelop(t) + (ui.kind === 'want' ? 0 : bonusAv(t)); mSum.set(m, o);
   }
   let open = false, lastMonth = '';
   for (const t of shown) {
@@ -3399,7 +3401,7 @@ function loanSuggestions() {
 function trackedSince(it) { return S.tx.filter(t => t.date > it.updated); }
 function itemValue(it) {
   if (WKINDS[it.kind].t === 'debt') return loanStatus(it).bal;
-  let v = +it.value || 0;
+  if (it.id === 'trumf') return trumfSaldo(); let v = +it.value || 0;
   if (it.kind === 'konto' && it.track) for (const t of trackedSince(it)) v += t.amount;
   // Bil: prosenten virker bare på det som er over laveste verdi, så fallet flater ut
   if (it.kind === 'bil' && it.dep > 0) { const f = Math.min(v, it.floor ?? 30000); v = f + (v - f) * Math.pow(1 - Math.min(it.dep, 90) / 100, Math.max(0, daysSince(it.updated) || 0) / 365.25); }
@@ -3459,7 +3461,7 @@ function viewWealth() {
         const n = payoff(it); if (n) sub += `<br>Nedbetalt ca. ${payoffTxt(n)}`;
       }
     }
-    const warn = isStale(it);
+    if (it.id === 'trumf') sub = 'Ikke tatt ut'; const warn = isStale(it);
     return `<li><button class="row cat" data-witem="${esc(it.id)}"><span class="ci" style="--c:${WFARGE[it.kind]}">${svg(P[{ bolig: 'bolig', boliglan: 'bolig', bil: 'transport', billan: 'transport', studielan: 'utdanning', konto: 'finans', fond: 'fond' }[it.kind] || 'overforing'])}</span>
       <span class="name">${esc(it.name)}</span><span class="num">${kr(itemValue(it))}</span>
       <span class="spread ${warn ? 'warn' : ''}">${sub}</span></button></li>`;
@@ -4416,7 +4418,7 @@ document.addEventListener('change', e => {
 function kvBox(t) {
   const k = t.amount < 0 ? kvFor(t) : null; if (!k) return '';
   const T = matTall([k]), del = Object.entries(VAREKLASSER).filter(([c]) => T.kl[c] > 0).map(([c, [n]]) => `${n} ${kr(T.kl[c])}`).join(' · ');
-  return `<div class="sub">Kvittering</div><div class="muted small" style="margin:0 2px 8px">${del}</div><ul class="acts">${k.varer.map(v => { const p = vareType(v.navn, v.mva).g === 'pant', a = v.enhet === 'KG' ? `${String(v.antall).replace('.', ',')} kg` : v.antall !== 1 ? `${String(v.antall).replace('.', ',')} stk` : ''; const inn = `<i class="matdot" style="background:${p ? 'var(--line)' : VAREKLASSER[vareKlasse(v.navn, v.mva)][1]}"></i><span class="vn">${esc(p ? 'Pant' : vareNavn(v.navn))}${a ? ` <small>${a}</small>` : ''}</span><span class="v num">${fmt2(v.belop)}</span>`; return `<li>${p ? `<div class="go flat">${inn}</div>` : `<button class="go" data-vare="${esc(vareKey(v.navn))}">${inn}</button>`}</li>`; }).join('')}</ul>`;
+  return `<div class="sub">Kvittering</div><div class="muted small" style="margin:0 2px 8px">${del}${bonusAv(t) >= .005 ? ` · Trumf-bonus ${fmt2(bonusAv(t))}` : ''}</div><ul class="acts">${k.varer.map(v => { const p = vareType(v.navn, v.mva).g === 'pant', a = v.enhet === 'KG' ? `${String(v.antall).replace('.', ',')} kg` : v.antall !== 1 ? `${String(v.antall).replace('.', ',')} stk` : ''; const inn = `<i class="matdot" style="background:${p ? 'var(--line)' : VAREKLASSER[vareKlasse(v.navn, v.mva)][1]}"></i><span class="vn">${esc(p ? 'Pant' : vareNavn(v.navn))}${a ? ` <small>${a}</small>` : ''}</span><span class="v num">${fmt2(v.belop)}</span>`; return `<li>${p ? `<div class="go flat">${inn}</div>` : `<button class="go" data-vare="${esc(vareKey(v.navn))}">${inn}</button>`}</li>`; }).join('')}</ul>`;
 }
 
 // ===== Kundeklubber og Android-appen =====
@@ -4462,7 +4464,7 @@ function openKlubb(k) {
   const rad = (a, b) => `<li><span>${a}</span><b class="num">${b}</b></li>`, koblet = n ? [...kvKart().tilTx.keys()].filter(id => id.startsWith(k + ':')).length : 0, sist = Object.values(S.kvitt || {}).filter(v => v.kilde === k).reduce((a, v) => v.dato > a ? v.dato : a, '');
   document.getElementById('sheet').innerHTML = `<div class="grip"></div>${bred(k) ? `<h2 class="kbh">${bredBilde(k, K.navn, 'stor')}</h2>` : `<h2>${K.navn}</h2>`}<div class="muted small" style="margin-top:6px">${klubbStatus(k)}</div>
     ${x.feil ? `<p class="neg" role="alert" style="margin:12px 0">${esc(x.feil)}</p>` : ''}
-    ${n ? `<ul class="kv" style="margin-top:12px">${x.sist ? rad('Sist hentet', `${shortDate(x.sist.slice(0, 10))} ${klokke(x.sist)}`) : ''}${rad('Kvitteringer', n)}${rad('Koblet til kjøp', koblet)}${rad('Nyeste', shortDate(sist))}</ul>` : ''}
+    ${n ? `<ul class="kv" style="margin-top:12px">${x.sist ? rad('Sist hentet', `${shortDate(x.sist.slice(0, 10))} ${klokke(x.sist)}`) : ''}${rad('Kvitteringer', n)}${rad('Koblet til kjøp', koblet)}${rad('Nyeste', shortDate(sist))}${k === 'trumf' ? trumfRader() : ''}</ul>` : ''}${k === 'trumf' ? trumfFelt() : ''}
     <div class="section stack">${!K.klar || !inApp ? '' : inApp ? (x.paa && !x.ut ? `<button class="btn primary block" data-klhent ${g ? 'disabled' : ''}>${g ? 'Henter …' : 'Hent nå'}</button>` : `<button class="btn primary block" data-klkoble ${g ? 'disabled' : ''}>${x.ut ? 'Logg inn på nytt' : 'Koble til'}</button>`) : ''}<button class="btn ${K.klar && inApp ? '' : 'primary'} block" data-kvvelg>Importer kvitteringer</button>
     ${bredKnapp(k)}${x.paa || x.ut ? '<button class="btn danger block" data-klfra>Koble fra</button>' : ''}</div>`;
   showSheet();
@@ -4502,7 +4504,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) klub
 // Kos på en dagligvarekvittering regnes som valgfritt, resten av kjøpet som nødvendig
 function kosAv(t, idx) {
   const k = t.amount < 0 ? kvFor(t) : null; if (!k || bucketOf(catOf(t)) !== 'need') return 0;
-  const kl = matTall([k]).kl, sum = kl.n + kl.k + kl.h, netto = Math.max(0, -t.amount - ((idx || refundIndex()).get(t.id) || 0)); return sum > 0 && kl.k > 0 ? netto * Math.min(1, kl.k / sum) : 0;
+  const kl = matTall([k]).kl, sum = kl.n + kl.k + kl.h, netto = Math.max(0, -t.amount - ((idx || refundIndex()).get(t.id) || 0) - bonusAv(t)); return sum > 0 && kl.k > 0 ? netto * Math.min(1, kl.k / sum) : 0;
 }
 function kosI(m, medEngangs) { if (!S.kvitt) return 0; let s = 0; const idx = refundIndex(); for (const [id] of kvKart().tilKv) { const t = txById(id); if (t && t.date.startsWith(m) && (medEngangs || !t.oneoff) && kindOf(t) === 'exp') s += kosAv(t, idx); } return s; }
 // Beløpet slik det teller i filteret Nødvendig eller Valgfritt
@@ -4801,6 +4803,25 @@ async function pakkUt(f) {
   } return ut;
 }
 
+// ===== Trumf-bonus =====
+// Kvitteringene har den faktiske bonusen for hvert kjøp. Den trekkes fra utgiften, og pengene står hos Trumf til de tas ut.
+// Uttaket er derfor en flytting mellom egne kontoer, ikke inntekt. S.trumf = { saldo, tid }: det du oppga, og når
+function bonusAv(t) { if (t.amount >= 0 || !S.kvitt) return 0; const k = kvFor(t); return k?.kilde === 'trumf' && k.bonus > 0 ? Math.min(k.bonus, -t.amount) : 0; }
+function bonusI(m) { if (!S.kvitt) return 0; let s = 0; for (const [id] of kvKart().tilKv) { const t = txById(id); if (t && inPeriod(t, m) && kindOf(t) === 'exp') s += bonusAv(t); } return s; }
+const trumfUttak = t => t.amount > 0 && catOf(t) === 'overforing/egne' && /\b(trumf|norgesgruppen)/i.test([t.desc, t.msg, t.recv, t.alias].join(' '));
+function trumfSaldo() {
+  const T = S.trumf; if (!T) return 0; let s = T.saldo; const dag = T.tid.slice(0, 10);
+  for (const k of Object.values(S.kvitt || {})) if (k.kilde === 'trumf' && k.bonus && `${k.dato}T${k.kl || '00:00'}` > T.tid.slice(0, 16)) s += k.bonus; for (const t of S.tx) if (t.date >= dag && trumfUttak(t)) s -= t.amount; return Math.max(0, s);
+}
+function trumfSett(v) {
+  const L = S.wealth.items, i = L.findIndex(x => x.id === 'trumf'); mark(); if (v == null) { delete S.trumf; if (i >= 0) L.splice(i, 1); }
+  else { const n = new Date(); S.trumf = { saldo: v, tid: new Date(n - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 16) }; if (i < 0) L.push({ id: 'trumf', kind: 'annet', auto: true, name: 'Trumf-bonus', value: v, updated: today(), history: [] }); else { L[i].value = v; L[i].updated = today(); } }
+  snapWealth(); save(); render();
+}
+function trumfRader() { const fra = addDays(today(), -365), s = Object.values(S.kvitt || {}).filter(k => k.kilde === 'trumf' && k.dato > fra), b = s.reduce((a, k) => a + (k.bonus || 0), 0), sum = s.reduce((a, k) => a + k.sum, 0); return b < .5 ? '' : `<li><span>Bonus siste 12 måneder</span><b class="num">${kr(b)} (${String(Math.round(b / sum * 1000) / 10).replace('.', ',')} %)</b></li>`; }
+const trumfFelt = () => `<div class="card tgode"><label class="setrow rapf">Til gode hos Trumf<span><input data-trumfs inputmode="decimal" autocomplete="off" placeholder="Kroner" value="${S.trumf ? kr(Math.round(trumfSaldo())).replace(/\s?kr/, '') : ''}"></span></label></div>`;
+document.addEventListener('change', e => { if (e.target.dataset?.trumfs == null) return; const r = e.target.value.replace(/\s/g, ''), v = r === '' ? null : toNum(r); if (v != null && !(v >= 0)) return openKlubb('trumf'); trumfSett(v); openKlubb('trumf'); });
+
 // ===== Personer: hvem gaver er til og fra, og alt mellom deg og én person =====
 // En person er enten en Vipps-kontakt ('v:NAVN') eller et navn du har skrevet selv ('n:NAVN').
 // t.til = [{ p: person, b: beløp }]. Mangler beløpet, deles resten likt. En gave på Vipps er til den som fikk pengene, til du velger noe annet.
@@ -4990,6 +5011,7 @@ function demoData(ekte) {
   const es = ekte.settings || {}; for (const k of ['theme', 'swipeBack', 'tvMute']) if (es[k] != null) S.settings[k] = es[k]; S.settings.avgN = 6; S.settings.rapport = { jobb: 'Fjordvik Design AS', pris: 3900000, laan: 2400000, aar: 30, erstatt: true }; for (const k of ['notes', 'adviser', 'voices']) if (ekte[k]) S[k] = ekte[k];
   if (ekte.logos && ekte.imgs) { S.logoV = 2; S.logos = {}; S.imgs = {}; const med = new Set(['bred-trumf', 'bred-coop', 'bred-rema', 'klubb-trumf', 'klubb-coop', 'klubb-rema', 'vipps']); resetCaches(); for (const t of S.tx) { const b = brandOf(t); if (!b.person && t.amount < 0 && baseCat(t) !== 'bolig/laan') { med.add(b.id); med.add('x:' + shopKey(t)); } } for (const k of med) { const l = ekte.logos[k]; if (l && (l === '-' || ekte.imgs[l])) { S.logos[k] = l; if (l !== '-') S.imgs[l] = ekte.imgs[l]; } } }
   // Gavene kobles til personer. Én står igjen som forslag
+  S.trumf = { saldo: 1840, tid: today() + 'T00:00' }; S.wealth.items.push({ id: 'trumf', kind: 'annet', auto: true, name: 'Trumf-bonus', value: 1840, updated: today(), history: [] });
   S.personer = { 'n:MAMMA': { navn: 'Mamma' }, 'n:PAPPA': { navn: 'Pappa' }, 'n:NEVOEN': { navn: 'Nevøen' } }; resetCaches(); for (const t of S.tx) { if (t.memo === 'Til mamma') t.til = [{ p: 'n:MAMMA' }]; if (t.memo === 'Til pappa') t.til = [{ p: 'n:PAPPA' }]; if (t.memo === 'Til nevøen') t.til = [{ p: 'n:NEVOEN' }]; if (t.memo === 'Bursdagsgave') t.til = [{ p: 'v:EMMA DAHL' }]; if (t.memo === 'Bøker') t.memo = 'Julegave til Emma og Ida'; }
   resetCaches(); const naa = new Date().toISOString();
   bank = { url: 'https://demo.invalid', kode: '', klar: true, okt: 'demo', konto: 0, kontoer: [{ navn: 'Brukskonto', slutt: '8903' }], sist: naa, til: new Date(Date.now() + 158 * 864e5).toISOString(), rapport: null };
@@ -5031,7 +5053,7 @@ function rapBrutto() { // brutto årslønn fra lønnsslippene: de siste tolv må
 const RAPUT = [['Lån', c => /^(bolig\/laan|transport\/billan|finans\/)/.test(c)], ['Bolig, strøm og forsikring', c => c.startsWith('bolig/')], ['Dagligvarer', c => c === 'mat/dagligvarer'], ['Restaurant, kafé og uteliv', c => c.startsWith('mat/')], ['Bil og transport', c => c.startsWith('transport/')], ['Mobil, internett og abonnementer', c => c.startsWith('abonnement/')], ['Klær, elektronikk og hjem', c => c.startsWith('shopping/')], ['Helse og trening', c => c.startsWith('helse/')], ['Fritid og reise', c => c.startsWith('fritid/')], ['Gaver', c => c.startsWith('gaver/')], ['Utdanning', c => c.startsWith('utdanning/')], ['Ikke kategorisert', () => true]];
 const rapValg = () => ({ n: 12, erstatt: false, aar: 30, ...(S.settings.rapport || {}) });
 function rapTall() {
-  const v = rapValg(), M = completeMonths().slice(-v.n), k = M.length || 1, per = M.map(m => { const t = totals(m, { noOneoff: true }); const uten = S.tx.filter(x => !x.oneoff && inPeriod(x, m) && /^inntekt\/(gave|skatt)$/.test(catOf(x))).reduce((a, x) => a + x.amount, 0); return { m, inn: t.inc - uten, ut: t.exp, uten, t }; }), snitt = f => per.reduce((a, x) => a + f(x), 0) / k;
+  const v = rapValg(), M = completeMonths().slice(-v.n), k = M.length || 1, per = M.map(m => { const t = totals(m, { noOneoff: true, noBonus: true }); const uten = S.tx.filter(x => !x.oneoff && inPeriod(x, m) && /^inntekt\/(gave|skatt)$/.test(catOf(x))).reduce((a, x) => a + x.amount, 0); return { m, inn: t.inc - uten, ut: t.exp, uten, t }; }), snitt = f => per.reduce((a, x) => a + f(x), 0) / k;
   const inP = S.tx.filter(t => M.some(m => inPeriod(t, m))), lonnM = M.map(m => inP.filter(t => inPeriod(t, m) && catOf(t) === 'inntekt/lonn').reduce((a, t) => a + t.amount, 0)), lonn = lonnM.reduce((a, b) => a + b, 0) / k, inn = snitt(x => x.inn), ut = snitt(x => x.ut);
   const ug = RAPUT.map(([n]) => [n, 0]); for (const p of per) for (const [c, b] of Object.entries(p.t.bySub)) ug[RAPUT.findIndex(x => x[1](c))][1] += b / k;
   const eng = M.reduce((a, m) => { const T = totals(m, { noOneoff: true }); return [a[0] + T.hidden, a[1] + T.hiddenSum]; }, [0, 0]), pers = inP.filter(t => catOf(t) === 'overforing/personer').reduce((a, t) => a - t.amount, 0) / k, laanUt = c => per.reduce((a, p) => a + (p.t.bySub[c] || 0), 0) / k;
@@ -5193,7 +5215,7 @@ function gaveAar() {
 function kjopFor(t) { if (t.amount <= 0) return null; if (!hurtig) return kjopFor0(t); let p = hurtig.kjop.get(t); if (p === undefined) hurtig.kjop.set(t, p = kjopFor0(t)); return p; }
 function kjopFor0(t) { if (t.amount <= 0) return null; const id = t.link || matchOf(t)?.purchaseId; return id ? txById(id) || null : null; }
 const regnDato = t => t.amount > 0 ? kjopFor(t)?.date || t.date : t.date;
-const nettoUt = (t, idx = refundIndex_) => Math.max(0, -t.amount - (idx.get(t.id) || 0));
+const nettoUt = (t, idx = refundIndex_) => Math.max(0, -t.amount - (idx.get(t.id) || 0) - bonusAv(t));
 
 // Like tunge logoer: brede og smale får omtrent samme flate
 const logoForhold = new Map();
@@ -5415,7 +5437,7 @@ function renderSheet() {
       <li><button data-pick class="go">Kategori<span class="v">${esc(catLabel(cat))}</span></button></li>
       ${tilRad(t)}<li><button data-rename class="go">Navn<span class="v">${esc(niceName(t))}</span></button></li>
       <li><button data-edittx class="go">Dato<span class="v">${shortDate(t.date)}${t.dateEdited ? ' (endret)' : ''}</span></button></li>
-      ${back ? `<li><button data-${back} class="go">${back === 'lkout' ? 'Tilbakebetalinger' : 'Koble til kjøp'}<span class="v">${t.amount < 0 && (refundIndex().get(t.id) || 0) > .5 ? `Din del ${kr(nettoUt(t, refundIndex()))}` : nl || (t.link ? 'Koblet' : '')}</span></button></li>` : ''}
+      ${back ? `<li><button data-${back} class="go">${back === 'lkout' ? 'Tilbakebetalinger' : 'Koble til kjøp'}<span class="v">${t.amount < 0 && (refundIndex().get(t.id) || 0) > .5 ? `Din del ${kr(Math.max(0, -t.amount - refundIndex().get(t.id)))}` : nl || (t.link ? 'Koblet' : '')}</span></button></li>` : ''}
       ${t.amount < 0 ? `<li><label>Engangspost<input type="checkbox" class="sw" id="oneoff" ${t.oneoff ? 'checked' : ''}></label></li>` : ''}
     </ul>
     ${kvBox(t)}<div class="sub">Fra banken</div><div class="card" style="padding:4px 14px;background:none"><ul class="kv">${bankRows(t).map(([k, v]) => `<li ${v.length > 45 ? 'class="long"' : ''}><span>${k}</span><b>${esc(v)}</b></li>`).join('')}</ul></div>
@@ -5536,7 +5558,7 @@ async function restoreBackup(f) { if (DEMO) return demoNei();
     mark();
     if (!confirm(`Erstatte dagens data med ${s.tx.length} transaksjoner fra sikkerhetskopien?`)) return;
     const kl = keepLogos();
-    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, ...(s.personer ? { personer: s.personer } : {}), seen: s.seen, setupPick: s.setupPick, logoV: s.logoV, nameShop: s.nameShop || {}, nameLike: s.nameLike || {}, tidyV: s.tidyV, buckets: s.buckets || {}, plan: s.plan || null, kvitt: s.kvitt || {}, vareKl: s.vareKl || {}, vareFam: s.vareFam || {}, vareGr: s.vareGr || {}, ...(s.csvTo ? { csvTo: s.csvTo } : {}) };
+    S = { ...blank(), tx: s.tx, rules: s.rules || {}, budgets: s.budgets || {}, settings: { ...blank().settings, ...(s.settings || {}) }, owner: s.owner || '', coverage: s.coverage || [], v: s.v || 1, names: s.names || {}, namesExact: s.namesExact || {}, lastImport: s.lastImport || null, lastBackup: s.lastBackup || null, wealth: s.wealth || { items: [], snaps: [] }, deals: s.deals || {}, trash: s.trash || [], pending: s.pending || [], control: s.control || null, reportSeen: s.reportSeen || null, payslips: s.payslips || {}, logos: s.logos || {}, imgs: s.imgs || {}, notes: s.notes, adviser: s.adviser, voices: s.voices, ...(s.personer ? { personer: s.personer } : {}), ...(s.trumf ? { trumf: s.trumf } : {}), seen: s.seen, setupPick: s.setupPick, logoV: s.logoV, nameShop: s.nameShop || {}, nameLike: s.nameLike || {}, tidyV: s.tidyV, buckets: s.buckets || {}, plan: s.plan || null, kvitt: s.kvitt || {}, vareKl: s.vareKl || {}, vareFam: s.vareFam || {}, vareGr: s.vareGr || {}, ...(s.csvTo ? { csvTo: s.csvTo } : {}) };
     if (s.gaveV) S.gaveV = s.gaveV; migrate(); resetCaches(); splitOldNames(); resetCaches(); gaveFlytt(); resetCaches(); kl(); tidy(); save(); ui.period = monthsInData().at(-1) || null; render(); toast('Sikkerhetskopi gjenopprettet', true);
   } catch (e) { toast(e.message); }
 }
@@ -5645,7 +5667,7 @@ document.addEventListener('click', e => {
   if ('wlater' in d) { S.settings.wealthLater = today(); save(); closeSheet(); return render(); }
   if (d.wsuggest) return openWealthSheet('new:debt', ui.suggest[+d.wsuggest]);
   if ('wacct' in d) return openWealthSheet('new:asset', { kind: 'konto', name: 'Brukskonto', track: true });
-  if (d.witem) return openWealthSheet(d.witem);
+  if (d.witem === 'trumf') return openKlubb('trumf'); if (d.witem) return openWealthSheet(d.witem);
   if ('wsave' in d) return saveWealth();
   if (d.wuse) { document.getElementById('wValue').value = d.wuse; return; }
   if ('wdelete' in d) { if (confirm('Slette denne posten fra formuen?')) { S.wealth.items = S.wealth.items.filter(x => x.id !== ui.wid); snapWealth(); save(); closeSheet(); render(); } return; }
